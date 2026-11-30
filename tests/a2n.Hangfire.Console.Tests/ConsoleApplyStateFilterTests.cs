@@ -129,7 +129,7 @@ public class ConsoleApplyStateFilterTests
     [InlineData("Awaiting")]
     public void LegacyJob_BetweenNonFinalStates_SkipsHistory(string oldStateName)
     {
-        var context = CreateContext(new ProcessingState("server", "worker"), oldStateName);
+        var context = CreateContext(new ScheduledState(TimeSpan.FromMinutes(1)), oldStateName);
 
         Apply(context);
 
