@@ -245,7 +245,8 @@ public sealed class CircuitLifetimeTests
         Assert.Empty(nav.History);
 
         _time.Advance(TimeSpan.FromMinutes(2));
-        cut.WaitForState(() => nav.History.Count > 0, Wait);
+        // The reload follows the last render, so WaitForState (checked on renders) would miss it.
+        Assert.True(SpinWait.SpinUntil(() => nav.History.Count > 0, Wait), "The page was not reloaded.");
         Assert.True(permissions.IsReadOnly);
     }
 
