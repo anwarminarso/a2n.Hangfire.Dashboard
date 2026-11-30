@@ -93,6 +93,8 @@
     </div>
 </div>
 
+<CircuitLifetimeGuard />
+
 @code {
     // DashboardUIOptions.IsReadOnly, or the permissions DashboardRoutes cascades (absent in tests).
     [CascadingParameter] private DashboardPermissions? Permissions { get; set; }

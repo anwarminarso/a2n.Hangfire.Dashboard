@@ -69,6 +69,11 @@ public static class HangfireDashboardUIExtensions
         // carried into the circuit as a DashboardRoutes parameter (one instance per scope).
         services.AddScoped<DashboardPermissionsState>();
 
+        // Bounds how long one circuit keeps those permissions (DashboardUIOptions.MaxCircuitLifetime,
+        // issue #95). One per circuit, like the permissions it expires.
+        services.AddScoped(sp => new DashboardCircuitLifetime(
+            sp.GetRequiredService<DashboardUIOptions>(), sp.GetRequiredService<DashboardPermissionsState>()));
+
         // JobMethodResolver holds the attribute-based discovery cache, computed once and reused
         // for the lifetime of the dashboard. Singleton lifetime keeps that cache alive across all
         // circuits and requests instead of recomputing per scope (Req 5.6, 5.8).
@@ -100,6 +105,7 @@ public static class HangfireDashboardUIExtensions
             {
                 // Same scope, so the same permissions the pages of this circuit render with.
                 Permissions = sp.GetService<DashboardPermissionsState>(),
+                Lifetime = sp.GetService<DashboardCircuitLifetime>(),
             };
         });
 

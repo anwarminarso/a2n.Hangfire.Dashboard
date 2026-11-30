@@ -19,6 +19,12 @@ public enum ReadOnlyReason
     /// available, or the circuit started without them), so the dashboard fails closed.
     /// </summary>
     EvaluationFailed = 3,
+
+    /// <summary>
+    /// The tab has been open longer than <see cref="DashboardUIOptions.MaxCircuitLifetime"/>; it
+    /// gets the user's current access back when the page reloads.
+    /// </summary>
+    CircuitExpired = 4,
 }
 
 /// <summary>
@@ -63,6 +69,7 @@ public sealed record DashboardPermissions(bool IsReadOnly, ReadOnlyReason Reason
         ReadOnlyReason.Option => "The dashboard is configured as read-only.",
         ReadOnlyReason.IsReadOnlyFunc => "Your account has read-only access to this dashboard.",
         ReadOnlyReason.EvaluationFailed => "Your permissions could not be determined, so the dashboard is read-only. See the server log.",
+        ReadOnlyReason.CircuitExpired => "This page has been open too long. Reload it to refresh your access.",
         _ => "Full access.",
     };
 }

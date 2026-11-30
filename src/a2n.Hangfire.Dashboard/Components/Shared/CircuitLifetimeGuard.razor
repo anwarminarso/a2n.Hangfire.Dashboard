@@ -1,0 +1,100 @@
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@implements IDisposable
+
+@* Ends the circuit's access once it reaches DashboardUIOptions.MaxCircuitLifetime and reloads the
+   page, so the authorization filters and IsReadOnlyFunc run again (issue #95). *@
+@if (_stage != CircuitLifetimeStage.Active)
+{
+    <div class="position-fixed bottom-0 end-0 p-3 hf-circuit-expiry" role="status" aria-live="polite"
+         data-hf-circuit-expiry="@_stage.ToString().ToLowerInvariant()">
+        <div class="alert alert-warning shadow d-flex align-items-center gap-2 mb-0 py-2">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <div class="small">
+                @switch (_stage)
+                {
+                    case CircuitLifetimeStage.Warning:
+                        <text>To refresh your access, this page reloads @ReloadIn. Save any open work first.</text>
+                        break;
+                    case CircuitLifetimeStage.WaitingForOperation:
+                        <text>This page reloads to refresh your access when the running action finishes.</text>
+                        break;
+                    default:
+                        <text>Reloading the page to refresh your access…</text>
+                        break;
+                }
+            </div>
+            @if (_stage == CircuitLifetimeStage.Warning)
+            {
+                <button type="button" class="btn btn-sm btn-warning text-nowrap" @onclick="ReloadNow">Reload now</button>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private CircuitLifetimeStage _stage = CircuitLifetimeStage.Active;
+    private DashboardCircuitLifetime? _lifetime;
+
+    // Optional, so hosts and component tests that render the layout without them keep working.
+    private DashboardCircuitLifetime? Lifetime => _lifetime ??= Services.GetService<DashboardCircuitLifetime>();
+
+    private string ReloadIn
+    {
+        get
+        {
+            var lead = Lifetime?.WarningLead ?? TimeSpan.Zero;
+            return lead >= TimeSpan.FromMinutes(1)
+                ? $"in about {(int)Math.Round(lead.TotalMinutes)} minute{(Math.Round(lead.TotalMinutes) == 1 ? "" : "s")}"
+                : $"in {Math.Max(1, (int)Math.Round(lead.TotalSeconds))} seconds";
+        }
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Only on the interactive render: the prerender pass has no circuit to bound.
+        if (!firstRender || Lifetime is not { IsEnabled: true } lifetime)
+            return;
+        _ = RunAsync(lifetime);
+    }
+
+    private async Task RunAsync(DashboardCircuitLifetime lifetime)
+    {
+        try
+        {
+            await lifetime.RunAsync(stage => InvokeAsync(() =>
+            {
+                _stage = stage;
+                StateHasChanged();
+            }), _cts.Token);
+
+            if (!lifetime.IsExpired)
+                return;
+
+            // Writes are already refused. A navigation sent while the connection is down would be
+            // lost, so wait for the browser to be back before asking it to reload.
+            var circuit = Services.GetService<DashboardCircuitState>();
+            if (circuit is not null)
+                await circuit.WaitForConnectedAsync(_cts.Token);
+            await InvokeAsync(() => Navigation.Refresh(forceReload: true));
+        }
+        catch (OperationCanceledException)
+        {
+            // The component was disposed (the circuit ended); there is nothing left to reload.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Same: the renderer went away while the wait was finishing.
+        }
+    }
+
+    private void ReloadNow() => Navigation.Refresh(forceReload: true);
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

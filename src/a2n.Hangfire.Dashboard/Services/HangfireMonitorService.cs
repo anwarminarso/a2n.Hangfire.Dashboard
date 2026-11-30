@@ -161,6 +161,12 @@ public class HangfireMonitorService
     internal DashboardPermissionsState? Permissions { get; init; }
 
     /// <summary>
+    /// The lifetime limit of the circuit this service belongs to, set by the DI factory. The bulk
+    /// actions hold it off while they run, so a tab never reloads halfway through one (issue #95).
+    /// </summary>
+    internal DashboardCircuitLifetime? Lifetime { get; init; }
+
+    /// <summary>
     /// Read at call time: the option, or the permissions of this scope (for example
     /// <c>DashboardOptions.IsReadOnlyFunc</c> for the signed-in user).
     /// </summary>
@@ -298,14 +304,16 @@ public class HangfireMonitorService
     /// <exception cref="InvalidOperationException">
     /// The dashboard is read-only (<see cref="DashboardUIOptions.IsReadOnly"/>). Thrown before any batch runs.
     /// </exception>
-    public Task<BulkJobActionResult> RequeueJobsInBatchesAsync(IReadOnlyList<string> jobIds, string? fromState = null,
+    public async Task<BulkJobActionResult> RequeueJobsInBatchesAsync(IReadOnlyList<string> jobIds, string? fromState = null,
         IReadOnlyDictionary<string, string>? auditMetadata = null, IProgress<BulkJobActionResult>? progress = null,
         CancellationToken ct = default)
     {
+        // Before the read-only check, so an expired circuit is refused and a running one isn't cut off.
+        using var operation = Lifetime?.BeginOperation();
         ThrowIfReadOnly();
-        return RunInBatchesAsync(jobIds,
+        return await RunInBatchesAsync(jobIds,
             batch => ChangeStates(batch, () => new EnqueuedState(), fromState, AuditAction.JobsRequeuedBatch, auditMetadata),
-            progress, ct);
+            progress, ct).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -324,14 +332,16 @@ public class HangfireMonitorService
     /// <exception cref="InvalidOperationException">
     /// The dashboard is read-only (<see cref="DashboardUIOptions.IsReadOnly"/>). Thrown before any batch runs.
     /// </exception>
-    public Task<BulkJobActionResult> DeleteJobsInBatchesAsync(IReadOnlyList<string> jobIds, string? fromState = null,
+    public async Task<BulkJobActionResult> DeleteJobsInBatchesAsync(IReadOnlyList<string> jobIds, string? fromState = null,
         IReadOnlyDictionary<string, string>? auditMetadata = null, IProgress<BulkJobActionResult>? progress = null,
         CancellationToken ct = default)
     {
+        // Before the read-only check, so an expired circuit is refused and a running one isn't cut off.
+        using var operation = Lifetime?.BeginOperation();
         ThrowIfReadOnly();
-        return RunInBatchesAsync(jobIds,
+        return await RunInBatchesAsync(jobIds,
             batch => ChangeStates(batch, DeletedForDashboard, fromState, AuditAction.JobsDeletedBatch, auditMetadata),
-            progress, ct);
+            progress, ct).ConfigureAwait(false);
     }
 
     private static IState DeletedForDashboard() => new DeletedState { Reason = "Deleted via Dashboard" };

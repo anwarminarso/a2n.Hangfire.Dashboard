@@ -889,6 +889,13 @@ a.hf-st-link:hover .hf-st-link-icon {
 
 
 /* ===== Maintenance Banner ===== */
+/* Notice before the page reloads at DashboardUIOptions.MaxCircuitLifetime (issue #95): above
+   modals and the offcanvas, and never wider than a phone. */
+.hf-circuit-expiry {
+    z-index: 1090;
+    max-width: min(28rem, 100vw);
+}
+
 .hf-maintenance-banner {
     display: flex;
     align-items: center;

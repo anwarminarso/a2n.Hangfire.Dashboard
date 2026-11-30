@@ -89,7 +89,7 @@ untracked local leftovers, not part of the solution — don't add them to the so
   (`AddHangfireDashboardUI` / `UseHangfireDashboardUI`).
 - `DashboardUIOptions.cs` — all public options (AppPath, LoginPath, DashboardTitle, IsReadOnly,
   EnableJobManagement, Authorization / AsyncAuthorization, StatsPollingInterval, DefaultRecordsPerPage,
-  DefaultTheme, Heatmap, Polling, QueueOperations, AuditLog, health-check settings, …).
+  DefaultTheme, MaxCircuitLifetime, Heatmap, Polling, QueueOperations, AuditLog, health-check settings, …).
 - `Content/css/app.css` — the **only** custom stylesheet; keep it to minimal overrides.
 - `Content/js/` — theme.js, charts.js, analyticsCharts.js, heatmap.js, nav.js, prefs.js, search-presets.js.
 - `Content/lib/` — vendored static libraries (bootstrap, bootstrap-icons). Don't edit vendored files.
