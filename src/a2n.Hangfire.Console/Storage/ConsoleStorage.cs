@@ -31,6 +31,9 @@ internal class ConsoleStorage : IDisposable
     {
         using var transaction = _connection.CreateWriteTransaction();
         transaction.SetRangeInHash(consoleId.GetHashKey(), [new("jobId", consoleId.JobId)]);
+
+        // Record the console in the job's index, so the state filter can find it without the job's history.
+        transaction.AddToSet(ConsoleId.GetJobIndexKey(consoleId.JobId), consoleId.ToString(), consoleId.Timestamp);
         transaction.Commit();
     }
 

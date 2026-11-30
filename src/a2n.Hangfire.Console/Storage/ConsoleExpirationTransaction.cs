@@ -28,6 +28,9 @@ internal class ConsoleExpirationTransaction
         // to the previous keys. We should expire them also.
         _transaction.ExpireSet(consoleId.GetOldConsoleKey(), expireIn);
         _transaction.ExpireHash(consoleId.GetOldConsoleKey(), expireIn);
+
+        // The job's console index follows its consoles.
+        _transaction.ExpireSet(ConsoleId.GetJobIndexKey(consoleId.JobId), expireIn);
     }
 
     public void Persist(ConsoleId consoleId)
@@ -42,5 +45,7 @@ internal class ConsoleExpirationTransaction
         // to the previous keys. We should persist them also.
         _transaction.PersistSet(consoleId.GetOldConsoleKey());
         _transaction.PersistHash(consoleId.GetOldConsoleKey());
+
+        _transaction.PersistSet(ConsoleId.GetJobIndexKey(consoleId.JobId));
     }
 }
