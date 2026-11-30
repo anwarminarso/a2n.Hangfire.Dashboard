@@ -68,10 +68,11 @@
     <Error Text="The bundled blazor.web.js wasn't found at $(BlazorWebScriptPath). Restore the project (it downloads Microsoft.AspNetCore.App.Internal.Assets $(BlazorWebScriptPackageVersion))." />
   </Target>
 
-  <!-- Include build props/targets in NuGet package for consumer projects -->
+  <!-- Include build props/targets in NuGet package for consumer projects. One item with both package
+       paths: with the .NET 11 SDK, two items with the same Include left buildTransitive/ without this
+       file and the pack failed with NU5129. -->
   <ItemGroup>
-    <None Include="build\a2n.Hangfire.Dashboard.props" Pack="true" PackagePath="build\" />
-    <None Include="build\a2n.Hangfire.Dashboard.props" Pack="true" PackagePath="buildTransitive\" />
+    <None Include="build\a2n.Hangfire.Dashboard.props" Pack="true" PackagePath="build\;buildTransitive\" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
