@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Bunit;
 using Bunit.TestDoubles;
 using Hangfire;
+using Hangfire.Common;
 using Hangfire.InMemory;
 using Hangfire.States;
 using Microsoft.Extensions.DependencyInjection;
