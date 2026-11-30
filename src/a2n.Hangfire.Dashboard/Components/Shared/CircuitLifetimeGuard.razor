@@ -78,7 +78,7 @@
             var circuit = Services.GetService<DashboardCircuitState>();
             if (circuit is not null)
                 await circuit.WaitForConnectedAsync(_cts.Token);
-            await InvokeAsync(() => Navigation.Refresh(forceReload: true));
+            await InvokeAsync(Reload);
         }
         catch (OperationCanceledException)
         {
@@ -90,7 +90,12 @@
         }
     }
 
-    private void ReloadNow() => Navigation.Refresh(forceReload: true);
+    private void ReloadNow() => Reload();
+
+    // A full page load of the current address, so the request runs the authorization filters and
+    // IsReadOnlyFunc again. NavigateTo with forceLoad works on every NavigationManager, unlike
+    // Refresh, which not every implementation supports; replace keeps the back button usable.
+    private void Reload() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true, replace: true);
 
     public void Dispose()
     {
