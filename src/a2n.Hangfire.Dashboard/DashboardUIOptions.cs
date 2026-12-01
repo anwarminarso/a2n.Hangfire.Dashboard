@@ -195,6 +195,20 @@ public class DashboardUIOptions
     public PollingOptions Polling { get; set; } = new PollingOptions();
 
     /// <summary>
+    /// The longest an open tab keeps the access it got when its page loaded. Authorization filters
+    /// and <c>IsReadOnlyFunc</c> run when a page loads; a tab that stays open keeps that access
+    /// while its connection (Blazor circuit) stays up. When a circuit reaches this age the
+    /// dashboard refuses write actions in it and reloads the page, which runs the filters and
+    /// <c>IsReadOnlyFunc</c> again: the tab gets the user's current access, or the login redirect
+    /// or 401. A short notice is shown about two minutes before the reload, and a running
+    /// <b>Requeue all</b> / <b>Delete all</b> finishes first. The age counts from when the circuit
+    /// started, including the time it was disconnected and reconnected within
+    /// <c>DisconnectedCircuitRetentionPeriod</c>. <c>null</c>, <see cref="TimeSpan.Zero"/> or a
+    /// negative value turns the limit off. Default: 8 hours.
+    /// </summary>
+    public TimeSpan? MaxCircuitLifetime { get; set; } = TimeSpan.FromHours(8);
+
+    /// <summary>
     /// The Hangfire <see cref="DashboardOptions"/> this instance was created from by
     /// <see cref="FromDashboardOptions"/>, or null. Its <c>IsReadOnlyFunc</c> is evaluated once per
     /// page load, and the same instance is handed to Hangfire authorization filters and the

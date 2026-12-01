@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- **`DashboardUIOptions.MaxCircuitLifetime`: open tabs no longer keep their access forever ([#95](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/95)).** Authorization filters and `IsReadOnlyFunc` run when a page loads, and a tab that stayed open kept that access for as long as its connection stayed up, so a user whose role was revoked or whose cookie expired could keep requeuing, deleting and triggering jobs from it. A circuit now has a maximum lifetime (`TimeSpan?`, default **8 hours**; `null`, `TimeSpan.Zero` or a negative value turns it off).
+  - **At the limit, the circuit becomes read-only and the page reloads.** The services refuse write actions in that circuit (new `ReadOnlyReason.CircuitExpired`) even if the browser never reloads, and the reload runs the filters and `IsReadOnlyFunc` again: the tab gets the user's current access, or the login redirect / 401.
+  - **A notice appears before the reload** (two minutes, or a quarter of the lifetime when that is shorter) with a **Reload now** button, so an open Job Builder or recurring job editor can be saved first.
+  - **A running Requeue all / Delete all on the Failed page finishes first**; the reload waits for it.
+  - **The age counts from when the circuit started**, including time it spent disconnected and reconnected within `DisconnectedCircuitRetentionPeriod`. If the connection is down when the limit is reached, the reload is sent once it is back (writes are refused in the meantime).
+  - 8 hours rather than the 30 minutes the 2.6.0 security review suggested, because the dashboard is often left open as a monitoring screen. Hosts that need a tighter bound can set a lower value.
+
 ### Fixed
 
 - **Console and Tags state filters no longer open a second storage connection during a state change ([#94](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/94)).** Hangfire applies a state while holding the job's distributed lock, and Hangfire.PostgreSql and Hangfire.SqlServer keep a pooled connection open for that lock. The Console filter read the job's whole history through the monitoring API and the Tags filter opened its own connection and committed its own transaction, so every state change needed two or three pool connections at once. With as many workers as pool connections (20 and 20 by default on PostgreSQL), workers could wait on each other until the pool timed out.

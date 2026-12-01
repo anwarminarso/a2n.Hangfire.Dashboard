@@ -42,4 +42,13 @@ internal sealed class DashboardPermissionsState
         ArgumentNullException.ThrowIfNull(permissions);
         Interlocked.CompareExchange(ref _current, permissions, null);
     }
+
+    /// <summary>
+    /// Makes this scope read-only for good, because its circuit outlived
+    /// <see cref="DashboardUIOptions.MaxCircuitLifetime"/> (issue #95). The only way back to the
+    /// user's access is a new page load, which evaluates the permissions again. This is the one
+    /// change allowed after <see cref="Initialize"/>, because it can only narrow them.
+    /// </summary>
+    public void Expire()
+        => Volatile.Write(ref _current, DashboardPermissions.ReadOnlyBecause(ReadOnlyReason.CircuitExpired));
 }

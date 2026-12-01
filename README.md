@@ -160,6 +160,7 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
     SearchTimeoutSeconds = 30,  // Search page limit; 0 = no limit, storage command timeout applies (default 30)
     StatsPollingInterval = 2000,  // realtime metrics cadence in ms, one storage read shared by all tabs (default 2000, min 500)
     EnablePrerendering = true,  // false = skip the server prerender pass (default true)
+    MaxCircuitLifetime = TimeSpan.FromHours(8),  // an open tab reloads after this, re-running authorization; null = off (default 8 h)
     // Heatmap = new HeatmapOptions { DemandRollupEnabled = false },  // stop the 60 s ad-hoc demand poll
     // Polling = new PollingOptions { MaxConcurrentStorageCalls = 8 },  // storage call limit and refresh intervals, see "Polling and Slow Storage"
     // SourceLink = SourceLinkOptions.GitHub("owner/repo"),  // clickable stack-trace file links
@@ -196,7 +197,7 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
 - **No filter at all means local only.** If `Authorization` and `AsyncAuthorization` are both empty or null, the dashboard accepts local requests only and logs a warning at startup. This is a change from 2.5.x, where an empty list let everyone in.
 - **Opening the dashboard to everyone has to be explicit.** When access is enforced elsewhere (an authenticating reverse proxy, a private network), use `Authorization = [new AllowAllRequestsAuthorizationFilter()]`. The dashboard then logs a warning at startup and shows a banner on every page. The health endpoint in `RequireDashboardAuth` mode is open too, since it uses the same filters.
 - **Read-only users.** `IsReadOnly = true` makes the dashboard view-only for everyone. With the `DashboardOptions` overload, `IsReadOnlyFunc` decides per user (see [Existing DashboardOptions](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/migrating-from-hangfire-dashboard.md#existing-dashboardoptions-still-works)). Either way, write actions are hidden, refused by the services, and the header shows a **Read-only** badge with the reason.
-- **Permissions are evaluated when a page loads.** An open tab keeps the access it had when it was loaded: if a user's role is revoked, the change applies at their next page load, not in tabs they already have open.
+- **Permissions are evaluated when a page loads, and an open tab keeps them for at most `MaxCircuitLifetime` (default 8 hours).** If a user's role is revoked or their cookie expires, the change applies at their next page load. When a tab reaches `MaxCircuitLifetime`, the dashboard refuses write actions in it and reloads the page, which runs the filters and `IsReadOnlyFunc` again. A notice appears about two minutes before, and a running **Requeue all** / **Delete all** finishes first. Set a lower value for a tighter bound, or `null` to turn the limit off.
 - **Behind a reverse proxy on the same host,** every request arrives from `127.0.0.1`, so the local-only default lets **every** client in. Call `app.UseForwardedHeaders()` before `UseHangfireDashboardUI`, or better, use a filter that checks the user. See [Behind a reverse proxy](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/reverse-proxy.md).
 
 ---
