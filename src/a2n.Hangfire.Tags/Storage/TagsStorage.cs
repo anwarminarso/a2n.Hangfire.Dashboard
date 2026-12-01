@@ -77,36 +77,36 @@ internal class TagsStorage : IDisposable
         return _connection.GetSetCount(SetKey);
     }
 
-    public void Expire(string jobId, TimeSpan expireIn)
+    /// <summary>
+    /// Expires a job's tag sets inside an existing transaction, typically the state change's own.
+    /// The tags are read through <paramref name="connection"/>; no other connection is opened.
+    /// </summary>
+    public static void Expire(JobStorageConnection connection, JobStorageTransaction transaction, string jobId, TimeSpan expireIn)
     {
-        var tags = GetTags(jobId);
-        if (tags.Length == 0) return;
+        var tags = connection.GetAllItemsFromSet(GetJobSetKey(jobId));
+        if (tags.Count == 0) return;
 
-        using var tran = (JobStorageTransaction)_connection.CreateWriteTransaction();
-
-        tran.ExpireSet(GetJobSetKey(jobId), expireIn);
+        transaction.ExpireSet(GetJobSetKey(jobId), expireIn);
         foreach (var tag in tags)
         {
-            tran.ExpireSet(GetTagSetKey(tag), expireIn);
+            transaction.ExpireSet(GetTagSetKey(tag), expireIn);
         }
-
-        tran.Commit();
     }
 
-    public void Persist(string jobId)
+    /// <summary>
+    /// Removes the expiration of a job's tag sets inside an existing transaction, typically the state change's own.
+    /// The tags are read through <paramref name="connection"/>; no other connection is opened.
+    /// </summary>
+    public static void Persist(JobStorageConnection connection, JobStorageTransaction transaction, string jobId)
     {
-        var tags = GetTags(jobId);
-        if (tags.Length == 0) return;
+        var tags = connection.GetAllItemsFromSet(GetJobSetKey(jobId));
+        if (tags.Count == 0) return;
 
-        using var tran = (JobStorageTransaction)_connection.CreateWriteTransaction();
-
-        tran.PersistSet(GetJobSetKey(jobId));
+        transaction.PersistSet(GetJobSetKey(jobId));
         foreach (var tag in tags)
         {
-            tran.PersistSet(GetTagSetKey(tag));
+            transaction.PersistSet(GetTagSetKey(tag));
         }
-
-        tran.Commit();
     }
 
     private string CleanTag(string tag)
@@ -126,6 +126,6 @@ internal class TagsStorage : IDisposable
         return result;
     }
 
-    private static string GetJobSetKey(string jobId) => $"{SetKey}:{jobId}";
-    private static string GetTagSetKey(string tag) => $"{SetKey}:{tag}";
+    internal static string GetJobSetKey(string jobId) => $"{SetKey}:{jobId}";
+    internal static string GetTagSetKey(string tag) => $"{SetKey}:{tag}";
 }

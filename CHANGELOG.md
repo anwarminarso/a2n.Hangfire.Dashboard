@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Console and Tags state filters no longer open a second storage connection during a state change ([#94](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/94)).** Hangfire applies a state while holding the job's distributed lock, and Hangfire.PostgreSql and Hangfire.SqlServer keep a pooled connection open for that lock. The Console filter read the job's whole history through the monitoring API and the Tags filter opened its own connection and committed its own transaction, so every state change needed two or three pool connections at once. With as many workers as pool connections (20 and 20 by default on PostgreSQL), workers could wait on each other until the pool timed out.
+  - **Tags** reads the job's tags through the state change's own connection and writes the expirations into the state change's transaction, as the original Hangfire.Tags does. The tag expiration now commits atomically with the new state.
+  - **Console** records each console in a per-job set, `console:ids:{jobId}`, when a run starts, and the state filter reads that set through the state change's connection. New jobs get a `ConsoleIndexed` job parameter when they are created, which tells the filter the set is complete. A job created before this version has no such parameter: when it becomes final, or leaves Succeeded, Deleted or a custom state, the filter still reads its history so older consoles keep following the job's retention. The set expires and persists with the job's consoles. The original Hangfire.Console ignores the new key and parameter, so data stays compatible both ways.
+
 ### Changed
 
 - **Package versions are pinned with Central Package Management ([#105](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/105)).** All versions now live in `Directory.Packages.props`, with no floating (`*`) versions, so two builds of the same commit restore the same dependencies. The pins are the versions the floating ranges resolved to when they were introduced. Per-framework packages (`Microsoft.AspNetCore.SignalR.Client`, `Microsoft.AspNetCore.TestHost`, `Microsoft.Extensions.DependencyInjection`) use conditional `PackageVersion` items.
