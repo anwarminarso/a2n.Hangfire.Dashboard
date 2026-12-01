@@ -74,6 +74,16 @@ jobs:
       - name: Build
         run: dotnet build "src/Hangfire Dashboard.slnx" -c Release --no-restore
 
+      # Packs every shipped project the same way publish.yml does, so a packing problem on the runner
+      # image (for example after ubuntu-latest moved to Ubuntu 26.04) shows up on every push instead of
+      # only when a release is published. Nothing is pushed from here.
+      - name: Pack
+        run: |
+          for proj in src/*/*.csproj; do
+            dotnet pack "$proj" -c Release --no-build -o "${{ github.workspace }}/nupkgs"
+          done
+          ls -1 "${{ github.workspace }}/nupkgs"
+
       # Hangfire.SqlServer doesn't create the database; the suite creates its own schema inside it.
       - name: Create the SQL Server test database
         run: >
@@ -110,6 +120,14 @@ jobs:
           dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.6.1
           reportgenerator             -reports:"${{ github.workspace }}/test-results/**/coverage.cobertura.xml"             -targetdir:"${{ github.workspace }}/coverage"             -reporttypes:"Html;Cobertura;MarkdownSummaryGithub"             -assemblyfilters:"+a2n.Hangfire.*;-*.Tests"
           cat "${{ github.workspace }}/coverage/SummaryGithub.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkgs
+          path: ${{ github.workspace }}/nupkgs
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload coverage report
         if: always()
