@@ -28,6 +28,9 @@ public static class ConsoleGlobalConfigurationExtensions
         // Register server filter (captures console writes during job execution)
         GlobalJobFilters.Filters.Add(new ConsoleServerFilter(options));
 
+        // Register client filter (marks new jobs as having a complete console index)
+        GlobalJobFilters.Filters.Add(new ConsoleClientFilter());
+
         // Register state filter (manages console expiration)
         GlobalJobFilters.Filters.Add(new ConsoleApplyStateFilter(options), int.MaxValue);
 

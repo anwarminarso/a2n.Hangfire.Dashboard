@@ -27,7 +27,7 @@ public static class TagsGlobalConfigurationExtensions
         GlobalJobFilters.Filters.Add(new CreateJobFilter(options), int.MaxValue);
 
         // Register state filter (manage tag expiration on state changes)
-        GlobalJobFilters.Filters.Add(new TagsCleanupStateFilter(options), int.MaxValue);
+        GlobalJobFilters.Filters.Add(new TagsCleanupStateFilter(), int.MaxValue);
 
         return configuration;
     }

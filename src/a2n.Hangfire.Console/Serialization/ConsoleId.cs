@@ -67,6 +67,30 @@ internal class ConsoleId : IEquatable<ConsoleId>
     /// </summary>
     public string GetOldConsoleKey() => $"console:{this}";
 
+    /// <summary>
+    /// Gets the key of the Set that lists the console ids of a job, one entry per Processing run.
+    /// Lets the state filter find a job's consoles through the state change's own connection
+    /// instead of reading the job's history through the monitoring API (issue #94).
+    /// The original Hangfire.Console doesn't write or read this key.
+    /// </summary>
+    public static string GetJobIndexKey(string jobId) => $"console:ids:{jobId}";
+
+    /// <summary>
+    /// Parses a console id, returning <c>null</c> instead of throwing when the value is malformed.
+    /// </summary>
+    public static ConsoleId? TryParse(string? value)
+    {
+        if (value is null) return null;
+        try
+        {
+            return Parse(value);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
     public override string ToString()
     {
         if (_cachedString is null)
