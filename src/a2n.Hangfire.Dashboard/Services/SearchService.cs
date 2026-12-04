@@ -99,7 +99,10 @@ public class SearchService
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Search failed for mode {Mode} with query '{Query}'", mode, normalizedQuery);
+            // The query comes from the URL: strip line breaks so it can't forge extra log lines
+            // in plain-text sinks (CWE-117).
+            var logQuery = normalizedQuery.Replace("\r", string.Empty).Replace("\n", string.Empty);
+            _logger?.LogError(ex, "Search failed for mode {Mode} with query '{Query}'", mode, logQuery);
             sw.Stop();
             return new SearchResult
             {

@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using Bunit;
 using Hangfire;
 using Hangfire.InMemory;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 using a2n.Hangfire.Dashboard.Components.Pages;
@@ -79,6 +81,26 @@ public class SearchTimeoutTests
     }
 
     [Fact]
+    public async Task SearchAsync_ProviderThrows_LogsQueryWithoutLineBreaks()
+    {
+        // The query comes from the URL; a line break in it must not forge a second log line.
+        _provider
+            .Setup(p => p.GetJobsWithFilterAsync(
+                It.IsAny<JobFilterCriteria>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("connection refused"));
+        var logger = new CapturingLogger();
+        var service = new SearchService(_storage, new TagsDataReader(_storage), _provider.Object, logger);
+
+        await service.SearchAsync(
+            new SearchRequest { Query = "Sample\r\nERROR forged entry\nJobs" }, CancellationToken.None);
+
+        var message = Assert.Single(logger.Messages);
+        Assert.DoesNotContain('\r', message);
+        Assert.DoesNotContain('\n', message);
+        Assert.Contains("SampleERROR forged entryJobs", message);
+    }
+
+    [Fact]
     public void SearchPage_UsesConfiguredTimeout()
     {
         using var ctx = CreateContext(new DashboardUIOptions { SearchTimeoutSeconds = 2 });
@@ -152,5 +174,18 @@ public class SearchTimeoutTests
     {
         await Task.Delay(Timeout.Infinite, ct);
         return PagedResult<JobSummaryDto>.Empty(1, 20);
+    }
+
+    private sealed class CapturingLogger : ILogger<SearchService>
+    {
+        public ConcurrentQueue<string> Messages { get; } = new();
+
+        public IDisposable BeginScope<TState>(TState state) => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception,
+            Func<TState, Exception, string> formatter)
+            => Messages.Enqueue(formatter(state, exception));
     }
 }
