@@ -7,8 +7,7 @@ Human contributors: see `CONTRIBUTING.md`. Release history: `CHANGELOG.md`. Road
 
 These apply to every agent (Claude Code, Codex, Cursor, Kiro, Copilot, …):
 
-- The maintainer communicates in **Indonesian**; reply in Indonesian. Code, comments, commit messages, docs and
-  CHANGELOG stay in English.
+- Code, comments, commit messages, docs and CHANGELOG are written in English.
 - Confirm before every `git commit` / `git push` (show the conventional-commit title + body first), and sign
   commits with `--gpg-sign`. See "Git workflow" below.
 - Before a task that touches the original dashboard parity, Console/Tags/RecurringJobAdmin compatibility, the
