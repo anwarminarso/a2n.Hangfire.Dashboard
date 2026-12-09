@@ -1,0 +1,821 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "a2n.Hangfire.Dashboard REST API",
+    "version": "v1",
+    "description": "Read-only access to the jobs, queues and metrics the dashboard shows. Every operation requires a bearer token validated by the host's authentication scheme."
+  },
+  "servers": [
+    {
+      "url": "__SERVER_URL__"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/jobs": {
+      "get": {
+        "operationId": "SearchJobs",
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Search jobs with the dashboard's filters (all optional, combined with AND).",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number. Default 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records per page. Default RestApiOptions.DefaultPageSize (20), at most RestApiOptions.MaxPageSize (500).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "A single job state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Enqueued",
+                "Scheduled",
+                "Processing",
+                "Succeeded",
+                "Failed",
+                "Deleted",
+                "Awaiting"
+              ]
+            }
+          },
+          {
+            "name": "states",
+            "in": "query",
+            "required": false,
+            "description": "Several job states (repeat the parameter).",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Enqueued",
+                  "Scheduled",
+                  "Processing",
+                  "Succeeded",
+                  "Failed",
+                  "Deleted",
+                  "Awaiting"
+                ]
+              }
+            }
+          },
+          {
+            "name": "queue",
+            "in": "query",
+            "required": false,
+            "description": "Queue name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "server",
+            "in": "query",
+            "required": false,
+            "description": "Server name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobName",
+            "in": "query",
+            "required": false,
+            "description": "Matches the job's type or method name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exception",
+            "in": "query",
+            "required": false,
+            "description": "Matches the exception type or message of failed jobs.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "args",
+            "in": "query",
+            "required": false,
+            "description": "Matches the serialized job arguments.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "content",
+            "in": "query",
+            "required": false,
+            "description": "Text to find in the job's stored data. Searches stack traces unless 'stackTrace' or 'console' says otherwise.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stackTrace",
+            "in": "query",
+            "required": false,
+            "description": "With 'content': search failed states' exception details and stack traces. Default true when 'console' is not set.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "console",
+            "in": "query",
+            "required": false,
+            "description": "With 'content': search Hangfire.Console output. Default false.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "description": "Tag (repeat the parameter for several).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "recurringJobId",
+            "in": "query",
+            "required": false,
+            "description": "Recurring job id the jobs were created by.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "required": false,
+            "description": "Created at or after (ISO 8601).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "required": false,
+            "description": "Created at or before (ISO 8601).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedJobRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token."
+          },
+          "403": {
+            "description": "Authenticated, but the authorization policy denied the request."
+          }
+        }
+      }
+    },
+    "/jobs/state/{state}": {
+      "get": {
+        "operationId": "GetJobsByState",
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "List the jobs in one state.",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Enqueued",
+                "Scheduled",
+                "Processing",
+                "Succeeded",
+                "Failed",
+                "Deleted",
+                "Awaiting"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number. Default 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records per page. Default RestApiOptions.DefaultPageSize (20), at most RestApiOptions.MaxPageSize (500).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedJobRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token."
+          },
+          "403": {
+            "description": "Authenticated, but the authorization policy denied the request."
+          }
+        }
+      }
+    },
+    "/jobs/{id}": {
+      "get": {
+        "operationId": "GetJobDetails",
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Job details: parameters and state history.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No job with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token."
+          },
+          "403": {
+            "description": "Authenticated, but the authorization policy denied the request."
+          }
+        }
+      }
+    },
+    "/queues": {
+      "get": {
+        "operationId": "GetQueues",
+        "tags": [
+          "Queues"
+        ],
+        "summary": "Queues with their enqueued and fetched counts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueueRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token."
+          },
+          "403": {
+            "description": "Authenticated, but the authorization policy denied the request."
+          }
+        }
+      }
+    },
+    "/metrics/job-duration": {
+      "get": {
+        "operationId": "GetJobDurationMetrics",
+        "tags": [
+          "Metrics"
+        ],
+        "summary": "Duration statistics per job type.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start of the window (ISO 8601). Default: 24 hours before 'to'.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End of the window (ISO 8601). Default: now.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobDurationStats"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No metrics provider is registered for this storage.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token."
+          },
+          "403": {
+            "description": "Authenticated, but the authorization policy denied the request."
+          }
+        }
+      }
+    },
+    "/metrics/queue-latency": {
+      "get": {
+        "operationId": "GetQueueLatencyMetrics",
+        "tags": [
+          "Metrics"
+        ],
+        "summary": "Queue wait-time statistics per queue.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start of the window (ISO 8601). Default: 24 hours before 'to'.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End of the window (ISO 8601). Default: now.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueueLatencyStats"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No metrics provider is registered for this storage.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token."
+          },
+          "403": {
+            "description": "Authenticated, but the authorization policy denied the request."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "A token issued for the host's configured authentication scheme."
+      }
+    },
+    "schemas": {
+      "JobRecord": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "jobName": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "queue": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastStateChange": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "durationMs": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "latencyMs": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "exceptionType": {
+            "type": "string",
+            "nullable": true
+          },
+          "exceptionMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PagedJobRecords": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobRecord"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "JobStateHistory": {
+        "type": "object",
+        "properties": {
+          "stateName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "JobDetails": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "jobName": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expireAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobStateHistory"
+            }
+          }
+        }
+      },
+      "QueueRecord": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "length": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fetched": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "JobDurationStats": {
+        "type": "object",
+        "properties": {
+          "jobType": {
+            "type": "string",
+            "nullable": true
+          },
+          "averageMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "minMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "p50Ms": {
+            "type": "number",
+            "format": "double"
+          },
+          "p95Ms": {
+            "type": "number",
+            "format": "double"
+          },
+          "p99Ms": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "QueueLatencyStats": {
+        "type": "object",
+        "properties": {
+          "queueName": {
+            "type": "string"
+          },
+          "averageMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "p50Ms": {
+            "type": "number",
+            "format": "double"
+          },
+          "p95Ms": {
+            "type": "number",
+            "format": "double"
+          },
+          "p99Ms": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

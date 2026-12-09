@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>a2n.Hangfire.Dashboard.RestApi</RootNamespace>
+    <PackageId>a2n.Hangfire.Dashboard.RestApi</PackageId>
+    <Description>Optional read-only REST API for a2n.Hangfire.Dashboard. Exposes searching, filtering, job details, jobs-by-state, and queue listing through ASP.NET Core Minimal API endpoints (mounted at {pathPrefix}/api/v1), secured with JWT bearer authentication and described by an OpenAPI 3.0 document. Reuses the existing storage query/metrics providers instead of issuing new storage-specific queries.</Description>
+    <PackageTags>hangfire;dashboard;restapi;minimal-api;jwt;openapi;jobs;monitoring;aspnetcore;dotnet</PackageTags>
+  </PropertyGroup>
+
+  <!-- ASP.NET Core Minimal API surface (IServiceCollection, IEndpointRouteBuilder, RouteGroupBuilder) -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- The OpenAPI document is shipped with the package (openapi.json), so no generator package is
+       needed and nothing is added to the host's own OpenAPI / Swagger setup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="openapi.json" LogicalName="a2n.Hangfire.Dashboard.RestApi.openapi.json" />
+  </ItemGroup>
+
+  <!--
+    This package MAY reference the core dashboard package to reuse its providers/DTOs.
+    The one-way constraint is that the core package does NOT reference this RestApi package.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\a2n.Hangfire.Dashboard\a2n.Hangfire.Dashboard.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="a2n.Hangfire.Dashboard.RestApi.Tests" />
+    <None Include="icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
