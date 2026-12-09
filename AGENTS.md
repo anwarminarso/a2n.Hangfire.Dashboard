@@ -63,6 +63,8 @@ Solution file: `src/Hangfire Dashboard.slnx` (note the space — quote the path)
 | `src/a2n.Hangfire.Dashboard.PostgreSql/` | PostgreSQL adapter (Dapper + Npgsql) |
 | `src/a2n.Hangfire.Dashboard.Rollup/` | Rollup metrics so analytics/heatmap history work on non-SQL storages |
 | `src/a2n.Hangfire.Dashboard.Redis/` | Redis / non-SQL entry point that registers the rollup metrics |
+| `src/a2n.Hangfire.Dashboard.OpenTelemetry/` | Opt-in trace capture/restore filters (no reference to the core package; links `Internal/W3CTraceParent.cs`) |
+| `src/a2n.Hangfire.Dashboard.RestApi/` | Opt-in read-only REST API (Minimal API); its OpenAPI document is the hand-maintained `openapi.json`, kept in step with the endpoints by a test |
 | `src/a2n.Hangfire.Console/` | Drop-in replacement for Hangfire.Console (namespace `Hangfire.Console`) |
 | `src/a2n.Hangfire.Tags/` | Drop-in replacement for Hangfire.Tags (namespace `Hangfire.Tags`) |
 | `tests/*.Tests/` | Unit + integration tests, one project per library |
@@ -70,9 +72,6 @@ Solution file: `src/Hangfire Dashboard.slnx` (note the space — quote the path)
 | `tests/reverse-proxy/` | Docker compose stack (nginx, TLS, path prefix, cookie auth) for hosting tests |
 | `samples/` | Host apps: SampleApp, SampleAppAuth, SampleAppBlazor, SampleAppMvc, SampleAppRazor, SampleAppSpa, SampleAppOrig; shared jobs in `SampleApp.SharedJobs` |
 | `docs/` | Feature pages (`features/`), guides (`guides/`), ROADMAP, proposals, load-test reports, mockups, screenshots. The README is a landing page that links here |
-
-`src/a2n.Hangfire.Dashboard.OpenTelemetry/`, `src/a2n.Hangfire.Dashboard.RestApi/` and their test folders are
-untracked local leftovers, not part of the solution — don't add them to the solution or commit them unless asked.
 
 ### Inside `src/a2n.Hangfire.Dashboard/`
 

@@ -66,6 +66,7 @@ Hangfire ships a capable monitoring UI out of the box. Many teams extend it with
 | Analytics | Throughput, latency, failures and queue health (needs a storage adapter, see [Packages](#packages)) |
 | Health checks | `/healthz` liveness, readiness and full report, plus a hero card on Home. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) |
 | Operations | Queue pause, maintenance mode, failure fingerprints and grouping, audit log. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md) |
+| Integrations | Prometheus `/metrics`, CSV/JSON export of a search, OpenTelemetry trace links and a read-only REST API, each opt-in. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/integrations.md) |
 | Slow-storage resilience | Bounded concurrent storage reads and refresh loops that back off. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/polling-and-slow-storage.md) |
 | Authorization | Local-only default, per-user read-only, async filters and `LoginPath` redirect. See [Authorization](#authorization) |
 | Realtime, theming, layout | Live metrics via SignalR; dark, light or auto theme; responsive from phones to ultrawide monitors |
@@ -97,6 +98,8 @@ More in the [screenshot gallery](https://github.com/anwarminarso/a2n.Hangfire.Da
 | [`a2n.Hangfire.Dashboard.PostgreSql`](https://www.nuget.org/packages/a2n.Hangfire.Dashboard.PostgreSql) | Storage-specific queries + full analytics for PostgreSQL |
 | [`a2n.Hangfire.Dashboard.Rollup`](https://www.nuget.org/packages/a2n.Hangfire.Dashboard.Rollup) | Rollup-based analytics for non-SQL storages (Redis, in-memory, other NoSQL) |
 | [`a2n.Hangfire.Dashboard.Redis`](https://www.nuget.org/packages/a2n.Hangfire.Dashboard.Redis) | Convenience entry point for Redis — registers rollup metrics (`UseRedisStorage()`) |
+| [`a2n.Hangfire.Dashboard.OpenTelemetry`](https://www.nuget.org/packages/a2n.Hangfire.Dashboard.OpenTelemetry) | Carries the trace context from enqueue to execution and links Job Details to your trace viewer (opt-in) |
+| [`a2n.Hangfire.Dashboard.RestApi`](https://www.nuget.org/packages/a2n.Hangfire.Dashboard.RestApi) | Read-only REST API with bearer authentication and an OpenAPI document (opt-in) |
 | [`a2n.Hangfire.Console`](https://www.nuget.org/packages/a2n.Hangfire.Console) | Console integration (Hangfire.Console-compatible API) |
 | [`a2n.Hangfire.Tags`](https://www.nuget.org/packages/a2n.Hangfire.Tags) | Tags integration (Hangfire.Tags-compatible storage) |
 
@@ -212,7 +215,7 @@ Job code written for `Hangfire.Console` and `Hangfire.Tags` compiles unchanged a
 
 ## Documentation
 
-- **Features:** [Overview](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/README.md) · [Schedule Heatmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/heatmap.md) · [Job Builder](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-builder.md) · [Job Dependency Graph](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-dependency-graph.md) · [Stack Trace Source Links](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/stack-trace-links.md) · [Health Checks](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) · [Operations](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md)
+- **Features:** [Overview](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/README.md) · [Schedule Heatmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/heatmap.md) · [Job Builder](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-builder.md) · [Job Dependency Graph](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-dependency-graph.md) · [Stack Trace Source Links](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/stack-trace-links.md) · [Health Checks](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) · [Operations](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md) · [Integrations](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/integrations.md)
 - **Guides:** [Using with existing Hangfire code](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/migrating-from-hangfire-dashboard.md) · [Polling and Slow Storage](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/polling-and-slow-storage.md) · [Search on Large Instances](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/search-on-large-instances.md) · [Behind a reverse proxy](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/reverse-proxy.md) · [The Blazor script](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/blazor-script.md)
 - **Project:** [Changelog](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/ROADMAP.md) · [Development](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/development.md) (tech stack, project structure, samples) · [Contributing](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/CONTRIBUTING.md)
 
@@ -226,7 +229,7 @@ cd a2n.Hangfire.Dashboard/samples/SampleApp
 dotnet run
 ```
 
-Open `https://localhost:7100/hangfire`. For a login page, run [`samples/SampleAppAuth`](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/tree/main/samples/SampleAppAuth) instead. Next up: Prometheus `/metrics`, OpenTelemetry trace links and a read-only REST API in 2.7; see the [roadmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/ROADMAP.md).
+Open `https://localhost:7100/hangfire`. For a login page, run [`samples/SampleAppAuth`](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/tree/main/samples/SampleAppAuth) instead. See the [roadmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/ROADMAP.md) for what's next.
 
 ## Contributing
 

@@ -464,14 +464,14 @@ The Integrations and Customization milestones move to v2.7 and v2.8. Notes elsew
 
 ---
 
-## v2.7 — Integrations (Planned)
+## v2.7 — Integrations (In progress, on `dev/2.7.0`)
 
-**Goal**: Plug the dashboard into the modern observability and automation stack.
+**Goal**: Plug the dashboard into the modern observability and automation stack. Details: [docs/features/integrations.md](features/integrations.md).
 
-- [ ] **OpenTelemetry trace linking** — capture `traceparent` on enqueue, restore as child span on execute, render "View distributed trace →" link on Job Details. Shipped as `a2n.Hangfire.Dashboard.OpenTelemetry` package. `DashboardUIOptions.TraceLinkBuilder` for Tempo/Jaeger/Honeycomb URL templates.
-- [ ] **Prometheus `/metrics` endpoint** — text format 0.0.4. Exposes `hangfire_jobs_total`, `hangfire_jobs_in_state_count`, `hangfire_queue_length`, `hangfire_servers_count`, `hangfire_workers_count`, `hangfire_recurring_jobs_count`, `hangfire_job_duration_seconds` (histogram). No heavy library — plain string formatter. Sample Grafana dashboard JSON shipped in repo.
-- [ ] **REST API** (read-only first, optional package) — wraps existing `IStorageQueryProvider` services with Minimal API endpoints. JWT auth. OpenAPI spec auto-generated.
-- [ ] **CSV / JSON export** — stream-based, respects current search criteria.
+- ✅ **OpenTelemetry trace linking** — `a2n.Hangfire.Dashboard.OpenTelemetry` stores the `traceparent` on enqueue and restores it as a child span on execute; `DashboardUIOptions.TraceLinkBuilder` (Tempo/Jaeger/Honeycomb/template presets) renders "View distributed trace" on Job Details.
+- ✅ **Prometheus `/metrics` endpoint** — text format 0.0.4 written without a client library: `hangfire_jobs_total`, `hangfire_jobs_in_state_count`, `hangfire_queue_length`, `hangfire_servers_count`, `hangfire_workers_count`, `hangfire_recurring_jobs_count`, `hangfire_job_duration_seconds` (histogram). Local requests only by default. Sample Grafana dashboard in `docs/grafana/`.
+- ✅ **REST API** (read-only, optional package `a2n.Hangfire.Dashboard.RestApi`) — Minimal API endpoints over the existing providers, bearer authentication through the host's scheme, OpenAPI 3.0 document shipped with the package.
+- ✅ **CSV / JSON export** — streamed, uses the Search page's current criteria, Export buttons on Search.
 
 ---
 
@@ -542,7 +542,7 @@ Items considered but explicitly **not prioritized**. Will be reconsidered when 5
 | v2.5.7 | **Responsive layout, wrapping job names, failure fingerprints**: priority columns and phone cards on every list table, icon-rail sidebar on laptops, capped content on wide screens (#59); long job names wrap (#55); opt-in `FailureFingerprintFilter`, step 1 of grouping failed jobs by exception (#53, #54) | ✅ Done |
 | v2.6.0 | **Per-user read-only, safer defaults, slow-storage resilience**: `IsReadOnlyFunc` per page load, health responses without exception messages, local-only without a filter, bounded storage calls and back-off (#64), in-process realtime feed (#61), Failed page grouped by exception (#53), `IsReadOnly` enforced everywhere (#73) | ✅ Done |
 | v2.6.1 | **Patch**: Job Details banner shows the job's real expiration (#97); a re-stopped recurring job stays in the Stopped Jobs list (#98) | ✅ Done |
-| v2.7.0 | **Integrations**: Prometheus `/metrics`, OpenTelemetry trace links, read-only REST API, CSV/JSON export | Planned |
+| v2.7.0 | **Integrations**: Prometheus `/metrics`, OpenTelemetry trace links, read-only REST API, CSV/JSON export | In progress |
 | v2.8.0 | **Customization**: white-label theming, show/hide built-in pages, saved views | Planned |
 | v3.0 | Stretch goals & long-term backlog (timeline, federation, replay, ...) | Planned |
 

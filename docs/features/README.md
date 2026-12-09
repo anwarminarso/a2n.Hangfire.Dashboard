@@ -23,6 +23,10 @@ Back to the [README](../../README.md). Every feature at a glance, with links to 
 | Queue pause / maintenance | Pause individual queues or enable global maintenance mode — see [Operations](operations.md) |
 | Audit log | Every admin action recorded (who, when, what) — filterable, paged — see [Operations](operations.md) |
 | Failure grouping | The Failed page groups failed jobs by exception, with counts and linkable groups — see [Grouping on the Failed page](operations.md#grouping-on-the-failed-page). The opt-in fingerprint filter gives exact counts — see [Failure fingerprints](operations.md#failure-fingerprints) |
+| Prometheus metrics | Opt-in `/metrics` endpoint in the Prometheus text format, local requests only by default, with a sample Grafana dashboard — see [Integrations](integrations.md#prometheus-metrics) |
+| CSV / JSON export | Opt-in **Export** buttons on Search that download every match of the current search, behind the dashboard's authorization — see [Integrations](integrations.md#csv--json-export) |
+| OpenTelemetry trace links | Opt-in package that carries the trace context from enqueue to execution, and a **View distributed trace** link on Job Details — see [Integrations](integrations.md#opentelemetry-trace-links) |
+| REST API | Opt-in read-only API with bearer authentication and an OpenAPI document — see [Integrations](integrations.md#read-only-rest-api) |
 | Realtime updates | Live metrics via SignalR, fed in-process to the dashboard's own pages |
 | Authorization | Local-only default, also when no filter is configured; per-user read-only via `IsReadOnlyFunc`; optional async filters and `LoginPath` redirect — see [Authorization](../../README.md#authorization) |
 | Slow-storage resilience | Bounded concurrent storage reads and refresh loops that back off while storage is failing — see [Polling and Slow Storage](../guides/polling-and-slow-storage.md) |
