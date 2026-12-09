@@ -96,6 +96,11 @@ builder.Services.AddHangfireDashboardUI(options =>
             break;
             // InMemory → no adapter configured → GenericQueryProvider fallback, analytics hidden
     }
+
+    // Prometheus scrape endpoint at GET /hangfire/metrics (text format 0.0.4). Local requests only
+    // by default; see docs/features/integrations.md for scraper authorization. A sample Grafana
+    // dashboard is in docs/grafana/hangfire-dashboard.json.
+    options.EnablePrometheusMetrics();
 });
 
 // Register the Hangfire dashboard as a single ASP.NET Core IHealthCheck so it shows up in the

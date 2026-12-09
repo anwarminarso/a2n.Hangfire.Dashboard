@@ -33,6 +33,14 @@ internal class DashboardMiddleware
                 return;
         }
 
+        // The Prometheus endpoint applies its own authorization mode (Prometheus.AuthorizationMode,
+        // local only by default), so a scraper is not sent through the dashboard-page filters.
+        if (_options.Prometheus is { Enabled: true }
+            && await PrometheusMetricsEndpoint.TryHandleAsync(context, _options))
+        {
+            return;
+        }
+
         // Serve embedded static resources (CSS, JS, fonts, images) — no auth required for assets
         if (path.StartsWith("/_content/", StringComparison.OrdinalIgnoreCase) ||
             path.Equals("/_content", StringComparison.OrdinalIgnoreCase))

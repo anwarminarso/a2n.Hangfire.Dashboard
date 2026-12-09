@@ -1,3 +1,4 @@
+using a2n.Hangfire.Dashboard.Services.Prometheus;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace a2n.Hangfire.Dashboard;
@@ -36,4 +37,30 @@ public class DashboardStorageOptionsBuilder
     {
         Services = services;
     }
+
+    /// <summary>
+    /// Enables the Prometheus <c>/metrics</c> endpoint (opt-in) on the options registered by
+    /// <c>AddHangfireDashboardUI</c>, and lets the caller tune its path, authorization mode, scraper
+    /// filters and histogram buckets.
+    /// </summary>
+    /// <param name="configure">Optional callback for the remaining <see cref="PrometheusOptions"/>.</param>
+    /// <returns>The builder for chaining.</returns>
+    public DashboardStorageOptionsBuilder EnablePrometheusMetrics(Action<PrometheusOptions>? configure = null)
+    {
+        var options = RegisteredOptions();
+        if (options != null)
+        {
+            options.Prometheus ??= new PrometheusOptions();
+            options.Prometheus.Enabled = true;
+            configure?.Invoke(options.Prometheus);
+        }
+
+        return this;
+    }
+
+    // The DashboardUIOptions singleton registered by AddHangfireDashboardUI, which the branched
+    // pipeline reads.
+    private DashboardUIOptions? RegisteredOptions() => Services
+        .FirstOrDefault(d => d.ServiceType == typeof(DashboardUIOptions))?
+        .ImplementationInstance as DashboardUIOptions;
 }

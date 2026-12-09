@@ -195,6 +195,14 @@ public class DashboardUIOptions
     public PollingOptions Polling { get; set; } = new PollingOptions();
 
     /// <summary>
+    /// Opt-in configuration for the Prometheus <c>/metrics</c> endpoint, served under the dashboard
+    /// path. Disabled by default; enable it here or with
+    /// <see cref="DashboardStorageOptionsBuilder.EnablePrometheusMetrics"/>. Only local requests are
+    /// allowed unless <see cref="Services.Prometheus.PrometheusOptions.AuthorizationMode"/> says otherwise.
+    /// </summary>
+    public Services.Prometheus.PrometheusOptions Prometheus { get; set; } = new Services.Prometheus.PrometheusOptions();
+
+    /// <summary>
     /// The longest an open tab keeps the access it got when its page loaded. Authorization filters
     /// and <c>IsReadOnlyFunc</c> run when a page loads; a tab that stays open keeps that access
     /// while its connection (Blazor circuit) stays up. When a circuit reaches this age the
@@ -228,6 +236,11 @@ public class DashboardUIOptions
     {
         ArgumentNullException.ThrowIfNull(target);
 
+        // An integration enabled at registration time (DashboardStorageOptionsBuilder.Enable*) lives
+        // on the registered singleton. Options passed to UseHangfireDashboardUI that leave it at its
+        // default must not switch it off again.
+        var registeredPrometheus = target.Prometheus;
+
         foreach (var property in typeof(DashboardUIOptions)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
@@ -247,6 +260,9 @@ public class DashboardUIOptions
         target.QueueOperations ??= new QueueOperationsOptions();
         target.Heatmap ??= new HeatmapOptions();
         target.Polling ??= new PollingOptions();
+        target.Prometheus ??= new Services.Prometheus.PrometheusOptions();
+        if (registeredPrometheus is { Enabled: true } && !target.Prometheus.Enabled)
+            target.Prometheus = registeredPrometheus;
     }
 
     /// <summary>

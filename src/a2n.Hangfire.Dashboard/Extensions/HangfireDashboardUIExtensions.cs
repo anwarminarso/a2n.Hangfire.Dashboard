@@ -267,6 +267,10 @@ public static class HangfireDashboardUIExtensions
         if (registered != null && !ReferenceEquals(registered, options))
         {
             options.ApplyTo(registered);
+
+            // The pipeline reads the registered instance too, so an integration enabled at
+            // registration time (DashboardStorageOptionsBuilder.Enable*) is served.
+            options = registered;
         }
 
         a2n.Hangfire.Dashboard.Security.DashboardAuthorization.LogStartupWarnings(options,
