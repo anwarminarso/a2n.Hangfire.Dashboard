@@ -178,6 +178,27 @@ public class SearchService
     /// <summary>
     /// Converts a SearchRequest + detected mode into a unified JobFilterCriteria.
     /// </summary>
+    /// <summary>
+    /// The filter criteria a search would run with, for the job export. Returns null when the
+    /// request has no criteria, or is a single job-ID lookup, which the export doesn't cover.
+    /// </summary>
+    internal static JobFilterCriteria? BuildExportCriteria(SearchRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var (mode, normalizedQuery) = DetectSearchMode(request.Query ?? "");
+        if (request.Mode != SearchMode.Auto)
+        {
+            mode = request.Mode;
+            normalizedQuery = request.Query?.Trim() ?? "";
+        }
+
+        if (mode == SearchMode.Id)
+            return null;
+
+        var criteria = BuildCriteria(request, mode, normalizedQuery);
+        return criteria.HasAnyCriteria() ? criteria : null;
+    }
+
     private static JobFilterCriteria BuildCriteria(SearchRequest request, SearchMode mode, string normalizedQuery)
     {
         var criteria = new JobFilterCriteria

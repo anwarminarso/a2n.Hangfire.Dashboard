@@ -67,6 +67,14 @@ internal class DashboardMiddleware
             return;
         }
 
+        // The job export is a plain download behind the same authorization as the pages. It only
+        // reads, so it needs no antiforgery token and stays available in read-only mode.
+        if (ExportEndpoint.IsExportPath(path, _options))
+        {
+            await ExportEndpoint.HandleAsync(context, _options);
+            return;
+        }
+
         // SignalR/Blazor negotiate POSTs do not carry antiforgery tokens.
         var skipAntiforgery = path.StartsWith("/_blazor", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/hubs/", StringComparison.OrdinalIgnoreCase)

@@ -1,3 +1,4 @@
+using a2n.Hangfire.Dashboard.Services.Export;
 using a2n.Hangfire.Dashboard.Services.Prometheus;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -53,6 +54,25 @@ public class DashboardStorageOptionsBuilder
             options.Prometheus ??= new PrometheusOptions();
             options.Prometheus.Enabled = true;
             configure?.Invoke(options.Prometheus);
+        }
+
+        return this;
+    }
+
+    /// <summary>
+    /// Enables the CSV / JSON job export (opt-in) on the options registered by
+    /// <c>AddHangfireDashboardUI</c>: the export endpoint and the Search page's Export button.
+    /// </summary>
+    /// <param name="configure">Optional callback for the remaining <see cref="ExportOptions"/>.</param>
+    /// <returns>The builder for chaining.</returns>
+    public DashboardStorageOptionsBuilder EnableJobExport(Action<ExportOptions>? configure = null)
+    {
+        var options = RegisteredOptions();
+        if (options != null)
+        {
+            options.Export ??= new ExportOptions();
+            options.Export.Enabled = true;
+            configure?.Invoke(options.Export);
         }
 
         return this;

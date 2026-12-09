@@ -1,6 +1,7 @@
 @page "/search"
 @using a2n.Hangfire.Dashboard.Models
 @using a2n.Hangfire.Dashboard.Services
+@using a2n.Hangfire.Dashboard.Services.Export
 @implements IDisposable
 @inject SearchService SearchService
 @inject DashboardUIOptions Options
@@ -312,7 +313,24 @@ else if (_result is not null)
                     <span class="ms-1">· only the first @_result.TotalCount.ToString("N0") matches can be paged through; narrow the search to reach the rest</span>
                 }
             </small>
-            <PageSizeSelector PageSize="@_pageSize" OnPageSizeChanged="HandlePageSizeChanged" />
+            <div class="d-flex align-items-center gap-2">
+                @if (ExportUrl(ExportFormat.Csv) is { } csvUrl)
+                {
+                    @* Plain links with download: the browser fetches the file with the page's cookies,
+                       through the dashboard's authorization, outside the Blazor circuit. *@
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Export results">
+                        <a class="btn btn-outline-secondary" href="@csvUrl" download target="_blank" rel="noopener"
+                           title="Download every match of this search as CSV (up to @MaxExportLabel records)">
+                            <i class="bi bi-download"></i> CSV
+                        </a>
+                        <a class="btn btn-outline-secondary" href="@ExportUrl(ExportFormat.Json)" download target="_blank" rel="noopener"
+                           title="Download every match of this search as JSON (up to @MaxExportLabel records)">
+                            JSON
+                        </a>
+                    </div>
+                }
+                <PageSizeSelector PageSize="@_pageSize" OnPageSizeChanged="HandlePageSizeChanged" />
+            </div>
         </div>
 
         @* Results table *@
@@ -668,6 +686,41 @@ else if (_result is not null)
         _isLoading = false;
         StateHasChanged();
     }
+
+    // The export URL for the last search, relative to the dashboard's base href, or null when the
+    // export is off or the search was a single job-ID lookup.
+    private string? ExportUrl(ExportFormat format)
+    {
+        var export = Options.Export;
+        if (export is not { Enabled: true })
+            return null;
+
+        var request = new SearchRequest
+        {
+            Query = _lastSearchedQuery,
+            States = _lastSearchedRequest.States ?? new List<string>(),
+            Queue = _lastSearchedRequest.Queue,
+            Server = _lastSearchedRequest.Server,
+            DateFrom = _lastSearchedRequest.DateFrom,
+            DateTo = _lastSearchedRequest.DateTo,
+            MinDurationSeconds = _lastSearchedRequest.MinDurationSeconds,
+            MaxDurationSeconds = _lastSearchedRequest.MaxDurationSeconds,
+            Tags = _lastSearchedRequest.Tags ?? new List<string>(),
+            RecurringJobId = _lastSearchedRequest.RecurringJobId,
+            ExceptionFingerprint = _lastSearchedRequest.ExceptionFingerprint,
+            ArgumentsQuery = _lastSearchedRequest.ArgumentsQuery,
+            ContentQuery = _lastSearchedRequest.ContentQuery,
+            SearchStackTrace = _lastSearchedRequest.SearchStackTrace,
+            SearchConsoleOutput = _lastSearchedRequest.SearchConsoleOutput,
+        };
+        if (SearchService.BuildExportCriteria(request) is null)
+            return null;
+
+        var path = string.IsNullOrEmpty(export.Path) ? "export" : export.Path.TrimStart('/');
+        return path + "?" + ExportQuery.ToQueryString(request, format);
+    }
+
+    private string MaxExportLabel => (Options.Export?.MaxRecords ?? ExportOptions.DefaultMaxRecords).ToString("N0");
 
     private string TotalLabel =>
         _result is null ? "" : _result.TotalCount.ToString("N0") + (_result.TotalCountIsLowerBound ? "+" : "");

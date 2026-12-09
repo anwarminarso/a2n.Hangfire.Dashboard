@@ -101,6 +101,10 @@ builder.Services.AddHangfireDashboardUI(options =>
     // by default; see docs/features/integrations.md for scraper authorization. A sample Grafana
     // dashboard is in docs/grafana/hangfire-dashboard.json.
     options.EnablePrometheusMetrics();
+
+    // CSV / JSON export of a search: an Export button on the Search page, backed by
+    // GET /hangfire/export?format=csv&state=Failed (same authorization as the dashboard pages).
+    options.EnableJobExport();
 });
 
 // Register the Hangfire dashboard as a single ASP.NET Core IHealthCheck so it shows up in the

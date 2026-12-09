@@ -203,6 +203,13 @@ public class DashboardUIOptions
     public Services.Prometheus.PrometheusOptions Prometheus { get; set; } = new Services.Prometheus.PrometheusOptions();
 
     /// <summary>
+    /// Opt-in configuration for the CSV / JSON job export of a search, served under the dashboard
+    /// path with the dashboard's authorization. Disabled by default; enable it here or with
+    /// <see cref="DashboardStorageOptionsBuilder.EnableJobExport"/>.
+    /// </summary>
+    public Services.Export.ExportOptions Export { get; set; } = new Services.Export.ExportOptions();
+
+    /// <summary>
     /// The longest an open tab keeps the access it got when its page loaded. Authorization filters
     /// and <c>IsReadOnlyFunc</c> run when a page loads; a tab that stays open keeps that access
     /// while its connection (Blazor circuit) stays up. When a circuit reaches this age the
@@ -240,6 +247,7 @@ public class DashboardUIOptions
         // on the registered singleton. Options passed to UseHangfireDashboardUI that leave it at its
         // default must not switch it off again.
         var registeredPrometheus = target.Prometheus;
+        var registeredExport = target.Export;
 
         foreach (var property in typeof(DashboardUIOptions)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance))
@@ -263,6 +271,9 @@ public class DashboardUIOptions
         target.Prometheus ??= new Services.Prometheus.PrometheusOptions();
         if (registeredPrometheus is { Enabled: true } && !target.Prometheus.Enabled)
             target.Prometheus = registeredPrometheus;
+        target.Export ??= new Services.Export.ExportOptions();
+        if (registeredExport is { Enabled: true } && !target.Export.Enabled)
+            target.Export = registeredExport;
     }
 
     /// <summary>
