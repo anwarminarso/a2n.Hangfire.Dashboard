@@ -32,6 +32,17 @@
             </div>
         }
 
+        @* Distributed-trace link: only when a TraceLinkBuilder is configured and the job carries a
+           valid otel.traceparent parameter (stored by a2n.Hangfire.Dashboard.OpenTelemetry). *@
+        if (GetTraceLinkUrl() is { } traceLinkUrl)
+        {
+            <div class="mb-3">
+                <a href="@traceLinkUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-diagram-3"></i> View distributed trace <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+            </div>
+        }
+
         @* Tags *@
         <TagsViewer JobId="@JobId" />
 
@@ -506,6 +517,40 @@
     {
         _showDeleteConfirm = false;
         await Delete();
+    }
+
+    /// <summary>
+    /// The external trace viewer URL for this job, or null when no <see cref="DashboardUIOptions.TraceLinkBuilder"/>
+    /// is configured, the job has no valid W3C traceparent, or the builder returns something other
+    /// than an absolute http(s) URL. A throwing builder never breaks the page.
+    /// </summary>
+    private string? GetTraceLinkUrl()
+    {
+        var builder = Options.TraceLinkBuilder;
+        if (builder is null || _job?.Properties is null)
+            return null;
+
+        if (!_job.Properties.TryGetValue(Models.TraceLinkContext.TraceParentParameterName, out var raw) || string.IsNullOrWhiteSpace(raw))
+            return null;
+
+        // Job parameters are stored as JSON, so the string may still carry its quotes.
+        var traceparent = raw.Trim().Trim('"');
+        if (!a2n.Hangfire.Dashboard.Internal.W3CTraceParent.TryParse(traceparent, out var parsed))
+            return null;
+
+        try
+        {
+            var url = builder(new Models.TraceLinkContext(traceparent, parsed.TraceId, parsed.ParentId));
+            return Uri.TryCreate(url, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                ? url
+                : null;
+        }
+        catch (Exception)
+        {
+            // A misbehaving host-supplied builder only costs the link, not the page.
+            return null;
+        }
     }
 
     private static string TruncateValue(string value) =>

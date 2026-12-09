@@ -132,6 +132,15 @@ public class DashboardUIOptions
     public SourceLinkOptions? SourceLink { get; set; }
 
     /// <summary>
+    /// Maps a job's captured W3C trace context to a URL in an external trace viewer (Tempo, Jaeger,
+    /// Honeycomb or your own). When set and the job carries an <c>otel.traceparent</c> parameter
+    /// (stored by the <c>a2n.Hangfire.Dashboard.OpenTelemetry</c> package), Job Details shows a
+    /// "View distributed trace" link. Return null to omit the link; only absolute http(s) URLs are
+    /// rendered. See the <see cref="TraceLinkBuilders"/> presets. Null by default.
+    /// </summary>
+    public Func<TraceLinkContext, string?>? TraceLinkBuilder { get; set; }
+
+    /// <summary>
     /// Authorization filters for the dashboard. Defaults to <see cref="LocalRequestsOnlyAuthorizationFilter"/>
     /// (same as Hangfire's built-in dashboard). Every filter here and in <see cref="AsyncAuthorization"/>
     /// must pass. When both lists are null or empty the dashboard accepts local requests only (and
