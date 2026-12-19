@@ -1,0 +1,75 @@
+@* A host page served inside the dashboard (issue #123). SampleApp lists its assembly in
+   DashboardUIOptions.AdditionalAssemblies, so this page is routed under the dashboard path
+   (/hangfire/sample-tools) with the dashboard's layout, theme and authorization. It sets no
+   @layout and no @rendermode: the dashboard supplies both. *@
+@page "/sample-tools"
+@using Hangfire
+@using Microsoft.AspNetCore.Components.Web
+@using a2n.Hangfire.Dashboard.Security
+@inject IBackgroundJobClient Jobs
+@inject IWebHostEnvironment Environment
+
+<PageTitle>Sample Tools</PageTitle>
+
+<h2 class="fw-semibold mb-3">Sample Tools</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p class="text-body-secondary mb-3">
+            This page belongs to SampleApp, not to the dashboard. It is a Razor component in the host's
+            assembly, routed inside the dashboard through <code>DashboardUIOptions.AdditionalAssemblies</code>.
+        </p>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Environment</dt>
+            <dd class="col-sm-9">@Environment.EnvironmentName</dd>
+            <dt class="col-sm-3">Machine</dt>
+            <dd class="col-sm-9">@System.Environment.MachineName</dd>
+            <dt class="col-sm-3">Process started</dt>
+            <dd class="col-sm-9">@System.Diagnostics.Process.GetCurrentProcess().StartTime.ToString("u")</dd>
+            <dt class="col-sm-3">Access</dt>
+            <dd class="col-sm-9">
+                @if (IsReadOnly)
+                {
+                    <span class="badge text-bg-secondary">Read-only</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-success">Writable</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+@* The dashboard cascades the permissions of the page load: honour read-only like its own pages do. *@
+@if (!IsReadOnly)
+{
+    <button class="btn btn-primary btn-sm" @onclick="EnqueueAsync">
+        <i class="bi bi-play-fill"></i> Enqueue a sample job
+    </button>
+}
+
+@if (_lastJobId is not null)
+{
+    <div class="alert alert-success mt-3 mb-0">
+        Enqueued job <a href="jobs/details/@_lastJobId">#@_lastJobId</a>.
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    private DashboardPermissions Permissions { get; set; }
+
+    private bool IsReadOnly => Permissions?.IsReadOnly ?? true;
+
+    private string _lastJobId;
+
+    private Task EnqueueAsync()
+    {
+        if (IsReadOnly)
+            return Task.CompletedTask;
+
+        _lastJobId = Jobs.Enqueue(() => System.Console.WriteLine("Hello from the Sample Tools page"));
+        return Task.CompletedTask;
+    }
+}

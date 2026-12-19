@@ -210,8 +210,26 @@
             _ when path.StartsWith("/tags/") => "Tags",
             _ when path.StartsWith("/throttling/semaphores/") => "Semaphore Details",
             _ when path.StartsWith("/recurring/") => "Recurring Job Editor",
-            _ => "Dashboard"
+            // A host page (DashboardUIOptions.AdditionalAssemblies) is titled by its menu entry.
+            _ => HostLinkTitle(path) ?? "Dashboard"
         };
+    }
+
+    private string? HostLinkTitle(string path)
+    {
+        var page = path.Trim('/');
+        if (page.Length == 0)
+            return null;
+
+        return (Options.NavigationLinks ?? [])
+            .Where(l => l is not null && !string.IsNullOrWhiteSpace(l.Title) && !string.IsNullOrWhiteSpace(l.Url))
+            .Select(l => (l.Title, Path: l.DashboardPath))
+            .Where(l => l.Path.Length > 0
+                && (page.Equals(l.Path, StringComparison.OrdinalIgnoreCase)
+                    || page.StartsWith(l.Path + "/", StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(l => l.Path.Length)
+            .Select(l => l.Title)
+            .FirstOrDefault();
     }
 
     public void Dispose()

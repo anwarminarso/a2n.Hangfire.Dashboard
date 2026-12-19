@@ -209,6 +209,38 @@ public class DashboardUIOptions
     public TimeSpan? MaxCircuitLifetime { get; set; } = TimeSpan.FromHours(8);
 
     /// <summary>
+    /// Menu entries the host application adds to the dashboard's navigation, shown after the
+    /// dashboard's own groups, one collapsible group per <see cref="DashboardNavLink.Group"/>. A
+    /// relative URL (<c>"scripts"</c>) opens a page inside the dashboard (see
+    /// <see cref="AdditionalAssemblies"/>); a URL from the site root (<c>"/scripts"</c>) or an
+    /// <c>http(s)</c> URL leaves the dashboard. Checked when <c>UseHangfireDashboardUI</c> runs.
+    /// </summary>
+    public IList<DashboardNavLink> NavigationLinks { get; set; } = new List<DashboardNavLink>();
+
+    /// <summary>
+    /// Assemblies whose routable Razor components (<c>@page</c>) the dashboard serves as its own
+    /// pages: under the dashboard path, with the dashboard's layout, theme, authorization and
+    /// read-only permissions. A page's route is relative to the dashboard path, so
+    /// <c>@page "/scripts"</c> is served at <c>/hangfire/scripts</c>; add a
+    /// <see cref="NavigationLinks"/> entry with the relative URL <c>"scripts"</c> to list it in the
+    /// menu. A route that is also a route of the dashboard's own pages fails at startup.
+    /// </summary>
+    public IList<Assembly> AdditionalAssemblies { get; set; } = new List<Assembly>();
+
+    /// <summary>
+    /// The <see cref="AdditionalAssemblies"/> the dashboard routes: without nulls, duplicates and the
+    /// dashboard's own assembly, which the router and the endpoints already include.
+    /// </summary>
+    internal IReadOnlyList<Assembly> GetHostPageAssemblies()
+    {
+        var own = typeof(DashboardUIOptions).Assembly;
+        return (AdditionalAssemblies ?? [])
+            .Where(a => a is not null && a != own)
+            .Distinct()
+            .ToArray();
+    }
+
+    /// <summary>
     /// The Hangfire <see cref="DashboardOptions"/> this instance was created from by
     /// <see cref="FromDashboardOptions"/>, or null. Its <c>IsReadOnlyFunc</c> is evaluated once per
     /// page load, and the same instance is handed to Hangfire authorization filters and the
@@ -247,6 +279,8 @@ public class DashboardUIOptions
         target.QueueOperations ??= new QueueOperationsOptions();
         target.Heatmap ??= new HeatmapOptions();
         target.Polling ??= new PollingOptions();
+        target.NavigationLinks ??= new List<DashboardNavLink>();
+        target.AdditionalAssemblies ??= new List<Assembly>();
     }
 
     /// <summary>

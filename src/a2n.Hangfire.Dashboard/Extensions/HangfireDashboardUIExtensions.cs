@@ -260,6 +260,14 @@ public static class HangfireDashboardUIExtensions
     {
         options ??= app.ApplicationServices.GetService<DashboardUIOptions>() ?? new DashboardUIOptions();
 
+        // Fail at startup, with the option named, rather than with a broken menu entry or an
+        // ambiguous route on the first request.
+        DashboardNavLink.Validate(options.NavigationLinks);
+        if (options.AdditionalAssemblies?.Any(a => a is null) == true)
+            throw new ArgumentException("DashboardUIOptions.AdditionalAssemblies contains null.", nameof(options));
+        var hostPageAssemblies = options.GetHostPageAssemblies();
+        HostPageRoutes.EnsureNoConflicts(hostPageAssemblies);
+
         // Update the DI-registered singleton so Blazor components receive the same options. The
         // copy is reflection-based (DashboardUIOptions.ApplyTo) so every option — including any
         // added later — is propagated; a hand-maintained field list previously dropped properties.
@@ -303,8 +311,13 @@ public static class HangfireDashboardUIExtensions
 
                 // Map Blazor components — handles _blazor SignalR circuit and page rendering.
                 // Note: _framework/blazor.web.js is served by FrameworkScriptMiddleware above.
-                endpoints.MapRazorComponents<DashboardApp>()
-                    .AddInteractiveServerRenderMode();
+                // Host pages (DashboardUIOptions.AdditionalAssemblies) need an endpoint here as
+                // well as a route in DashboardRoutes' router: without the endpoint a direct load or
+                // a reload of the page is a 404.
+                var components = endpoints.MapRazorComponents<DashboardApp>();
+                if (hostPageAssemblies.Count > 0)
+                    components.AddAdditionalAssemblies(hostPageAssemblies.ToArray());
+                components.AddInteractiveServerRenderMode();
             });
         });
 
