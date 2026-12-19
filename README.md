@@ -66,6 +66,7 @@ Hangfire ships a capable monitoring UI out of the box. Many teams extend it with
 | Analytics | Throughput, latency, failures and queue health (needs a storage adapter, see [Packages](#packages)) |
 | Health checks | `/healthz` liveness, readiness and full report, plus a hero card on Home. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) |
 | Operations | Queue pause, maintenance mode, failure fingerprints and grouping, audit log. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md) |
+| Custom pages and menu entries | Add menu entries to your own URLs, and serve your own Razor pages inside the dashboard with its layout, theme and authorization. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/custom-pages.md) |
 | Slow-storage resilience | Bounded concurrent storage reads and refresh loops that back off. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/polling-and-slow-storage.md) |
 | Authorization | Local-only default, per-user read-only, async filters and `LoginPath` redirect. See [Authorization](#authorization) |
 | Realtime, theming, layout | Live metrics via SignalR; dark, light or auto theme; responsive from phones to ultrawide monitors |
@@ -164,6 +165,8 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
     // Heatmap = new HeatmapOptions { DemandRollupEnabled = false },  // stop the 60 s ad-hoc demand poll
     // Polling = new PollingOptions { MaxConcurrentStorageCalls = 8 },  // storage call limit and refresh intervals, see "Polling and Slow Storage"
     // SourceLink = SourceLinkOptions.GitHub("owner/repo"),  // clickable stack-trace file links
+    // NavigationLinks = { new DashboardNavLink("Scripts", "/scripts") },  // your own menu entries, see "Custom Pages and Menu Entries"
+    // AdditionalAssemblies = { typeof(MyPage).Assembly },  // your own Razor pages inside the dashboard
 });
 
 app.Run();
@@ -212,7 +215,7 @@ Job code written for `Hangfire.Console` and `Hangfire.Tags` compiles unchanged a
 
 ## Documentation
 
-- **Features:** [Overview](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/README.md) · [Schedule Heatmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/heatmap.md) · [Job Builder](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-builder.md) · [Job Dependency Graph](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-dependency-graph.md) · [Stack Trace Source Links](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/stack-trace-links.md) · [Health Checks](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) · [Operations](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md)
+- **Features:** [Overview](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/README.md) · [Schedule Heatmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/heatmap.md) · [Job Builder](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-builder.md) · [Job Dependency Graph](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/job-dependency-graph.md) · [Stack Trace Source Links](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/stack-trace-links.md) · [Health Checks](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) · [Operations](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md) · [Custom Pages and Menu Entries](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/custom-pages.md)
 - **Guides:** [Using with existing Hangfire code](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/migrating-from-hangfire-dashboard.md) · [Polling and Slow Storage](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/polling-and-slow-storage.md) · [Search on Large Instances](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/search-on-large-instances.md) · [Behind a reverse proxy](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/reverse-proxy.md) · [The Blazor script](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/blazor-script.md)
 - **Project:** [Changelog](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/CHANGELOG.md) · [Roadmap](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/ROADMAP.md) · [Development](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/development.md) (tech stack, project structure, samples) · [Contributing](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/CONTRIBUTING.md)
 

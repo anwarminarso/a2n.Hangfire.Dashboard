@@ -219,7 +219,34 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
     // Authorization defaults to LocalRequestsOnlyAuthorizationFilter. An empty list also means
     // local only; to open the dashboard to every host use
     // Authorization = [new AllowAllRequestsAuthorizationFilter()], or see SampleAppAuth for cookie login.
+
+    // Custom pages (issue #123): routable Razor components of these assemblies are served inside the
+    // dashboard, with its layout, theme and authorization. Their routes are relative to the
+    // dashboard path: DashboardPages/SampleTools.razor (@page "/sample-tools") is /hangfire/sample-tools.
+    AdditionalAssemblies = { typeof(Program).Assembly },
+
+    // Custom menu entries, shown after the dashboard's own groups. A relative URL opens a page inside
+    // the dashboard; a URL from the site root or an http(s) URL leaves it with a full page load.
+    NavigationLinks =
+    {
+        new DashboardNavLink("Sample Tools", "sample-tools") { Icon = "bi-tools", Group = "Host" },
+        new DashboardNavLink("Scripts", "/admin/scripts") { Icon = "bi-file-code", Group = "Host" },
+        new DashboardNavLink("Hangfire docs", "https://docs.hangfire.io/")
+        {
+            Icon = "bi-book",
+            Group = "Resources",
+            OpenInNewTab = true,
+        },
+    },
 });
+
+// A page of the host outside the dashboard, reached from the "Scripts" menu entry above.
+app.MapGet("/admin/scripts", () => Results.Content(
+    "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Scripts</title></head>" +
+    "<body style=\"font-family:sans-serif;margin:2rem\"><h1>Scripts</h1>" +
+    "<p>A page of the host application, outside the dashboard.</p>" +
+    "<p><a href=\"/hangfire\">Back to the dashboard</a></p></body></html>",
+    "text/html"));
 
 // Seed endpoints for the load-test harness on storages it can't write directly (InMemory). Off unless
 // HfLoad:SeedEndpoints=true, and local requests only; see HfLoadSeedEndpoints.

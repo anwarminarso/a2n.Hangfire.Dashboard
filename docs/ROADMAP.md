@@ -479,6 +479,7 @@ The Integrations and Customization milestones move to v2.7 and v2.8. Notes elsew
 
 **Goal**: Make the dashboard fit each team's branding and tenancy needs.
 
+- [x] **Custom menu entries and host pages** ([#123](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/123)) — `DashboardUIOptions.NavigationLinks` adds menu entries to host URLs, and `DashboardUIOptions.AdditionalAssemblies` routes the host's own Razor components inside the dashboard with its layout, theme and authorization; the replacement for the classic dashboard's `NavigationMenu.Items` and `DashboardRoutes.Routes.AddRazorPage`. ✅ **Done ahead of v2.8** (Unreleased, see [Custom pages and menu entries](features/custom-pages.md))
 - [ ] White-label theming (custom colors via Bootstrap CSS variables, logo upload via `DashboardUIOptions`)
 - [ ] Hide/show built-in pages via options (e.g., disable Analytics for tenants without metrics provider)
 - [ ] Saved views — filter + sort + columns saved as named views per user, pinnable to sidebar
@@ -543,7 +544,7 @@ Items considered but explicitly **not prioritized**. Will be reconsidered when 5
 | v2.6.0 | **Per-user read-only, safer defaults, slow-storage resilience**: `IsReadOnlyFunc` per page load, health responses without exception messages, local-only without a filter, bounded storage calls and back-off (#64), in-process realtime feed (#61), Failed page grouped by exception (#53), `IsReadOnly` enforced everywhere (#73) | ✅ Done |
 | v2.6.1 | **Patch**: Job Details banner shows the job's real expiration (#97); a re-stopped recurring job stays in the Stopped Jobs list (#98) | ✅ Done |
 | v2.7.0 | **Integrations**: Prometheus `/metrics`, OpenTelemetry trace links, read-only REST API, CSV/JSON export | Planned |
-| v2.8.0 | **Customization**: white-label theming, show/hide built-in pages, saved views | Planned |
+| v2.8.0 | **Customization**: white-label theming, show/hide built-in pages, saved views (custom menu entries and host pages already done, #123) | Planned |
 | v3.0 | Stretch goals & long-term backlog (timeline, federation, replay, ...) | Planned |
 
 ---

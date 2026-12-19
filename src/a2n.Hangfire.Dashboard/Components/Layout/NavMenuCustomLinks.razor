@@ -1,0 +1,74 @@
+@inject DashboardUIOptions Options
+
+@* The host's menu entries (DashboardUIOptions.NavigationLinks), one group per DashboardNavLink.Group.
+   Every entry carries a title: in the icon rail (992-1399px) the label is only shown as a tooltip. *@
+@foreach (var group in _groups)
+{
+    <div class="hf-nav-section">
+        <NavMenuGroup Title="@group.Title" GroupId="@group.Id" ExpandPaths="@group.ExpandPaths">
+            @foreach (var link in group.Links)
+            {
+                var target = link.OpenInNewTab ? "_blank" : null;
+                var rel = link.OpenInNewTab ? "noopener noreferrer" : null;
+                if (link.IsDashboardRelative)
+                {
+                    @* Inside the dashboard: routed by Blazor against the <base href>, highlighted while open. *@
+                    <NavLink class="hf-nav-item" href="@link.Url" title="@link.Title" target="@target" rel="@rel">
+                        <i class="@link.IconClass hf-nav-icon"></i>
+                        <span>@link.Title</span>
+                    </NavLink>
+                }
+                else
+                {
+                    @* Outside the dashboard: a plain link, so the browser does a full page load. *@
+                    <a class="hf-nav-item" href="@link.Url" title="@link.Title" target="@target" rel="@rel">
+                        <i class="@link.IconClass hf-nav-icon"></i>
+                        <span>@link.Title</span>
+                    </a>
+                }
+            }
+        </NavMenuGroup>
+    </div>
+}
+
+@code {
+    private sealed record LinkGroup(string Title, string Id, IReadOnlyList<string> ExpandPaths, IReadOnlyList<DashboardNavLink> Links);
+
+    private IReadOnlyList<LinkGroup> _groups = [];
+
+    protected override void OnInitialized()
+    {
+        // Validated by UseHangfireDashboardUI; skip what a test or a later change to the options let through.
+        var links = (Options.NavigationLinks ?? [])
+            .Where(l => l is not null && !string.IsNullOrWhiteSpace(l.Title) && !string.IsNullOrWhiteSpace(l.Url));
+
+        _groups = links
+            .GroupBy(l => l.GroupTitle, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new LinkGroup(
+                g.First().GroupTitle,
+                GroupIdFor(g.Key),
+                g.Select(l => l.DashboardPath)
+                    .Where(p => p.Length > 0)
+                    .ToArray(),
+                g.ToArray()))
+            .ToArray();
+    }
+
+    /// <summary>
+    /// A stable id for the group's expanded state in localStorage, derived from its title and kept
+    /// apart from the ids of the dashboard's own groups.
+    /// </summary>
+    internal static string GroupIdFor(string title)
+    {
+        var slug = new System.Text.StringBuilder();
+        foreach (var c in title.Trim().ToLowerInvariant())
+        {
+            if (char.IsLetterOrDigit(c))
+                slug.Append(c);
+            else if (slug.Length > 0 && slug[^1] != '-')
+                slug.Append('-');
+        }
+
+        return "custom-" + slug.ToString().TrimEnd('-');
+    }
+}

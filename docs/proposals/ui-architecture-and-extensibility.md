@@ -106,14 +106,18 @@ zero code changes").
 
 Minimum viable extension surface:
 
-- [ ] **`AddAdditionalAssemblies(params Assembly[])`** on the options/builder, forwarded to
+- [x] **`AddAdditionalAssemblies(params Assembly[])`** on the options/builder, forwarded to
       both `<Router AppAssembly=... AdditionalAssemblies=...>` in `DashboardRoutes.razor` and
       `MapRazorComponents<DashboardApp>().AddAdditionalAssemblies(...)` in
       `HangfireDashboardUIExtensions.UseHangfireDashboardUI`. Without this, third-party pages
-      cannot be routed at all.
-- [ ] **Nav item registry** on `DashboardUIOptions` — label, icon (Bootstrap Icons class),
+      cannot be routed at all. ✅ **Done** as `DashboardUIOptions.AdditionalAssemblies`
+      ([#123](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/123)), with a startup
+      check for routes that clash with the dashboard's own pages.
+- [x] **Nav item registry** on `DashboardUIOptions` — label, icon (Bootstrap Icons class),
       route, parent group, and a visibility predicate. Functional equivalent of
-      `NavigationMenu.Items`, consumed by `NavMenu.razor` / `NavMenuGroup.razor`.
+      `NavigationMenu.Items`, consumed by `NavMenu.razor` / `NavMenuGroup.razor`. ✅ **Done** as
+      `DashboardUIOptions.NavigationLinks` ([#123](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/123)),
+      without the visibility predicate. See [Custom Pages and Menu Entries](../features/custom-pages.md).
 - [ ] **Publish the consumer contract** — remove `[EditorBrowsable(Never)]` where extension
       authors need access, and document `MainLayout`, `HangfireMonitorService`,
       `IStorageQueryProvider`, and `IStorageMetricsProvider` as the stable extension API.

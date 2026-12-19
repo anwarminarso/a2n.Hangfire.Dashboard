@@ -26,6 +26,7 @@ Back to the [README](../../README.md). Every feature at a glance, with links to 
 | Realtime updates | Live metrics via SignalR, fed in-process to the dashboard's own pages |
 | Authorization | Local-only default, also when no filter is configured; per-user read-only via `IsReadOnlyFunc`; optional async filters and `LoginPath` redirect — see [Authorization](../../README.md#authorization) |
 | Slow-storage resilience | Bounded concurrent storage reads and refresh loops that back off while storage is failing — see [Polling and Slow Storage](../guides/polling-and-slow-storage.md) |
+| Custom pages and menu entries | Menu entries to the host's own URLs, and the host's Razor pages served inside the dashboard with its layout, theme and authorization — see [Custom Pages and Menu Entries](custom-pages.md) |
 | Theming | Dark, light, or auto |
 | Responsive layout | Fits phones to ultrawide monitors: table columns hide by priority as the table narrows, rows become cards on phones, an icon-rail sidebar on laptops, and centred content on wide screens |
 | Tech | Blazor Server, Bootstrap 5, Chart.js |
