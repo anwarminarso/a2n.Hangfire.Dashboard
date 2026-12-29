@@ -56,12 +56,12 @@ public partial class Heatmap
     }
 
     /// <summary>Builds a human-readable label for a cell, e.g. "Mon · 09:00 · default (3 jobs)".</summary>
-    private static string CellLabel(CellKey key, int jobCount)
+    private string CellLabel(CellKey key, int jobCount)
     {
-        var day = key.DayIndex >= 0 && key.DayIndex < DayLabels.Length
+        var day = key.DayIndex >= 0 && key.DayIndex < HeatmapTime.WindowDays
             ? DayLabels[key.DayIndex]
-            : $"Day {key.DayIndex + 1}";
-        return $"{day} · {key.Hour:D2}:00 · {key.Queue} ({jobCount} {(jobCount == 1 ? "job" : "jobs")})";
+            : L["heatmap.dayNumber", key.DayIndex + 1];
+        return $"{day} · {key.Hour:D2}:00 · {key.Queue} ({L.Count("heatmap.jobCount", jobCount)})";
     }
 
     /// <summary>
@@ -207,7 +207,7 @@ public partial class Heatmap
             var existing = Monitor.GetRecurringJobs()?.FirstOrDefault(j => j.Id == request.JobId);
             if (existing is null)
             {
-                _drawerSaveError = $"Recurring job '{request.JobId}' could not be found; it may have been removed.";
+                _drawerSaveError = L["heatmap.jobNotFound", request.JobId];
                 return;
             }
 
@@ -238,7 +238,7 @@ public partial class Heatmap
             var result = await Monitor.CreateOrUpdateRecurringJobAsync(req);
             if (!result.Success)
             {
-                _drawerSaveError = result.Error ?? "The schedule could not be saved.";
+                _drawerSaveError = result.Error ?? L["heatmap.notSaved"];
                 return;
             }
 
@@ -247,7 +247,7 @@ public partial class Heatmap
         }
         catch (Exception ex)
         {
-            _drawerSaveError = "The schedule could not be saved: " + ex.Message;
+            _drawerSaveError = L["heatmap.notSavedError", ex.Message];
         }
     }
 }

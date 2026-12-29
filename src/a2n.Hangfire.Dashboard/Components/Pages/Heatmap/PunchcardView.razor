@@ -20,6 +20,7 @@
     responsible only for projecting the HeatmapMatrix onto that renderer's model and invoking it via
     IJSRuntime interop — mirroring how the Analytics chart components wrap analyticsCharts.renderChart.
 *@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Heatmap
 @using a2n.Hangfire.Dashboard.Internal
 @using a2n.Hangfire.Dashboard.Models
@@ -31,11 +32,11 @@
         <span class="small text-body-secondary">
             @if (Source == HeatmapSource.Historical)
             {
-                @:Bubble area scales with @MetricLabel; cells are tinted by their failure rate.
+                @L["heatmap.punchcard.historical", MetricLabel]
             }
             else
             {
-                @:Bubble area scales with @MetricLabel; cells are tinted by their dominant queue.
+                @L["heatmap.punchcard.projected", MetricLabel]
             }
         </span>
         <div class="flex-grow-1"></div>
@@ -58,7 +59,6 @@
 @code {
     private readonly string _elementId = $"hm-punchcard-{Guid.NewGuid():N}";
     private static readonly int[] Hours = Enumerable.Range(0, 24).ToArray();
-    private static readonly string[] WeekdayLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
 
     private bool _needsRender;
     private bool _rendered;
@@ -93,7 +93,7 @@
     /// </summary>
     [Parameter] public IReadOnlyDictionary<string, string>? QueueColorMap { get; set; }
 
-    private string MetricLabel => Matrix?.Metric == LoadMetric.WorkerMinutes ? "worker-minutes" : "fires";
+    private string MetricLabel => Matrix?.Metric == LoadMetric.WorkerMinutes ? L["heatmap.unit.workerMinutes"] : L["heatmap.unit.fires"];
 
     private IReadOnlyList<string> LegendQueues =>
         Matrix?.Queues ?? Array.Empty<string>();
@@ -261,13 +261,13 @@
         var window = Matrix.Window;
         if (window is null || window.Kind == ProjectionWindowKind.IdealizedWeek)
         {
-            return WeekdayLabels;
+            return WeekdayText.MondayFirst(L);
         }
 
         var tz = HeatmapTime.ResolveTimeZone(ViewerTimeZoneId);
         var startLocal = HeatmapTime.ToViewerLocal(window.StartInclusive, tz);
         return Enumerable.Range(0, HeatmapTime.WindowDays)
-            .Select(i => startLocal.AddDays(i).ToString("ddd d"))
+            .Select(i => WeekdayText.WithDay(L, startLocal.AddDays(i)))
             .ToArray();
     }
 

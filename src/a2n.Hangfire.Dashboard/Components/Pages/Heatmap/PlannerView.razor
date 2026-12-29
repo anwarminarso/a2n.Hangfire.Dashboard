@@ -13,37 +13,38 @@
     and the pure PlannerHelpers / Intensity computations behind the grid.
 *@
 @namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Heatmap
 @using a2n.Hangfire.Dashboard.Models
 
 @if (Window is null)
 {
-    <EmptyState Icon="calendar-range" Message="No schedule to display." />
+    <EmptyState Icon="calendar-range" Message="@L["heatmap.nothingScheduled"]" />
 }
 else
 {
     <div class="card">
         <div class="card-body">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                <h5 class="card-title mb-0">Planner — cron over ad-hoc demand</h5>
+                <h5 class="card-title mb-0">@L["heatmap.planner.title"]</h5>
                 <div class="d-flex align-items-center flex-wrap gap-3 small text-body-secondary">
                     @if (_showShading)
                     {
                         <span class="d-inline-flex align-items-center gap-1">
-                            on-demand
+                            @L["heatmap.planner.onDemand"]
                             <span class="hf-pl-swatch" style="background:rgba(45,140,150,0.12);"></span>
                             <span class="hf-pl-swatch" style="background:rgba(45,140,150,0.45);"></span>
                             <span class="hf-pl-swatch" style="background:rgba(45,140,150,0.85);"></span>
-                            high
+                            @L["heatmap.planner.high"]
                         </span>
                         <span class="d-inline-flex align-items-center gap-1">
                             <span class="hf-pl-swatch hf-pl-safe-swatch"></span>
-                            safe window
+                            @L["heatmap.planner.safeWindow"]
                         </span>
                     }
                     <span class="d-inline-flex align-items-center gap-1">
                         <span class="hf-pl-swatch hf-pl-best-swatch"></span>
-                        best window
+                        @L["heatmap.planner.bestWindow"]
                     </span>
                 </div>
             </div>
@@ -54,16 +55,16 @@ else
             {
                 <p class="small mb-3">
                     <span class="badge rounded-pill text-bg-warning">
-                        <i class="bi bi-star-fill me-1" aria-hidden="true"></i>Best window to schedule
+                        <i class="bi bi-star-fill me-1" aria-hidden="true"></i>@L["heatmap.bestWindow"]
                     </span>
-                    <span class="text-body-secondary ms-1">@_bestWindowLabel (lowest combined load)</span>
+                    <span class="text-body-secondary ms-1">@_bestWindowLabel (@L["heatmap.lowestLoad"])</span>
                 </p>
             }
 
             @if (_showDots && _legendQueues.Count > 0)
             {
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2" aria-hidden="true">
-                    <span class="small text-body-secondary">cron:</span>
+                    <span class="small text-body-secondary">@L["heatmap.queueClass.cron"]:</span>
                     @foreach (var queue in _legendQueues)
                     {
                         <span class="d-inline-flex align-items-center gap-1 small text-body-secondary">
@@ -74,7 +75,7 @@ else
             }
 
             <div class="hf-pl-scroll">
-                <div class="hf-pl-grid" role="grid" aria-label="Planner: cron over ad-hoc demand by day and hour">
+                <div class="hf-pl-grid" role="grid" aria-label="@L["heatmap.planner.label"]">
                     <div class="hf-pl-corner" role="presentation"></div>
                     @for (var h = 0; h < 24; h++)
                     {
@@ -106,7 +107,7 @@ else
             @if (!_hasData)
             {
                 <p class="text-body-secondary small mt-3 mb-0">
-                    No load to overlay for the current selection.
+                    @L["heatmap.planner.noLoad"]
                 </p>
             }
         </div>

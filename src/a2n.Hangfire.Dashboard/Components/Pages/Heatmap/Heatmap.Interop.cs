@@ -1,4 +1,5 @@
 using a2n.Hangfire.Dashboard.Heatmap;
+using a2n.Hangfire.Dashboard.Helpers;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.JSInterop;
 
@@ -34,6 +35,7 @@ public partial class Heatmap
         try
         {
             await JS.InvokeVoidAsync("heatmapCharts.registerDrillDown", _selfRef);
+            await JS.InvokeVoidAsync("heatmapCharts.setTexts", ChartTexts());
         }
         catch (JSException)
         {
@@ -60,6 +62,27 @@ public partial class Heatmap
             StateHasChanged();
         }
     }
+
+    /// <summary>The texts heatmap.js draws itself, in the language of the page.</summary>
+    private object ChartTexts() => new
+    {
+        value = L["heatmap.js.value"],
+        queue = L["heatmap.js.queue"],
+        failure = L["heatmap.js.failure"],
+        failureRate = L["heatmap.js.failureRate"],
+        adhoc = L["heatmap.queueClass.adhoc"],
+        cron = L["heatmap.queueClass.cron"],
+        adhocBaseline = L["heatmap.js.adhocBaseline"],
+        cronLayer = L["heatmap.class.cron"],
+        capacity = L["heatmap.js.capacity"],
+        overCapacity = L["heatmap.js.overCapacity"],
+        total = L["heatmap.js.total"],
+        concurrentJobs = L["heatmap.js.concurrentJobs"],
+        punchcard = L["heatmap.js.punchcard"],
+        calendar = L["heatmap.js.calendar"],
+        queueHour = L["heatmap.js.queueHour"],
+        perQueue = L["heatmap.js.perQueue"]
+    };
 
     /// <summary>
     /// Pushes <see cref="_queueColorMap"/> to the JS renderer when it differs from the last push.
@@ -207,21 +230,29 @@ public partial class Heatmap
 
         if (HeatmapTime.TryResolveTimeZone(id, out var tz) && !tz.Equals(TimeZoneInfo.Utc))
         {
-            _timeZones.Insert(0, tz);
+            _timeZones.Insert(0, SystemTimeZones.WithServerName(tz));
         }
     }
 
     public void Dispose() => _selfRef?.Dispose();
 
+    private string JobClassLabel(string cls) => cls switch
+    {
+        "Cron" => L["heatmap.class.cron"],
+        "Ad-hoc" => L["heatmap.class.adhoc"],
+        "Combined" => L["heatmap.class.combined"],
+        _ => cls
+    };
+
     private string JobClassTitle(string cls) => cls switch
     {
-        "Cron" => "Recurring jobs projected from their cron expressions.",
+        "Cron" => L["heatmap.class.cronHint"],
         "Ad-hoc" => _historicalAvailable
-            ? "On-demand background load from historical executions."
-            : "Requires a storage metrics provider (SQL Server / PostgreSQL).",
+            ? L["heatmap.class.adhocHint"]
+            : L["heatmap.class.needsProvider"],
         "Combined" => _historicalAvailable
-            ? "Overlay of projected cron jobs on the ad-hoc demand profile."
-            : "Requires a storage metrics provider (SQL Server / PostgreSQL).",
+            ? L["heatmap.class.combinedHint"]
+            : L["heatmap.class.needsProvider"],
         _ => cls
     };
 
@@ -229,7 +260,7 @@ public partial class Heatmap
     {
         try
         {
-            return TimeZoneInfo.GetSystemTimeZones()
+            return SystemTimeZones.All
                 .Where(tz => !string.Equals(tz.Id, TimeZoneInfo.Utc.Id, StringComparison.OrdinalIgnoreCase))
                 .OrderBy(tz => tz.BaseUtcOffset)
                 .ThenBy(tz => tz.DisplayName, StringComparer.OrdinalIgnoreCase)

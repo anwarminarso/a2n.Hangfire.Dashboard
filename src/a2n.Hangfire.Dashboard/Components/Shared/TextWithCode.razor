@@ -1,12 +1,12 @@
 @*
-    A translated sentence with a piece of code in it. Languages put the code in different places, so
-    the text is fetched with Marker as the placeholder's argument, and the code is rendered there.
+    A translated sentence with a piece of code, or other markup, in it. Languages put it in different
+    places, so the text is fetched with Marker as the placeholder's argument, and it is rendered there.
 *@
 @{
     var parts = Text.Split(Marker, 2);
 }
 @parts[0]@if (parts.Length == 2)
-{<code>@Code</code>@parts[1]}
+{@if (ChildContent is null){<code>@Code</code>}else{@ChildContent}@parts[1]}
 
 @code {
     /// <summary>Stands for the code in <see cref="Text"/>.</summary>
@@ -15,5 +15,9 @@
     /// <summary>The sentence, with <see cref="Marker"/> where the code goes.</summary>
     [Parameter, EditorRequired] public string Text { get; set; } = "";
 
-    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    /// <summary>The code, unless there is <see cref="ChildContent"/>.</summary>
+    [Parameter] public string Code { get; set; } = "";
+
+    /// <summary>Markup to render in place of the code.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

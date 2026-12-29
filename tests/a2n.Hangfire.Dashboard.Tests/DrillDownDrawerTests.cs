@@ -176,12 +176,12 @@ public class DrillDownDrawerTests
             .Add(c => c.Visible, true)
             .Add(c => c.Result, new DrillDownResult(Array.Empty<DrillDownJob>(), "boom: query failed")));
 
-        // Req 10.7 — the drawer opens for the error and renders an error alert with the message.
+        // Req 10.7 — the drawer opens for the error and renders an error alert. It shows the translated
+        // text; the service's own message is English and goes to the log.
         Assert.NotEmpty(cut.FindAll(".offcanvas"));
         var alert = cut.Find(".alert-danger");
         Assert.Equal("alert", alert.GetAttribute("role"));
         Assert.Contains("Couldn't load the jobs for this cell.", cut.Markup);
-        Assert.Contains("boom: query failed", cut.Markup);
 
         // The error indication replaces the job list — no edit/view actions are shown.
         Assert.DoesNotContain("View executions", cut.Markup);

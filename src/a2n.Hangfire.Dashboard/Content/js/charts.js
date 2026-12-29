@@ -46,7 +46,9 @@
         _deleted: null,
         _pollInterval: 3000,
 
-        initRealtimeChart: function (canvasId) {
+        // labels: { succeeded, deleted, failed } in the language of the page.
+        initRealtimeChart: function (canvasId, labels) {
+            labels = labels || {};
             var canvas = document.getElementById(canvasId);
             if (!canvas) return;
 
@@ -63,7 +65,7 @@
                 data: {
                     datasets: [
                         {
-                            label: 'Succeeded',
+                            label: labels.succeeded || 'Succeeded',
                             borderColor: colors.succeeded.borderColor,
                             backgroundColor: colors.succeeded.backgroundColor,
                             borderWidth: 2,
@@ -71,7 +73,7 @@
                             data: []
                         },
                         {
-                            label: 'Deleted',
+                            label: labels.deleted || 'Deleted',
                             borderColor: colors.deleted.borderColor,
                             backgroundColor: colors.deleted.backgroundColor,
                             borderWidth: 2,
@@ -79,7 +81,7 @@
                             data: []
                         },
                         {
-                            label: 'Failed',
+                            label: labels.failed || 'Failed',
                             borderColor: colors.failed.borderColor,
                             backgroundColor: colors.failed.backgroundColor,
                             borderWidth: 2,
@@ -145,7 +147,8 @@
             this._realtimeChart.update();
         },
 
-        initHistoryChart: function (canvasId, succeededData, failedData, period) {
+        initHistoryChart: function (canvasId, succeededData, failedData, period, labels) {
+            labels = labels || {};
             var canvas = document.getElementById(canvasId);
             if (!canvas) return;
 
@@ -183,7 +186,7 @@
                 data: {
                     datasets: [
                         {
-                            label: 'Succeeded',
+                            label: labels.succeeded || 'Succeeded',
                             borderColor: colors.succeeded.borderColor,
                             backgroundColor: colors.succeeded.backgroundColor,
                             borderWidth: 2,
@@ -191,7 +194,7 @@
                             data: succeededPoints
                         },
                         {
-                            label: 'Deleted',
+                            label: labels.deleted || 'Deleted',
                             borderColor: colors.deleted.borderColor,
                             backgroundColor: colors.deleted.backgroundColor,
                             borderWidth: 2,
@@ -199,7 +202,7 @@
                             data: deletedPoints
                         },
                         {
-                            label: 'Failed',
+                            label: labels.failed || 'Failed',
                             borderColor: colors.failed.borderColor,
                             backgroundColor: colors.failed.backgroundColor,
                             borderWidth: 2,

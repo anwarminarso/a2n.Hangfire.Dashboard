@@ -18,37 +18,38 @@
     ad-hoc layer is suppressed.
 *@
 @namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 
 @if (!HasData)
 {
     <EmptyState Icon="activity"
-                Message="No concurrency to display."
-                Subtitle="No projected fires fall on the selected day, so nothing runs concurrently." />
+                Message="@L["heatmap.noConcurrency"]"
+                Subtitle="@L["heatmap.noConcurrencyHint"]" />
 }
 else
 {
     <div class="heatmap-concurrency">
         <div class="d-flex flex-wrap align-items-center gap-3 mb-2 small text-body-secondary">
             <span>
-                <i class="bi bi-graph-up-arrow me-1"></i>Peak
-                <strong class="text-body">@Result.PeakConcurrency</strong> concurrent@(PeakTimeText is null ? string.Empty : $" at {PeakTimeText}")
+                <i class="bi bi-graph-up-arrow me-1"></i><TextWithCode Text="@(PeakTimeText is null ? L["heatmap.peak", TextWithCode.Marker] : L["heatmap.peakAt", TextWithCode.Marker, PeakTimeText])">
+                <strong class="text-body">@Result.PeakConcurrency</strong></TextWithCode>
             </span>
-            <span>Capacity <strong class="text-body">@Capacity</strong></span>
+            <span>@L["heatmap.capacity"] <strong class="text-body">@Capacity</strong></span>
             @if (Result.OverCapacitySlotCount > 0)
             {
                 <span class="text-danger">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>@Result.OverCapacitySlotCount minute(s) over capacity
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>@L["heatmap.minutesOverCapacity", Result.OverCapacitySlotCount]
                 </span>
             }
             @if (!string.IsNullOrEmpty(DayLabel))
             {
-                <span>Day <strong class="text-body">@DayLabel</strong></span>
+                <span>@L["heatmap.day"] <strong class="text-body">@DayLabel</strong></span>
             }
         </div>
         <div class="heatmap-concurrency-canvas" style="position:relative;height:340px;">
             <canvas id="@_canvasId"
-                    aria-label="Concurrent jobs over the day stacked by queue, with a worker-capacity reference line"></canvas>
+                    aria-label="@L["heatmap.concurrencyLabel"]"></canvas>
         </div>
     </div>
 }

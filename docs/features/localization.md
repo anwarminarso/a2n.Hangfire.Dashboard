@@ -22,11 +22,6 @@ Built in are the languages of Hangfire's dashboard, and Indonesian:
 The files are based on the translations of Hangfire's dashboard. Text that dashboard doesn't have was newly translated and
 has not been reviewed by native speakers yet, so corrections are welcome.
 
-> **Work in progress ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)).** Translated so far:
-> the menu, page and browser tab titles, table column headers, the shared components (pager, confirm dialog, relative
-> times, time range), and the Dashboard, Jobs, job details, Recurring, Retries, Queues and Servers pages. The text on the
-> Analytics, Heatmap, Job Builder, Search, Tags, Throttling and Audit pages, and the chart labels, are still English.
-
 ## One language for everyone
 
 ```csharp
@@ -100,6 +95,7 @@ dashboard; a translation can put them in any order.
 - **Your data:** job names, queues, tags, `DashboardTitle`, and the titles and groups of `NavigationLinks`.
 - **Stored and exported data:** Hangfire's state names and reasons, health check descriptions, audit log entries and CSV exports stay the same in every language.
 - **Log and exception messages.**
+- **Time zone names** in the Schedule Heatmap and the Job Builder. .NET has them in one language per process; the dashboard uses the server's.
 - **Number and date formats** outside translated sentences. They follow the host's culture, as before.
 
 ## Contribute a language

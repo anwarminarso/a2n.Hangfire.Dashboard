@@ -19,18 +19,16 @@ else
                     <div class="card-body">
                         <div class="d-flex align-items-center mb-3">
                             <i class="bi bi-exclamation-triangle-fill text-warning fs-3 me-3"></i>
-                            <h4 class="card-title mb-0">Analytics Requires a Storage Adapter</h4>
+                            <h4 class="card-title mb-0">@L["analytics.requiresAdapter"]</h4>
                         </div>
 
                         <p class="text-body-secondary">
-                            The analytics dashboard provides detailed metrics, performance insights, and failure analysis
-                            for your Hangfire jobs. To enable analytics, install one of the available storage adapter packages
-                            and configure it during service registration.
+                            @L["analytics.requiresAdapterText"]
                         </p>
 
                         <hr />
 
-                        <h5 class="mb-3">Available Adapter Packages</h5>
+                        <h5 class="mb-3">@L["analytics.adapterPackages"]</h5>
 
                         <div class="row g-3 mb-4">
                             <div class="col-12 col-md-6">
@@ -41,8 +39,7 @@ else
                                         </h6>
                                         <code class="d-block mb-2">a2n.Hangfire.Dashboard.SqlServer</code>
                                         <small class="text-body-secondary">
-                                            For Hangfire installations using SQL Server storage.
-                                            Uses Dapper with optimized T-SQL queries.
+                                            @L["analytics.adapterSqlServer"]
                                         </small>
                                     </div>
                                 </div>
@@ -55,8 +52,7 @@ else
                                         </h6>
                                         <code class="d-block mb-2">a2n.Hangfire.Dashboard.PostgreSql</code>
                                         <small class="text-body-secondary">
-                                            For Hangfire installations using PostgreSQL storage.
-                                            Uses Dapper with Npgsql.
+                                            @L["analytics.adapterPostgreSql"]
                                         </small>
                                     </div>
                                 </div>
@@ -69,15 +65,14 @@ else
                                         </h6>
                                         <code class="d-block mb-2">a2n.Hangfire.Dashboard.Redis</code>
                                         <small class="text-body-secondary">
-                                            For Hangfire on Redis, in-memory, or other non-SQL storages.
-                                            Uses incremental rollup metrics (forward-only historical data).
+                                            @L["analytics.adapterRedis"]
                                         </small>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <h5 class="mb-3">Configuration</h5>
+                        <h5 class="mb-3">@L["common.configuration"]</h5>
 
                         <div class="mb-3">
                             <h6>SQL Server</h6>
@@ -106,8 +101,7 @@ else
 
                         <div class="alert alert-info mb-0">
                             <i class="bi bi-info-circle me-2"></i>
-                            Without a storage adapter, the dashboard still provides full job management functionality.
-                            Analytics requires SQL Server, PostgreSQL, or rollup metrics (Redis / non-SQL).
+                            @L["analytics.withoutAdapter"]
                         </div>
                     </div>
                 </div>

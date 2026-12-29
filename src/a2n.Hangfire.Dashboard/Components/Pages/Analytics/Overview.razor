@@ -23,7 +23,7 @@
         {
             <span class="badge bg-success d-flex align-items-center gap-1">
                 <span class="spinner-grow spinner-grow-sm" style="width: 0.5rem; height: 0.5rem;" aria-hidden="true"></span>
-                Live
+                @L["console.live"]
             </span>
         }
     }
@@ -33,7 +33,7 @@
 {
     <div class="d-flex justify-content-center py-5">
         <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["common.loading"]</span>
         </div>
     </div>
 }
@@ -42,67 +42,67 @@ else
     @* Stat Cards *@
     <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-4">
         <div class="col">
-            <StatCard Title="Total Processed"
+            <StatCard Title="@L["analytics.totalProcessed"]"
                       Value="@FormatCount(_totalProcessed)"
-                      Subtitle="succeeded + failed + deleted" />
+                      Subtitle="@L["analytics.processedStates"]" />
         </div>
         <div class="col">
-            <StatCard Title="Avg Duration"
+            <StatCard Title="@L["analytics.avgDuration"]"
                       Value="@FormatDuration(_avgDurationMs)"
-                      Subtitle="processing time" />
+                      Subtitle="@L["analytics.processingTime"]" />
         </div>
         <div class="col">
-            <StatCard Title="Avg Latency"
+            <StatCard Title="@L["analytics.avgLatency"]"
                       Value="@FormatDuration(_avgLatencyMs)"
-                      Subtitle="queue wait time" />
+                      Subtitle="@L["analytics.queueWaitTime"]" />
         </div>
         <div class="col">
-            <StatCard Title="Failure Rate"
+            <StatCard Title="@L["analytics.failureRate"]"
                       Value="@($"{_failureRatePercent:F1}%")"
                       TextClass="@(_failureRatePercent > 5 ? "text-danger" : _failureRatePercent > 1 ? "text-warning" : "text-success")" />
         </div>
         <div class="col">
-            <StatCard Title="Active Servers"
+            <StatCard Title="@L["analytics.activeServers"]"
                       Value="@_activeServers.ToString()"
-                      Subtitle="with heartbeat" />
+                      Subtitle="@L["analytics.withHeartbeat"]" />
         </div>
     </div>
 
     @* Charts in 2-column grid *@
     <div class="row g-3">
         <div class="col-12 col-xl-6">
-            <AnalyticsChart Title="Throughput"
+            <AnalyticsChart Title="@L["analytics.throughput"]"
                             ChartType="line"
                             ChartId="analytics-overview-throughput"
                             ChartData="@_throughputChartData"
                             ChartOptions="@_throughputChartOptions"
                             IsEmpty="@(_throughputData.Count == 0)"
-                            EmptyMessage="No throughput data available for the selected period" />
+                            EmptyMessage="@L["analytics.noThroughput"]" />
         </div>
         <div class="col-12 col-xl-6">
-            <AnalyticsChart Title="Failure Rate"
+            <AnalyticsChart Title="@L["analytics.failureRate"]"
                             ChartType="line"
                             ChartId="analytics-overview-failure-rate"
                             ChartData="@_failureRateChartData"
                             ChartOptions="@_failureRateChartOptions"
                             IsEmpty="@(_throughputData.Count == 0)"
-                            EmptyMessage="No failure rate data available for the selected period" />
+                            EmptyMessage="@L["analytics.noFailureRate"]" />
         </div>
         <div class="col-12 col-xl-6">
-            <AnalyticsChart Title="Hourly Activity"
+            <AnalyticsChart Title="@L["analytics.hourlyActivity"]"
                             ChartType="bar"
                             ChartData="@_hourlyActivityChartData"
                             ChartOptions="@_hourlyActivityChartOptions"
                             IsEmpty="@(_hourlyActivityData.Count == 0)"
-                            EmptyMessage="No hourly activity data available for the selected period" />
+                            EmptyMessage="@L["analytics.noHourlyActivity"]" />
         </div>
         <div class="col-12 col-xl-6">
-            <AnalyticsChart Title="Top Job Types"
+            <AnalyticsChart Title="@L["analytics.topJobTypes"]"
                             ChartType="bar"
                             ChartData="@_topJobTypesChartData"
                             ChartOptions="@_topJobTypesChartOptions"
                             IsEmpty="@(_topJobTypesData.Count == 0)"
-                            EmptyMessage="No job type data available for the selected period" />
+                            EmptyMessage="@L["analytics.noJobTypes"]" />
         </div>
     </div>
 }
@@ -349,7 +349,7 @@ else
             {
                 new
                 {
-                    label = "Succeeded",
+                    label = L["nav.succeeded"],
                     data = _throughputData.Select(d => d.Succeeded).ToArray(),
                     backgroundColor = "rgba(25, 135, 84, 0.3)",
                     borderColor = "rgba(25, 135, 84, 1)",
@@ -358,7 +358,7 @@ else
                 },
                 new
                 {
-                    label = "Failed",
+                    label = L["nav.failed"],
                     data = _throughputData.Select(d => d.Failed).ToArray(),
                     backgroundColor = "rgba(220, 53, 69, 0.3)",
                     borderColor = "rgba(220, 53, 69, 1)",
@@ -367,7 +367,7 @@ else
                 },
                 new
                 {
-                    label = "Deleted",
+                    label = L["nav.deleted"],
                     data = _throughputData.Select(d => d.Deleted).ToArray(),
                     backgroundColor = "rgba(108, 117, 125, 0.3)",
                     borderColor = "rgba(108, 117, 125, 1)",
@@ -412,7 +412,7 @@ else
             {
                 new
                 {
-                    label = "Failure Rate (%)",
+                    label = L["analytics.failureRatePercent"],
                     data = failureRates,
                     borderColor = "rgba(220, 53, 69, 1)",
                     backgroundColor = "rgba(220, 53, 69, 0.1)",
@@ -459,7 +459,7 @@ else
             {
                 new
                 {
-                    label = "Jobs",
+                    label = L["nav.group.jobs"],
                     data,
                     backgroundColor = "rgba(13, 110, 253, 0.6)",
                     borderColor = "rgba(13, 110, 253, 1)",
@@ -497,7 +497,7 @@ else
             {
                 new
                 {
-                    label = "Executions",
+                    label = L["analytics.executions"],
                     data,
                     backgroundColor = "rgba(111, 66, 193, 0.6)",
                     borderColor = "rgba(111, 66, 193, 1)",
@@ -540,9 +540,9 @@ else
         return $"{ms / 60_000:F1} min";
     }
 
-    private static string ShortenJobType(string? jobType)
+    private string ShortenJobType(string? jobType)
     {
-        if (string.IsNullOrEmpty(jobType)) return "Unknown";
+        if (string.IsNullOrEmpty(jobType)) return L["common.unknown"];
 
         // Extract class.method from fully qualified type name
         // e.g., "Namespace.ClassName.MethodName" → "ClassName.MethodName"

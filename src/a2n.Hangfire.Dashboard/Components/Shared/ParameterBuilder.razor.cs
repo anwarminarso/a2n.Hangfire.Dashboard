@@ -134,14 +134,14 @@ public partial class ParameterBuilder
         }
         catch (JsonException)
         {
-            return (false, "The JSON is malformed. Enter a well-formed JSON array.");
+            return (false, L["parameter.malformed"]);
         }
 
         using (document)
         {
             if (document.RootElement.ValueKind != JsonValueKind.Array)
             {
-                return (false, "The parameter input must be a JSON array.");
+                return (false, L["parameter.notArray"]);
             }
 
             var elements = new List<JsonElement>();
@@ -152,7 +152,7 @@ public partial class ParameterBuilder
 
             if (elements.Count != descriptors.Count)
             {
-                return (false, $"Expected {descriptors.Count} argument(s) for this method but found {elements.Count}.");
+                return (false, L["parameter.wrongCount", descriptors.Count, elements.Count]);
             }
 
             // Apply each element to a throwaway set of fields and reuse the form's own validity rules.
@@ -166,7 +166,7 @@ public partial class ParameterBuilder
             {
                 if (field.Invalid)
                 {
-                    return (false, $"Parameter '{field.Name}': {field.Error}");
+                    return (false, L["parameter.error", field.Name, field.Error]);
                 }
 
                 var missingRequired = field.IsRequired && IsEmptySlot(field);
@@ -177,7 +177,7 @@ public partial class ParameterBuilder
                     // merely checking whether the JSON is well-formed enough to redraw the form.
                     if (requireAllPresent)
                     {
-                        return (false, $"Parameter '{field.Name}' is required.");
+                        return (false, L["parameter.isRequired", field.Name]);
                     }
 
                     continue;
@@ -185,7 +185,7 @@ public partial class ParameterBuilder
 
                 if (!FieldValid(field))
                 {
-                    return (false, $"The value for parameter '{field.Name}' is not valid for type {FriendlyType(field.DeclaredType)}.");
+                    return (false, L["parameter.invalidType", field.Name, FriendlyType(field.DeclaredType)]);
                 }
             }
 
@@ -348,7 +348,7 @@ public partial class ParameterBuilder
 
     private void AddArrayItem(FieldModel field)
     {
-        var item = BuildField($"Item {field.ArrayItems.Count + 1}", field.ArrayElementType, field.Depth, required: false);
+        var item = BuildField(L["parameter.item", field.ArrayItems.Count + 1], field.ArrayElementType, field.Depth, required: false);
         field.ArrayItems.Add(item);
         EmitState();
     }
@@ -376,7 +376,7 @@ public partial class ParameterBuilder
     // Validates a non-empty scalar text value; a blank value is the empty case and resolves to JSON
     // null (always valid). On an invalid non-empty value the prior committed value is preserved
     // unchanged and the field is flagged invalid (Req 8.14, 8.15).
-    private static void CommitScalar(FieldModel field)
+    private void CommitScalar(FieldModel field)
     {
         var raw = field.Text;
         if (string.IsNullOrWhiteSpace(raw))
@@ -403,7 +403,7 @@ public partial class ParameterBuilder
     }
 
     // Converts a non-empty scalar string to its canonical JSON token, or reports why it is invalid.
-    private static (bool ok, string? json, string? error) TryScalarToJson(string raw, ParameterInputKind kind, Type? declaredType)
+    private (bool ok, string? json, string? error) TryScalarToJson(string raw, ParameterInputKind kind, Type? declaredType)
     {
         var underlying = Nullable.GetUnderlyingType(declaredType!) ?? declaredType!;
         var inv = CultureInfo.InvariantCulture;
@@ -413,7 +413,7 @@ public partial class ParameterBuilder
             case ParameterInputKind.Text:
                 if (raw.Length > 4000)
                 {
-                    return (false, null, "Text must be 4000 characters or fewer.");
+                    return (false, null, L["parameter.textTooLong", 4000]);
                 }
 
                 return (true, JsonSerializer.Serialize(raw), null);
@@ -428,7 +428,7 @@ public partial class ParameterBuilder
                 }
                 catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
                 {
-                    return (false, null, $"Enter a whole number within the range of {FriendlyType(underlying)}.");
+                    return (false, null, L["parameter.wholeNumber", FriendlyType(underlying)]);
                 }
 
             case ParameterInputKind.Float:
@@ -439,23 +439,23 @@ public partial class ParameterBuilder
                 }
                 catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
                 {
-                    return (false, null, $"Enter a valid {FriendlyType(underlying)} value.");
+                    return (false, null, L["parameter.validValue", FriendlyType(underlying)]);
                 }
 
             case ParameterInputKind.Guid:
                 return Guid.TryParse(raw, out var guid)
                     ? (true, JsonSerializer.Serialize(guid.ToString()), null)
-                    : (false, null, "Enter a valid GUID (e.g. 00000000-0000-0000-0000-000000000000).");
+                    : (false, null, L["parameter.validGuid", Guid.Empty]);
 
             case ParameterInputKind.Date:
                 return DateOnly.TryParse(raw, inv, DateTimeStyles.None, out _)
                     ? (true, JsonSerializer.Serialize(raw), null)
-                    : (false, null, "Enter a valid date.");
+                    : (false, null, L["parameter.validDate"]);
 
             case ParameterInputKind.Time:
                 return TimeOnly.TryParse(raw, inv, DateTimeStyles.None, out _)
                     ? (true, JsonSerializer.Serialize(raw), null)
-                    : (false, null, "Enter a valid time.");
+                    : (false, null, L["parameter.validTime"]);
 
             case ParameterInputKind.DateTime:
                 var dateTimeOk = underlying == typeof(DateTimeOffset)
@@ -463,7 +463,7 @@ public partial class ParameterBuilder
                     : DateTime.TryParse(raw, inv, DateTimeStyles.RoundtripKind, out _);
                 return dateTimeOk
                     ? (true, JsonSerializer.Serialize(raw), null)
-                    : (false, null, "Enter a valid date and time.");
+                    : (false, null, L["parameter.validDateTime"]);
 
             case ParameterInputKind.Json:
                 try
@@ -473,7 +473,7 @@ public partial class ParameterBuilder
                 }
                 catch (JsonException)
                 {
-                    return (false, null, "Enter syntactically valid JSON.");
+                    return (false, null, L["parameter.validJson"]);
                 }
 
             default:
@@ -608,7 +608,7 @@ public partial class ParameterBuilder
         }
     }
 
-    private static void ApplyElement(FieldModel field, JsonElement element)
+    private void ApplyElement(FieldModel field, JsonElement element)
     {
         try
         {
@@ -645,7 +645,7 @@ public partial class ParameterBuilder
                     {
                         foreach (var item in element.EnumerateArray())
                         {
-                            var itemField = BuildField($"Item {field.ArrayItems.Count + 1}", field.ArrayElementType, field.Depth, required: false);
+                            var itemField = BuildField(L["parameter.item", field.ArrayItems.Count + 1], field.ArrayElementType, field.Depth, required: false);
                             ApplyElement(itemField, item);
                             field.ArrayItems.Add(itemField);
                         }

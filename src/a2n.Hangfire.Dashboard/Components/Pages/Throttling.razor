@@ -10,7 +10,7 @@
 
 @if (_semaphores is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_semaphores.Count == 0 && _mutexRows.Count == 0 && _windows.Count == 0)
 {
@@ -22,20 +22,18 @@ else if (_semaphores.Count == 0 && _mutexRows.Count == 0 && _windows.Count == 0)
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3">
                         <i class="bi bi-sliders text-warning fs-3 me-3"></i>
-                        <h4 class="card-title mb-0">Throttling Requires Hangfire.Throttling</h4>
+                        <h4 class="card-title mb-0">@L["throttling.requiresPackage"]</h4>
                     </div>
 
                     <p class="text-body-secondary">
-                        This page shows the concurrency primitives — semaphores, mutexes, and rate-limit
-                        windows — written by the
+                        <TextWithCode Text="@L["throttling.requiresPackageText", TextWithCode.Marker]">
                         <a href="https://docs.hangfire.io/en/latest/extensions/throttling.html" target="_blank" rel="noopener">Hangfire.Throttling</a>
-                        package: each semaphore's limit and live occupancy, and which jobs currently hold each mutex.
-                        No throttling data was found in storage.
+                        </TextWithCode>
                     </p>
 
                     <hr />
 
-                    <h5 class="mb-3">Configuration</h5>
+                    <h5 class="mb-3">@L["common.configuration"]</h5>
 
                     <pre class="bg-body-tertiary p-3 rounded"><code>GlobalConfiguration.Configuration
     .UseThrottling(ThrottlingAction.RetryJob, TimeSpan.FromSeconds(15));
@@ -45,8 +43,7 @@ manager.AddOrUpdateSemaphore("newsletter", new SemaphoreOptions(maxCount: 10));<
 
                     <div class="alert alert-info mb-0">
                         <i class="bi bi-info-circle me-2"></i>
-                        Once the host application registers semaphores or jobs acquire mutexes, they appear
-                        here automatically — no dashboard configuration is required.
+                        @L["throttling.automatic"]
                     </div>
                 </div>
             </div>
@@ -57,17 +54,16 @@ else
 {
     <div class="d-flex justify-content-between align-items-center mb-2">
         <small class="text-body-secondary">
-            @_semaphores.Count semaphore@(_semaphores.Count != 1 ? "s" : ""),
-            @_mutexRows.Count held mutex@(_mutexRows.Count != 1 ? "es" : "")@(_windows.Count > 0 ? $", {_windows.Count} window{(_windows.Count != 1 ? "s" : "")}" : "")
+            @SummaryText
         </small>
         <button class="btn btn-sm btn-outline-secondary" @onclick="RefreshNowAsync">
-            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            <i class="bi bi-arrow-clockwise me-1"></i>@L["common.refresh"]
         </button>
     </div>
 
     @if (_semaphores.Count > 0)
     {
-        <h6 class="text-body-secondary mt-3 mb-2">Semaphores</h6>
+        <h6 class="text-body-secondary mt-3 mb-2">@L["throttling.semaphores"]</h6>
         <div class="card">
             <div class="card-body p-0">
                 <div class="table-responsive hf-grid">
@@ -140,7 +136,7 @@ else
         </div>
     }
 
-    <h6 class="text-body-secondary mt-3 mb-2">Held Mutexes</h6>
+    <h6 class="text-body-secondary mt-3 mb-2">@L["throttling.heldMutexes"]</h6>
 
     @if (_mutexRows.Count > 0)
     {
@@ -192,7 +188,7 @@ else
                                            reached a final state without releasing — so the badge lives here. *@
                                         @if (row.Holder?.IsOrphaned == true)
                                         {
-                                            <span class="badge bg-danger ms-2" title="@row.Holder.OrphanReason">orphaned</span>
+                                            <span class="badge bg-danger ms-2" title="@ThrottlingText.OrphanReason(L, row.Holder)">@L["throttling.orphaned"]</span>
                                         }
                                     </td>
                                     <td class="hf-cell-meta hf-col-p1" data-label="@L["column.server"]">
@@ -215,12 +211,12 @@ else
     }
     else
     {
-        <p class="text-body-secondary"><small>No mutexes are currently held. Mutex entries appear here only while a job holds them.</small></p>
+        <p class="text-body-secondary"><small>@L["throttling.noMutexes"]</small></p>
     }
 
     @if (_windows.Count > 0)
     {
-        <h6 class="text-body-secondary mt-3 mb-2">Rate-Limit Windows</h6>
+        <h6 class="text-body-secondary mt-3 mb-2">@L["throttling.windows"]</h6>
         <div class="card">
             <div class="card-body p-0">
                 <div class="table-responsive hf-grid">
@@ -283,6 +279,17 @@ else
 
     /// <summary>How often the page re-reads the shared snapshot. Slightly longer than its TTL.</summary>
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(6);
+
+    // "2 semaphores, 1 held mutex", and the windows when there are any.
+    private string SummaryText
+    {
+        get
+        {
+            var text = L.Count("throttling.semaphoreCount", _semaphores?.Count ?? 0)
+                + ", " + L.Count("throttling.mutexCount", _mutexRows.Count);
+            return _windows.Count > 0 ? text + ", " + L.Count("throttling.windowCount", _windows.Count) : text;
+        }
+    }
 
     private sealed class MutexRow
     {

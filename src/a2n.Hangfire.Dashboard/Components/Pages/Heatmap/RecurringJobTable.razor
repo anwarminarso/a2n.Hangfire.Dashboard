@@ -25,21 +25,21 @@
 {
     @* Req 9.1 / 1.7 — no recurring jobs to project: show an empty state rather than an empty grid. *@
     <EmptyState Icon="arrow-repeat" Color="secondary"
-                Message="No recurring jobs to project."
-                Subtitle="The heatmap has nothing to display until recurring jobs are configured." />
+                Message="@L["heatmap.table.none"]"
+                Subtitle="@L["heatmap.table.noneHint"]" />
 }
 else
 {
     <div class="card" data-hm-recurring-table>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
             <h6 class="mb-0">
-                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Recurring jobs
+                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>@L["title.recurring"]
             </h6>
             <span class="small text-body-secondary">
-                @Rows.Count job@(Rows.Count == 1 ? string.Empty : "s")
+                @L.Count("heatmap.jobCount", Rows.Count)
                 @if (LongPeriodCount > 0)
                 {
-                    <span class="ms-1">· @LongPeriodCount long-period</span>
+                    <span class="ms-1">· @L["heatmap.table.longPeriodCount", LongPeriodCount]</span>
                 }
             </span>
         </div>
@@ -70,8 +70,8 @@ else
                                     @if (row.IsLongPeriod)
                                     {
                                         <span class="badge text-bg-warning ms-1"
-                                              title="Recurrence period exceeds seven days; not faithfully represented in this window.">
-                                            long period
+                                              title="@L["heatmap.table.longPeriodHint"]">
+                                            @L["heatmap.table.longPeriod"]
                                         </span>
                                     }
                                 </td>
@@ -95,7 +95,7 @@ else
                                     }
                                     else
                                     {
-                                        <span class="text-body-secondary" title="This job contributes no cells to the active projection window.">0</span>
+                                        <span class="text-body-secondary" title="@L["heatmap.table.noCells"]">0</span>
                                     }
                                 </td>
                             </tr>

@@ -66,6 +66,9 @@ public class ThrottleHolderDto
     /// Null when <see cref="IsOrphaned"/> is false.
     /// </summary>
     public string? OrphanReason { get; set; }
+
+    /// <summary>How long the server of an orphaned holder may go without a heartbeat; null for other reasons.</summary>
+    internal TimeSpan? HeartbeatTolerance { get; set; }
 }
 
 /// <summary>

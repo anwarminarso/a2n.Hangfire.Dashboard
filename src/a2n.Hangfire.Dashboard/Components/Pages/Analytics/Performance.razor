@@ -17,7 +17,7 @@
 {
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["common.loading"]</span>
         </div>
     </div>
 }
@@ -26,12 +26,12 @@ else
     @* Duration Trend Chart (p50, p95, p99) *@
     <div class="row g-3 mb-4">
         <div class="col-12">
-            <AnalyticsChart Title="Duration Trend (ms)"
+            <AnalyticsChart Title="@L["analytics.durationTrend"]"
                            ChartType="line"
                            ChartData="@_durationTrendData"
                            ChartOptions="@_durationTrendOptions"
                            IsEmpty="@(_durationTrendLabels.Length == 0)"
-                           EmptyMessage="No duration data available for the selected period"
+                           EmptyMessage="@L["analytics.noDuration"]"
                            Height="300px" />
         </div>
     </div>
@@ -41,10 +41,10 @@ else
         <div class="col-12 col-xl-6">
             <div class="card h-100">
                 <div class="card-body">
-                    <h6 class="card-title mb-3">Duration by Job Type (Top 20 by p95)</h6>
+                    <h6 class="card-title mb-3">@L["analytics.durationByJobType"]</h6>
                     @if (_durationStats.Count == 0)
                     {
-                        <EmptyState Message="No duration statistics available for the selected period" />
+                        <EmptyState Message="@L["analytics.noDurationStats"]" />
                     }
                     else
                     {
@@ -82,12 +82,12 @@ else
             </div>
         </div>
         <div class="col-12 col-xl-6">
-            <AnalyticsChart Title="Queue Latency (ms)"
+            <AnalyticsChart Title="@L["analytics.queueLatency"]"
                            ChartType="bar"
                            ChartData="@_queueLatencyData"
                            ChartOptions="@_queueLatencyOptions"
                            IsEmpty="@(_queueLatencyStats.Count == 0)"
-                           EmptyMessage="No queue latency data available for the selected period"
+                           EmptyMessage="@L["analytics.noQueueLatency"]"
                            Height="300px" />
         </div>
     </div>
@@ -97,10 +97,10 @@ else
         <div class="col-12 col-xl-8">
             <div class="card h-100">
                 <div class="card-body">
-                    <h6 class="card-title mb-3">Slowest Jobs (Top 10)</h6>
+                    <h6 class="card-title mb-3">@L["analytics.slowestJobs"]</h6>
                     @if (_slowestJobs.Count == 0)
                     {
-                        <EmptyState Message="No completed jobs found in the selected period" />
+                        <EmptyState Message="@L["analytics.noCompletedJobs"]" />
                     }
                     else
                     {
@@ -149,10 +149,10 @@ else
         <div class="col-12 col-xl-4">
             <div class="card h-100">
                 <div class="card-body">
-                    <h6 class="card-title mb-3">Average State Timings</h6>
+                    <h6 class="card-title mb-3">@L["analytics.stateTimings"]</h6>
                     @if (_stateTimings is null || (_stateTimings.AvgScheduledMs == 0 && _stateTimings.AvgEnqueuedMs == 0 && _stateTimings.AvgProcessingMs == 0))
                     {
-                        <EmptyState Message="No state timing data available for the selected period" />
+                        <EmptyState Message="@L["analytics.noStateTimings"]" />
                     }
                     else
                     {
@@ -160,21 +160,21 @@ else
                             <div class="d-flex align-items-center justify-content-between p-3 rounded bg-body-secondary">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="bi bi-clock text-info"></i>
-                                    <span>Scheduled</span>
+                                    <span>@L["nav.scheduled"]</span>
                                 </div>
                                 <span class="fw-semibold">@FormatDuration(_stateTimings.AvgScheduledMs)</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between p-3 rounded bg-body-secondary">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="bi bi-hourglass-split text-warning"></i>
-                                    <span>Enqueued</span>
+                                    <span>@L["nav.enqueued"]</span>
                                 </div>
                                 <span class="fw-semibold">@FormatDuration(_stateTimings.AvgEnqueuedMs)</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between p-3 rounded bg-body-secondary">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="bi bi-gear text-success"></i>
-                                    <span>Processing</span>
+                                    <span>@L["nav.processing"]</span>
                                 </div>
                                 <span class="fw-semibold">@FormatDuration(_stateTimings.AvgProcessingMs)</span>
                             </div>
@@ -362,7 +362,7 @@ else
             {
                 new
                 {
-                    label = "Average",
+                    label = L["analytics.average"],
                     data = _queueLatencyStats.Select(q => q.AverageMs).ToArray(),
                     backgroundColor = "rgba(13, 110, 253, 0.7)",
                     borderColor = "rgba(13, 110, 253, 1)",
@@ -399,10 +399,10 @@ else
         };
     }
 
-    private static string GetShortTypeName(string? fullTypeName)
+    private string GetShortTypeName(string? fullTypeName)
     {
         if (string.IsNullOrEmpty(fullTypeName))
-            return "Unknown";
+            return L["common.unknown"];
 
         // Try to extract just the class.method from fully qualified name
         // Format: "Namespace.Class.Method" or JSON invocation data

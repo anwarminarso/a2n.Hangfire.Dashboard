@@ -10,7 +10,7 @@
 
 @if (_loading)
 {
-    <p class="text-muted">Loading...</p>
+    <p class="text-muted">@L["common.loading"]</p>
 }
 else if (string.IsNullOrEmpty(SearchTag))
 {
@@ -18,8 +18,8 @@ else if (string.IsNullOrEmpty(SearchTag))
     @if (_tagCloud is null || _tagCloud.Count == 0)
     {
         <EmptyState Icon="tags" Color="secondary"
-                    Message="No tags found yet."
-                    Subtitle="Tags will appear here when jobs are tagged." />
+                    Message="@L["tags.none"]"
+                    Subtitle="@L["tags.noneHint"]" />
     }
     else
     {
@@ -40,19 +40,19 @@ else
     <div class="d-flex gap-2 mb-2 align-items-center">
         <a class="badge text-decoration-none px-3 py-2 fs-6 rounded-pill"
            style="@GetTagStyle(SearchTag!)" href="@GetTagUrl(SearchTag!)">@SearchTag</a>
-        <a class="btn btn-sm btn-outline-secondary" href="@GetTagsBaseUrl()">← All Tags</a>
+        <a class="btn btn-sm btn-outline-secondary" href="@GetTagsBaseUrl()"><i class="bi bi-arrow-left"></i> @L["tags.all"]</a>
     </div>
 
     @if (_taggedJobs is null || _taggedJobs.Items.Count == 0)
     {
         <EmptyState Icon="tag" Color="secondary"
-                    Message="@($"No jobs found with tag \"{SearchTag}\".")" />
+                    Message="@L["search.noneWithTag", SearchTag]" />
     }
     else
     {
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <small class="text-body-secondary">
-                @_taggedJobs.TotalCount job@(_taggedJobs.TotalCount != 1 ? "s" : "") tagged
+                @L.Count("tags.jobCount", _taggedJobs.TotalCount)
             </small>
             <PageSizeSelector PageSize="@_pageSize" OnPageSizeChanged="HandlePageSizeChanged" />
         </div>
@@ -77,9 +77,9 @@ else
                                         <a href="jobs/details/@job.JobId">@ShortenId(job.JobId)</a>
                                     </td>
                                     @* Same wrapping name cell as the other job lists (#55). *@
-                                    <td class="hf-job-cell hf-cell-primary"><span class="hf-job-name" title="@(job.JobName ?? "Unknown")">@(job.JobName ?? "Unknown")</span></td>
+                                    <td class="hf-job-cell hf-cell-primary"><span class="hf-job-name" title="@(job.JobName ?? L["common.unknown"])">@(job.JobName ?? L["common.unknown"])</span></td>
                                     <td class="hf-cell-meta" data-label="@L["column.state"]">
-                                        <span class="badge @GetStateBadgeClass(job.State)">@(job.State ?? "Unknown")</span>
+                                        <span class="badge @GetStateBadgeClass(job.State)">@(job.State ?? L["common.unknown"])</span>
                                     </td>
                                     <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="@L["column.created"]">
                                         @if (job.CreatedAt.HasValue)

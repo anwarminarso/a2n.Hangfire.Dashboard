@@ -38,9 +38,9 @@
     <div class="text-center py-5">
         <i class="bi bi-question-circle display-1 text-body-secondary"></i>
         <h1 class="h3 mt-3">@L["title.pageNotFound"]</h1>
-        <p class="text-body-secondary">The page you requested is not available.</p>
+        <p class="text-body-secondary">@L["enqueue.notAvailable"]</p>
         <a class="btn btn-outline-secondary" href="">
-            <i class="bi bi-arrow-left"></i> Back to Dashboard
+            <i class="bi bi-arrow-left"></i> @L["common.backToDashboard"]
         </a>
     </div>
 }
@@ -51,22 +51,17 @@ else
             <h2 class="fw-semibold mb-1">
                 @L["title.heatmap"]
                 <span class="badge rounded-pill text-bg-primary-subtle text-primary-emphasis align-middle ms-1"
-                      style="font-size: .7rem;">recurring · cron + ad-hoc</span>
+                      style="font-size: .7rem;">@L["heatmap.badge"]</span>
             </h2>
             <p class="text-body-secondary mb-0">
-                Plan controllable cron jobs around real on-demand load — projected from cron expressions,
-                bucketed by queue, day, and hour.
+                @L["heatmap.intro"]
             </p>
             <details class="small text-body-secondary mt-1">
-                <summary class="text-primary" style="cursor: pointer;">What do Projected / Historical, Window and Lookback mean?</summary>
+                <summary class="text-primary" style="cursor: pointer;">@L["heatmap.help.question"]</summary>
                 <ul class="mt-2 mb-0 ps-3">
-                    <li><strong>Source</strong> — <em>Projected</em> is the upcoming schedule computed from cron
-                        expressions (forward-looking). <em>Historical</em> is what actually ran, read from storage.</li>
-                    <li><strong>Window</strong> — the 7-day frame the grid represents.
-                        <em>Idealized week</em> shows a normalized Mon–Sun pattern; <em>Next 7 days</em> shows the
-                        upcoming dated week. It controls the <em>shape</em> of the grid, not how far back data is read.</li>
-                    <li><strong>Lookback</strong> — only affects <em>Historical</em> / ad-hoc demand: how many past
-                        weeks of executions to aggregate (1 / 4 / 8 weeks). Projected ignores it.</li>
+                    <li><strong>@L["heatmap.source"]</strong> — @L["heatmap.help.source"]</li>
+                    <li><strong>@L["heatmap.window"]</strong> — @L["heatmap.help.window"]</li>
+                    <li><strong>@L["heatmap.lookback"]</strong> — @L["heatmap.help.lookback"]</li>
                 </ul>
             </details>
         </div>
@@ -74,17 +69,17 @@ else
             @if (_loadedAtUtc is not null)
             {
                 <span class="small text-body-secondary" title="@_loadedAtUtc.Value.ToString("u")">
-                    <i class="bi bi-clock-history me-1"></i>updated <RelativeTime UtcTime="_loadedAtUtc.Value" />
+                    <i class="bi bi-clock-history me-1"></i><TextWithCode Text="@L["health.updated", TextWithCode.Marker]"><RelativeTime UtcTime="_loadedAtUtc.Value" /></TextWithCode>
                 </span>
             }
             <button type="button" class="btn btn-sm btn-outline-secondary"
-                    @onclick="RefreshAsync" disabled="@_loading" title="Recompute and re-render">
-                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    @onclick="RefreshAsync" disabled="@_loading" title="@L["heatmap.recompute"]">
+                <i class="bi bi-arrow-clockwise me-1"></i>@L["common.refresh"]
             </button>
             <button type="button" class="btn btn-sm btn-outline-secondary"
                     @onclick="ExportCsvAsync"
                     disabled="@(_loading || _exporting || _result is null || _result.Matrix.Cells.Count == 0)"
-                    title="Export the currently displayed matrix as CSV">
+                    title="@L["heatmap.exportHint"]">
                 @if (_exporting)
                 {
                     <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
@@ -93,7 +88,7 @@ else
                 {
                     <i class="bi bi-filetype-csv me-1"></i>
                 }
-                Export CSV
+                @L["heatmap.export"]
             </button>
         </div>
     </div>
@@ -103,8 +98,8 @@ else
     {
         <div class="alert alert-warning alert-dismissible d-flex align-items-center py-2 mt-2 mb-0" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <div class="small">@_result.HistoricalError</div>
-            <button type="button" class="btn-close" aria-label="Dismiss"
+            <div class="small">@L["heatmap.historicalError"]</div>
+            <button type="button" class="btn-close" aria-label="@L["common.dismiss"]"
                     @onclick="() => DismissHistoricalError()"></button>
         </div>
     }
@@ -113,8 +108,7 @@ else
         <div class="alert alert-warning d-flex align-items-start py-2 mt-2 mb-0" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
             <div class="small">
-                <strong>@_result.UnparseableJobIds.Count job(s)</strong> excluded — their cron expression
-                could not be parsed: <span class="font-monospace">@string.Join(", ", _result.UnparseableJobIds)</span>
+                @L["heatmap.unparseable", _result.UnparseableJobIds.Count] <span class="font-monospace">@string.Join(", ", _result.UnparseableJobIds)</span>
             </div>
         </div>
     }
@@ -123,9 +117,7 @@ else
         <div class="alert alert-info d-flex align-items-start py-2 mt-2 mb-0" role="alert">
             <i class="bi bi-info-circle-fill me-2 mt-1"></i>
             <div class="small">
-                <strong>@_result.UnknownTimeZoneJobIds.Count job(s)</strong> use an unrecognized time zone
-                and were evaluated in UTC:
-                <span class="font-monospace">@string.Join(", ", _result.UnknownTimeZoneJobIds)</span>
+                @L["heatmap.unknownTimeZone", _result.UnknownTimeZoneJobIds.Count] <span class="font-monospace">@string.Join(", ", _result.UnknownTimeZoneJobIds)</span>
             </div>
         </div>
     }
@@ -136,7 +128,7 @@ else
         <div class="alert alert-danger alert-dismissible d-flex align-items-center py-2 mt-2 mb-0" role="alert">
             <i class="bi bi-exclamation-octagon-fill me-2"></i>
             <div class="small">@_drawerSaveError</div>
-            <button type="button" class="btn-close" aria-label="Dismiss" @onclick="() => _drawerSaveError = null"></button>
+            <button type="button" class="btn-close" aria-label="@L["common.dismiss"]" @onclick="() => _drawerSaveError = null"></button>
         </div>
     }
 
@@ -146,7 +138,7 @@ else
         <div class="alert alert-danger alert-dismissible d-flex align-items-center py-2 mt-2 mb-0" role="alert">
             <i class="bi bi-exclamation-octagon-fill me-2"></i>
             <div class="small">@_exportError</div>
-            <button type="button" class="btn-close" aria-label="Dismiss" @onclick="() => _exportError = null"></button>
+            <button type="button" class="btn-close" aria-label="@L["common.dismiss"]" @onclick="() => _exportError = null"></button>
         </div>
     }
 
@@ -171,10 +163,10 @@ else
     <div class="card mt-3 mb-2">
         <div class="card-body py-2">
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="small text-body-secondary">Show:</span>
+                <span class="small text-body-secondary">@L["heatmap.show"]</span>
 
                 @* Job_Class — Ad-hoc / Combined need a metrics provider (Req 16.7, 16.9). *@
-                <div class="btn-group btn-group-sm" role="group" aria-label="Job class">
+                <div class="btn-group btn-group-sm" role="group" aria-label="@L["heatmap.jobClass"]">
                     @foreach (var cls in JobClasses)
                     {
                         var disabled = !_historicalAvailable && cls != "Cron";
@@ -183,7 +175,7 @@ else
                                 disabled="@disabled"
                                 title="@JobClassTitle(cls)"
                                 @onclick="() => SetJobClassAsync(cls)">
-                            @cls
+                            @JobClassLabel(cls)
                         </button>
                     }
                 </div>
@@ -191,18 +183,18 @@ else
                 @* Source toggle — only when historical data is available (Req 7.1, 7.2). *@
                 @if (_historicalAvailable)
                 {
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Data source">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="@L["heatmap.dataSource"]">
                         <button type="button"
                                 class="btn @(_source == HeatmapSource.Projected ? "btn-primary" : "btn-outline-secondary")"
-                                title="Projected: the upcoming schedule computed from each job's cron expression (deterministic, forward-looking)."
+                                title="@L["heatmap.projectedHint"]"
                                 @onclick="() => SetSourceAsync(HeatmapSource.Projected)">
-                            Projected
+                            @L["heatmap.projected"]
                         </button>
                         <button type="button"
                                 class="btn @(_source == HeatmapSource.Historical ? "btn-primary" : "btn-outline-secondary")"
-                                title="Historical: what actually ran in the past, read from storage over the selected Lookback."
+                                title="@L["heatmap.historicalHint"]"
                                 @onclick="() => SetSourceAsync(HeatmapSource.Historical)">
-                            Historical
+                            @L["heatmap.historical"]
                         </button>
                     </div>
                 }
@@ -210,15 +202,15 @@ else
                 <div class="vr d-none d-md-block"></div>
 
                 <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-                    Window
+                    @L["heatmap.window"]
                     <select class="form-select form-select-sm w-auto" @bind="_windowKind" @bind:after="ReloadAsync">
-                        <option value="@ProjectionWindowKind.IdealizedWeek">Idealized week</option>
-                        <option value="@ProjectionWindowKind.Next7Days">Next 7 days</option>
+                        <option value="@ProjectionWindowKind.IdealizedWeek">@L["heatmap.idealizedWeek"]</option>
+                        <option value="@ProjectionWindowKind.Next7Days">@L["heatmap.next7Days"]</option>
                     </select>
                 </label>
 
                 <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-                    View TZ
+                    @L["heatmap.viewTimeZone"]
                     <select class="form-select form-select-sm w-auto" style="max-width: 16rem;"
                             @bind="_viewerTzId" @bind:after="OnViewerTzChangedAsync">
                         <option value="">UTC</option>
@@ -232,23 +224,23 @@ else
                 <div class="flex-grow-1"></div>
 
                 <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-                    Load
+                    @L["heatmap.load"]
                     <select class="form-select form-select-sm w-auto" @bind="_loadMetric" @bind:after="ReloadAsync">
-                        <option value="@LoadMetric.FireCount">Fire count</option>
-                        <option value="@LoadMetric.WorkerMinutes">Worker-minutes</option>
+                        <option value="@LoadMetric.FireCount">@L["heatmap.fireCount"]</option>
+                        <option value="@LoadMetric.WorkerMinutes">@L["heatmap.workerMinutes"]</option>
                     </select>
                 </label>
 
                 <div class="form-check form-switch mb-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="hf-hm-hidesub"
                            @bind="_hideSubHourly" @bind:after="ReloadAsync" />
-                    <label class="form-check-label small text-body-secondary" for="hf-hm-hidesub">Hide sub-hourly</label>
+                    <label class="form-check-label small text-body-secondary" for="hf-hm-hidesub">@L["heatmap.hideSubHourly"]</label>
                 </div>
 
                 <div class="form-check form-switch mb-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="hf-hm-log"
                            @bind="_logScale" @bind:after="ReloadAsync" />
-                    <label class="form-check-label small text-body-secondary" for="hf-hm-log">Log scale</label>
+                    <label class="form-check-label small text-body-secondary" for="hf-hm-log">@L["heatmap.logScale"]</label>
                 </div>
             </div>
         </div>
@@ -261,41 +253,41 @@ else
                 @if (_historicalAvailable)
                 {
                     <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-                        Demand
+                        @L["heatmap.demand"]
                         <select class="form-select form-select-sm w-auto" @bind="_aggregationStatistic" @bind:after="ReloadAsync"
                                 disabled="@(!DemandRelevant)"
-                                title="@(DemandRelevant ? "How the ad-hoc demand profile is summarized." : "Only used for Ad-hoc / Combined demand — switch class to enable.")">
-                            <option value="Average">Average</option>
-                            <option value="p95">p95 (busy)</option>
+                                title="@(DemandRelevant ? L["heatmap.demandHint"] : L["heatmap.demandDisabled"])">
+                            <option value="Average">@L["analytics.average"]</option>
+                            <option value="p95">@L["heatmap.p95Busy"]</option>
                         </select>
                     </label>
 
                     <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-                        Lookback
+                        @L["heatmap.lookback"]
                         <select class="form-select form-select-sm w-auto" @bind="_lookbackWeeks" @bind:after="ReloadAsync"
                                 disabled="@(!LookbackRelevant)"
-                                title="@(LookbackRelevant ? "How many trailing weeks of executions the Historical / ad-hoc demand aggregates." : "Only affects Historical and ad-hoc demand — not a Projected + Cron view.")">
-                            <option value="1">1 week</option>
-                            <option value="4">4 weeks</option>
-                            <option value="8">8 weeks</option>
+                                title="@(LookbackRelevant ? L["heatmap.lookbackHint"] : L["heatmap.lookbackDisabled"])">
+                            <option value="1">@L.Count("heatmap.weeks", 1)</option>
+                            <option value="4">@L.Count("heatmap.weeks", 4)</option>
+                            <option value="8">@L.Count("heatmap.weeks", 8)</option>
                         </select>
                     </label>
                 }
 
                 <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-                    Workers
+                    @L["column.workers"]
                     <input type="number" min="1" max="100000" class="form-control form-control-sm" style="width: 6rem;"
                            value="@_capacityInput" @onchange="OnCapacityChanged" />
                 </label>
                 <span class="small @(_capacityInvalid ? "text-danger" : "text-body-secondary")">
                     @if (_capacityInvalid)
                     {
-                        <i class="bi bi-exclamation-circle me-1"></i><text>Enter an integer 1–100000.</text>
+                        <i class="bi bi-exclamation-circle me-1"></i><text>@L["heatmap.capacityInvalid"]</text>
                     }
                     else
                     {
                         <span class="badge text-bg-secondary">
-                            @_capacity.Capacity worker(s) · @(_capacity.Source == CapacitySource.ManualOverride ? "manually overridden" : "detected")
+                            @(_capacity.Source == CapacitySource.ManualOverride ? L["heatmap.workersOverridden", _capacity.Capacity] : L["heatmap.workersDetected", _capacity.Capacity])
                         </span>
                     }
                 </span>
@@ -324,7 +316,7 @@ else
     {
         <div class="d-flex justify-content-center py-5">
             <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading…</span>
+                <span class="visually-hidden">@L["common.loading"]</span>
             </div>
         </div>
     }
@@ -337,8 +329,8 @@ else
         @if (_result is null || (_result.Matrix.Cells.Count == 0 && !CanShowPlannerWithoutCron))
         {
             <EmptyState Icon="calendar3"
-                        Message="No recurring schedule to display."
-                        Subtitle="No recurring jobs were found for the selected window, or none fall inside it." />
+                        Message="@L["heatmap.noSchedule"]"
+                        Subtitle="@L["heatmap.noScheduleHint"]" />
         }
         else
         {
@@ -346,7 +338,7 @@ else
                 <div class="card-body">
                     <h5 class="card-title mb-1">@CurrentViewLabel</h5>
                     <p class="text-body-secondary small mb-3">
-                        @((_displayMatrix ?? _result.Matrix).Cells.Count) populated cell(s) across @((_displayMatrix ?? _result.Matrix).Queues.Count) queue(s).
+                        @L["heatmap.populatedCells", (_displayMatrix ?? _result.Matrix).Cells.Count, (_displayMatrix ?? _result.Matrix).Queues.Count]
                     </p>
 
                     @* Drill-down is opened by clicking a populated cell (Planner / Punchcard / Per-queue
@@ -356,7 +348,7 @@ else
                     {
                         <div class="small text-body-secondary mb-3 d-flex align-items-center gap-2">
                             <i class="bi bi-hand-index" aria-hidden="true"></i>
-                            <span>Click a populated cell to inspect the jobs scheduled there.</span>
+                            <span>@L["heatmap.clickHint"]</span>
                             @if (_drillDownLoading)
                             {
                                 <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -403,7 +395,7 @@ else
                             {
                                 <div class="d-flex justify-content-center py-5">
                                     <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading…</span>
+                                        <span class="visually-hidden">@L["common.loading"]</span>
                                     </div>
                                 </div>
                             }
@@ -443,8 +435,8 @@ else
                             @* Defensive fallback: every view key in Views is handled above, so this is
                                unreachable in practice. *@
                             <EmptyState Icon="bar-chart-steps"
-                                        Message="Select a view."
-                                        Subtitle="Choose a view from the selector above." />
+                                        Message="@L["heatmap.selectView"]"
+                                        Subtitle="@L["heatmap.selectViewHint"]" />
                             break;
                     }
                 </div>

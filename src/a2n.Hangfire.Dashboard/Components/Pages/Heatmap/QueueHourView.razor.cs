@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using a2n.Hangfire.Dashboard.Heatmap;
+using a2n.Hangfire.Dashboard.Helpers;
 using a2n.Hangfire.Dashboard.Models;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -18,8 +19,6 @@ namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap;
 /// </summary>
 public partial class QueueHourView : IAsyncDisposable
 {
-    private static readonly string[] DefaultDayLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-
     private readonly string _containerId = $"hf-hm-qh-{Guid.NewGuid():N}";
     private bool _rendered;
     private bool _dirty;
@@ -30,7 +29,7 @@ public partial class QueueHourView : IAsyncDisposable
 
     /// <summary>The human-readable label for the active load metric, used in tooltips and the header.</summary>
     private string MetricLabel =>
-        Matrix?.Metric == LoadMetric.WorkerMinutes ? "worker-min" : "fires";
+        Matrix?.Metric == LoadMetric.WorkerMinutes ? L["heatmap.unit.workerMinutes"] : L["heatmap.unit.fires"];
 
     /// <summary>The header label describing the active per-day / whole-week mode (Req 3.2, 3.3).</summary>
     private string DayModeLabel
@@ -39,11 +38,11 @@ public partial class QueueHourView : IAsyncDisposable
         {
             if (SelectedDay < 0)
             {
-                return "whole week";
+                return L["heatmap.wholeWeek"];
             }
 
-            var labels = (DayLabels is { Length: > 0 }) ? DayLabels : DefaultDayLabels;
-            return SelectedDay < labels.Length ? labels[SelectedDay] : $"day {SelectedDay + 1}";
+            var labels = (DayLabels is { Length: > 0 }) ? DayLabels : WeekdayText.MondayFirst(L);
+            return SelectedDay < labels.Length ? labels[SelectedDay] : L["heatmap.dayNumber", SelectedDay + 1];
         }
     }
 

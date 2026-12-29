@@ -17,24 +17,25 @@
     job list; the parent retains the previously displayed heatmap unchanged (Req 10.7).
 *@
 @namespace a2n.Hangfire.Dashboard.Components.Shared
+@inherits DashboardComponentBase
 @inject DashboardUIOptions Options
 
 @if (IsOpen)
 {
     <div class="offcanvas-backdrop fade show" @onclick="CloseAsync"></div>
     <div class="offcanvas offcanvas-end show" tabindex="-1" style="visibility: visible;"
-         role="dialog" aria-modal="true" aria-label="Jobs scheduled in this cell">
+         role="dialog" aria-modal="true" aria-label="@L["drawer.label"]">
         <div class="offcanvas-header border-bottom">
             <div>
                 <h5 class="offcanvas-title mb-0">
-                    <i class="bi bi-list-task"></i> Jobs in this cell
+                    <i class="bi bi-list-task"></i> @L["drawer.title"]
                 </h5>
                 @if (!string.IsNullOrWhiteSpace(CellLabel))
                 {
                     <small class="text-body-secondary">@CellLabel</small>
                 }
             </div>
-            <button type="button" class="btn-close" aria-label="Close" @onclick="CloseAsync"></button>
+            <button type="button" class="btn-close" aria-label="@L["common.close"]" @onclick="CloseAsync"></button>
         </div>
 
         <div class="offcanvas-body">
@@ -44,15 +45,14 @@
                 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
                     <i class="bi bi-exclamation-octagon-fill"></i>
                     <div>
-                        <div class="fw-semibold">Couldn't load the jobs for this cell.</div>
-                        <div class="small">@Result!.Error</div>
+                        <div class="fw-semibold">@L["drawer.error"]</div>
                     </div>
                 </div>
             }
             else
             {
                 <p class="text-body-secondary small mb-3">
-                    @SortedJobs.Count @(SortedJobs.Count == 1 ? "job" : "jobs") contributing, sorted by next run.
+                    @L.Count("drawer.jobs", SortedJobs.Count)
                 </p>
 
                 @foreach (var job in SortedJobs)
@@ -72,10 +72,10 @@
                             </div>
 
                             <dl class="row g-0 mb-0 mt-2 small">
-                                <dt class="col-5 text-body-secondary fw-normal">Estimated duration</dt>
+                                <dt class="col-5 text-body-secondary fw-normal">@L["drawer.duration"]</dt>
                                 <dd class="col-7 mb-0 text-end">@FormatDurationSeconds(job.EstimatedDuration)</dd>
 
-                                <dt class="col-5 text-body-secondary fw-normal">Next run</dt>
+                                <dt class="col-5 text-body-secondary fw-normal">@L["drawer.nextRun"]</dt>
                                 <dd class="col-7 mb-0 text-end">@FormatNextRun(job.NextRunUtc)</dd>
                             </dl>
 
@@ -83,7 +83,7 @@
                                 @* "View executions" is always available (Req 10.6). *@
                                 <button type="button" class="btn btn-outline-primary btn-sm"
                                         @onclick="() => ViewExecutionsAsync(job)">
-                                    <i class="bi bi-clock-history"></i> View executions
+                                    <i class="bi bi-clock-history"></i> @L["drawer.viewExecutions"]
                                 </button>
 
                                 @* Edit is gated on job management being enabled and not read-only (Req 10.4, 10.5). *@
@@ -92,7 +92,7 @@
                                     <button type="button" class="btn btn-outline-secondary btn-sm"
                                             @onclick="() => ToggleEdit(job.JobId)">
                                         <i class="bi bi-pencil"></i>
-                                        @(IsEditing(job.JobId) ? "Cancel edit" : "Edit schedule")
+                                        @(IsEditing(job.JobId) ? L["drawer.cancelEdit"] : L["drawer.edit"])
                                     </button>
                                 }
                             </div>
@@ -106,12 +106,12 @@
                                     <div class="d-flex justify-content-end gap-2">
                                         <button type="button" class="btn btn-outline-secondary btn-sm"
                                                 @onclick="() => ToggleEdit(job.JobId)">
-                                            Cancel
+                                            @L["common.cancel"]
                                         </button>
                                         <button type="button" class="btn btn-primary btn-sm"
                                                 disabled="@(!_editState.IsValid)"
                                                 @onclick="() => SaveScheduleAsync(job)">
-                                            <i class="bi bi-check-lg"></i> Save schedule
+                                            <i class="bi bi-check-lg"></i> @L["drawer.save"]
                                         </button>
                                     </div>
                                 </div>

@@ -153,7 +153,7 @@ public partial class Heatmap
     {
         var isCron = _result?.Matrix.Queues?.Contains(queue) == true;
         var isAdHoc = _demand?.Queues?.Contains(queue) == true;
-        return isCron && isAdHoc ? "both" : isAdHoc ? "ad-hoc" : "cron";
+        return isCron && isAdHoc ? L["heatmap.queueClass.both"] : isAdHoc ? L["heatmap.queueClass.adhoc"] : L["heatmap.queueClass.cron"];
     }
 
     /// <summary>The collision-free color for a queue, from the active map (fallback to its hashed color).</summary>

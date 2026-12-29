@@ -10,8 +10,8 @@
     <div>
         <h2 class="fw-semibold mb-1">@L["title.audit"]</h2>
         <p class="text-body-secondary mb-0">
-            Records of admin actions performed through the dashboard.
-            Retention: @((int)Options.AuditLog.Retention.TotalDays) day(s), max @Options.AuditLog.MaxEntries.ToString("N0") entries.
+            @L["audit.description"]
+            @L["audit.retention", (int)Options.AuditLog.Retention.TotalDays, Options.AuditLog.MaxEntries.ToString("N0", L.Culture)]
         </p>
     </div>
 </div>
@@ -19,8 +19,8 @@
 @if (!Options.AuditLog.Enabled)
 {
     <EmptyState Icon="exclamation-triangle" Color="warning"
-                Message="Audit log is disabled."
-                Subtitle="Set DashboardUIOptions.AuditLog.Enabled = true to record admin actions." />
+                Message="@L["audit.disabled"]"
+                Subtitle="@L["audit.disabledHint", "DashboardUIOptions.AuditLog.Enabled = true"]" />
 }
 else
 {
@@ -28,31 +28,31 @@ else
         <div class="card-body">
             <div class="row g-2">
                 <div class="col-12 col-md-3">
-                    <label class="form-label small fw-semibold mb-1">Action</label>
+                    <label class="form-label small fw-semibold mb-1">@L["column.action"]</label>
                     <select class="form-select form-select-sm" @bind="_actionPrefix" @bind:after="ApplyFilters">
-                        <option value="">All actions</option>
-                        <option value="job.">Job actions (requeue / delete)</option>
-                        <option value="jobs.">Batch job actions</option>
-                        <option value="recurring.">Recurring job actions</option>
-                        <option value="queue.">Queue pause / resume</option>
-                        <option value="maintenance.">Maintenance mode</option>
+                        <option value="">@L["audit.allActions"]</option>
+                        <option value="job.">@L["audit.jobActions"]</option>
+                        <option value="jobs.">@L["audit.batchActions"]</option>
+                        <option value="recurring.">@L["audit.recurringActions"]</option>
+                        <option value="queue.">@L["audit.queueActions"]</option>
+                        <option value="maintenance.">@L["audit.maintenanceActions"]</option>
                     </select>
                 </div>
                 <div class="col-12 col-md-3">
-                    <label class="form-label small fw-semibold mb-1">User</label>
+                    <label class="form-label small fw-semibold mb-1">@L["column.user"]</label>
                     <input type="text" class="form-control form-control-sm" maxlength="200"
-                           placeholder="contains..." @bind="_userFilter" @bind:event="oninput"
+                           placeholder="@L["audit.contains"]" @bind="_userFilter" @bind:event="oninput"
                            @bind:after="DebouncedApplyFilters" />
                 </div>
                 <div class="col-12 col-md-3">
-                    <label class="form-label small fw-semibold mb-1">Target</label>
+                    <label class="form-label small fw-semibold mb-1">@L["column.target"]</label>
                     <input type="text" class="form-control form-control-sm" maxlength="200"
-                           placeholder="job id, queue, recurring id..." @bind="_targetFilter" @bind:event="oninput"
+                           placeholder="@L["audit.targetPlaceholder"]" @bind="_targetFilter" @bind:event="oninput"
                            @bind:after="DebouncedApplyFilters" />
                 </div>
                 <div class="col-12 col-md-3 d-flex align-items-end">
                     <button type="button" class="btn btn-sm btn-outline-secondary w-100" @onclick="ResetFilters">
-                        Reset filters
+                        @L["audit.reset"]
                     </button>
                 </div>
             </div>
@@ -65,13 +65,13 @@ else
 
     @if (_entries is null)
     {
-        <p class="text-body-secondary">Loading...</p>
+        <p class="text-body-secondary">@L["common.loading"]</p>
     }
     else if (_entries.Count == 0)
     {
         <EmptyState Icon="clipboard-check" Color="secondary"
-                    Message="No audit entries match the current filters."
-                    Subtitle="Admin actions performed through the dashboard appear here." />
+                    Message="@L["audit.none"]"
+                    Subtitle="@L["audit.noneHint"]" />
     }
     else
     {
