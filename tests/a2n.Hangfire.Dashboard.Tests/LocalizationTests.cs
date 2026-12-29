@@ -403,9 +403,10 @@ public class LocalizationTests
         var before = CultureInfo.CurrentUICulture;
         try
         {
-            // An alias that nothing else in this test run reads; .NET keeps the name of the first read.
+            // .NET keeps the name of the first read, so start with zones whose names nothing has read yet.
+            TimeZoneInfo.ClearCachedData();
             CultureInfo.CurrentUICulture = new CultureInfo("fr");
-            var zone = SystemTimeZones.WithServerName(TimeZoneInfo.FindSystemTimeZoneById("Asia/Calcutta"));
+            var zone = SystemTimeZones.WithServerName(TimeZoneInfo.FindSystemTimeZoneById("Asia/Jakarta"));
 
             Assert.DoesNotContain("heure", zone.DisplayName);
             Assert.Equal("fr", CultureInfo.CurrentUICulture.Name);
