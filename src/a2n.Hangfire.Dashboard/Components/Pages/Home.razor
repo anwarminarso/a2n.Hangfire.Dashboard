@@ -1,11 +1,12 @@
 @page "/"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardMetricsFeed MetricsFeed
 @inject DashboardPolling Polling
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<PageTitle>Dashboard</PageTitle>
+<PageTitle>@L["title.dashboard"]</PageTitle>
 
 @* When the metrics shown were read (UTC ticks), changing on every realtime update, so a browser test
    can tell an update arrived even when no count changed. Not displayed. *@
@@ -182,14 +183,14 @@ else if (_statsExpanded)
                 <table class="table table-hover table-sm mb-0 hf-stack">
                     <thead>
                         <tr>
-                            <SortableHeader Label="Name" IsActive="@_serverSort.IsActive(ServerSort.Name)"
+                            <SortableHeader Label="@L["column.name"]" IsActive="@_serverSort.IsActive(ServerSort.Name)"
                                             Descending="@_serverSort.Descending" OnSort="() => _serverSort.Toggle(ServerSort.Name)" />
-                            <SortableHeader Label="Workers" IsActive="@_serverSort.IsActive(ServerSort.Workers)"
+                            <SortableHeader Label="@L["column.workers"]" IsActive="@_serverSort.IsActive(ServerSort.Workers)"
                                             Descending="@_serverSort.Descending" OnSort="() => _serverSort.Toggle(ServerSort.Workers)" />
-                            <th>Queues</th>
-                            <SortableHeader Label="Started" CssClass="hf-col-p1" IsActive="@_serverSort.IsActive(ServerSort.Started)"
+                            <th>@L["column.queues"]</th>
+                            <SortableHeader Label="@L["column.started"]" CssClass="hf-col-p1" IsActive="@_serverSort.IsActive(ServerSort.Started)"
                                             Descending="@_serverSort.Descending" OnSort="() => _serverSort.Toggle(ServerSort.Started)" />
-                            <SortableHeader Label="Heartbeat" IsActive="@_serverSort.IsActive(ServerSort.Heartbeat)"
+                            <SortableHeader Label="@L["column.heartbeat"]" IsActive="@_serverSort.IsActive(ServerSort.Heartbeat)"
                                             Descending="@_serverSort.Descending" OnSort="() => _serverSort.Toggle(ServerSort.Heartbeat)" />
                         </tr>
                     </thead>
@@ -198,10 +199,10 @@ else if (_statsExpanded)
                         {
                             <tr>
                                 <td class="hf-cell-title"><ServerLabel FullId="@server.Name" /></td>
-                                <td class="hf-cell-meta" data-label="Workers">@server.WorkersCount</td>
-                                <td class="hf-cell-meta" data-label="Queues">@string.Join(", ", server.Queues)</td>
-                                <td class="hf-cell-meta hf-nowrap hf-col-p1" data-label="Started">@FormatRelativeTime(server.StartedAt)</td>
-                                <td class="hf-cell-meta hf-nowrap" data-label="Heartbeat">
+                                <td class="hf-cell-meta" data-label="@L["column.workers"]">@server.WorkersCount</td>
+                                <td class="hf-cell-meta" data-label="@L["column.queues"]">@string.Join(", ", server.Queues)</td>
+                                <td class="hf-cell-meta hf-nowrap hf-col-p1" data-label="@L["column.started"]">@FormatRelativeTime(server.StartedAt)</td>
+                                <td class="hf-cell-meta hf-nowrap" data-label="@L["column.heartbeat"]">
                                     @if (server.Heartbeat.HasValue)
                                     {
                                         <span class="d-inline-block rounded-circle bg-success me-1" style="width:8px;height:8px;"></span>

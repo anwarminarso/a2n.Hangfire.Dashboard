@@ -1,4 +1,5 @@
 @page "/queues"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject QueueOperationsService Operations
 @inject QueueOperationsStateCache StateCache
@@ -8,7 +9,7 @@
 @using a2n.Hangfire.Dashboard.Services
 @implements IDisposable
 
-<PageTitle>Queues</PageTitle>
+<PageTitle>@L["title.queues"]</PageTitle>
 
 <div class="hf-queues-header mb-4">
     <div class="hf-queues-header-text">
@@ -20,7 +21,7 @@
                     <rect x="3" y="16" width="18" height="4" rx="1"></rect>
                 </svg>
             </span>
-            Queues
+            @L["title.queues"]
         </h2>
         <p class="text-body-secondary mb-0">
             Pause individual queues to stop workers from picking up new jobs, or enable

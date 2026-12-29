@@ -1,4 +1,5 @@
 @page "/search"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 @using a2n.Hangfire.Dashboard.Services
 @implements IDisposable
@@ -7,7 +8,7 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-<PageTitle>Search</PageTitle>
+<PageTitle>@L["title.search"]</PageTitle>
 
 @* ═══════════════════════════════════════════════════════════════════
    SEARCH FORM AREA (editable)
@@ -322,11 +323,11 @@ else if (_result is not null)
                     <table class="table table-hover table-sm mb-0 hf-stack">
                         <thead>
                             <tr>
-                                <th>Job ID</th>
-                                <th>Job Name</th>
-                                <th>State</th>
-                                <th class="hf-col-p1">Queue</th>
-                                <th class="text-end">Last State Change</th>
+                                <th>@L["column.jobId"]</th>
+                                <th>@L["column.jobName"]</th>
+                                <th>@L["column.state"]</th>
+                                <th class="hf-col-p1">@L["column.queue"]</th>
+                                <th class="text-end">@L["column.lastStateChange"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -355,10 +356,10 @@ else if (_result is not null)
                                             </div>
                                         }
                                     </td>
-                                    <td class="hf-cell-meta" data-label="State">
+                                    <td class="hf-cell-meta" data-label="@L["column.state"]">
                                         <span class="badge @GetStateBadgeClass(item.State)">@(item.State ?? "Unknown")</span>
                                     </td>
-                                    <td class="hf-cell-meta hf-col-p1" data-label="Queue">
+                                    <td class="hf-cell-meta hf-col-p1" data-label="@L["column.queue"]">
                                         @if (string.IsNullOrEmpty(item.Queue))
                                         {
                                             <span class="text-body-secondary">—</span>
@@ -368,7 +369,7 @@ else if (_result is not null)
                                             <QueueBadge Queue="@item.Queue" />
                                         }
                                     </td>
-                                    <td class="text-end hf-cell-meta hf-nowrap" data-label="Last change">
+                                    <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.lastChange"]">
                                         @if (item.LastStateChange.HasValue)
                                         {
                                             <RelativeTime UtcTime="@item.LastStateChange.Value" />

@@ -23,8 +23,8 @@ The files are based on the translations of Hangfire's dashboard. Text that dashb
 has not been reviewed by native speakers yet, so corrections are welcome.
 
 > **Work in progress ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)).** Translated so far:
-> the menu, the header and page titles, and shared components such as the pager, the confirm dialog, relative times and
-> the time range. The text of the pages themselves is still English.
+> the menu, page and browser tab titles, table column headers, and shared components such as the pager, the confirm
+> dialog, relative times and the time range. The rest of the text on the pages is still English.
 
 ## One language for everyone
 

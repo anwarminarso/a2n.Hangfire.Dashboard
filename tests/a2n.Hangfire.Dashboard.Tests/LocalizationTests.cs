@@ -101,6 +101,25 @@ public class LocalizationTests
         Assert.Empty(english.Except(used));
     }
 
+    /// <summary>Column headers, their labels on phones and browser tab titles go through the localizer.</summary>
+    [Fact]
+    public void Pages_HaveNoLiteralColumnHeadersOrTabTitles()
+    {
+        var root = AppContext.BaseDirectory;
+        while (root is not null && !File.Exists(Path.Combine(root, "src", "Hangfire Dashboard.slnx")))
+            root = Path.GetDirectoryName(root);
+        Assert.NotNull(root);
+
+        // p50, p95 and p99 are the same in every language.
+        var literal = new Regex(
+            @"<PageTitle>[^@<]+<|<th\b[^>]*>\s*(?!p\d\d<)[^@<\s][^<]*<|<SortableHeader\s+Label=""[^@""]+""|data-label=""(?!p\d\d"")[^@""]+""");
+        var found = Directory.EnumerateFiles(
+                Path.Combine(root, "src", "a2n.Hangfire.Dashboard", "Components"), "*.razor", SearchOption.AllDirectories)
+            .SelectMany(f => literal.Matches(File.ReadAllText(f)).Select(m => $"{Path.GetFileName(f)}: {m.Value}"));
+
+        Assert.Empty(found);
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Lookup
     // ---------------------------------------------------------------------------------------------
@@ -297,6 +316,18 @@ public class LocalizationTests
 
         Assert.Equal(lang, page.DocumentElement.GetAttribute("lang"));
         Assert.Equal(title, page.QuerySelector("h1").TextContent);
+    }
+
+    [Theory]
+    [InlineData("id", "Job berhasil")]
+    [InlineData("en", "Succeeded Jobs")]
+    public async Task PageHeading_AndBrowserTab_AreTranslated(string culture, string title)
+    {
+        var page = await GetAsync("/hangfire/jobs/succeeded",
+            new DashboardLocalizationOptions { DefaultCulture = culture }, culture);
+
+        Assert.Equal(title, page.QuerySelector("h2").TextContent.Trim());
+        Assert.Equal(title, page.Title);
     }
 
     [Fact]

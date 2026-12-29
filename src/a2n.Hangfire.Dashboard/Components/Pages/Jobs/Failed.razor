@@ -1,4 +1,5 @@
 @page "/jobs/failed"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Interfaces
 @using a2n.Hangfire.Dashboard.Models
 @using global::Hangfire.Common
@@ -12,9 +13,9 @@
 @inject IJSRuntime JS
 @implements IDisposable
 
-<PageTitle>Failed Jobs</PageTitle>
+<PageTitle>@L["title.failed"]</PageTitle>
 
-<h2 class="fw-semibold mb-3">Failed Jobs</h2>
+<h2 class="fw-semibold mb-3">@L["title.failed"]</h2>
 
 @* Above the list rather than in it: deleting a whole group can leave no failed jobs to list. *@
 @if (_runningAction is { } running && _groupActionProgress is { } progress)
@@ -214,9 +215,9 @@ else
                                             <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
                                         </th>
                                     }
-                                    <th>Id</th>
-                                    <th>Job</th>
-                                    <th class="text-end">Failed</th>
+                                    <th>@L["column.id"]</th>
+                                    <th>@L["column.job"]</th>
+                                    <th class="text-end">@L["column.failed"]</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -240,7 +241,7 @@ else
                                                 <div class="text-muted small">@TruncateReason(job.Reason)</div>
                                             }
                                         </td>
-                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="Failed">
+                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.failed"]">
                                             @if (job.LastStateChange.HasValue)
                                             {
                                                 <RelativeTime UtcTime="@job.LastStateChange.Value" />
@@ -284,9 +285,9 @@ else
                                         <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
                                     </th>
                                 }
-                                <th>Id</th>
-                                <th>Job</th>
-                                <SortableHeader Label="Failed" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
+                                <th>@L["column.id"]</th>
+                                <th>@L["column.job"]</th>
+                                <SortableHeader Label="@L["column.failed"]" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
                                                 Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
                             </tr>
                         </thead>
@@ -309,7 +310,7 @@ else
                                             <div class="text-muted small">@TruncateReason(job.Value.Reason)</div>
                                         }
                                     </td>
-                                    <td class="text-end hf-cell-meta hf-nowrap" data-label="Failed">
+                                    <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.failed"]">
                                         @if (job.Value?.FailedAt.HasValue == true)
                                         {
                                             <RelativeTime UtcTime="@job.Value.FailedAt.Value" />

@@ -1,10 +1,11 @@
 @page "/jobs/details/{JobId}"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Job @JobId</PageTitle>
+<PageTitle>@L["title.jobDetails", JobId]</PageTitle>
 
 <div class="page-container">
     @if (_job is null && !_notFound)

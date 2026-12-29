@@ -1,13 +1,14 @@
 @page "/analytics/recurring"
+@inherits DashboardComponentBase
 @rendermode InteractiveServer
 @implements IDisposable
 @inject AnalyticsService Analytics
 @inject IJSRuntime JS
 @using a2n.Hangfire.Dashboard.Models
 
-<PageTitle>Analytics — Recurring Health</PageTitle>
+<PageTitle>@L["nav.group.analytics"] — @L["title.recurringHealth"]</PageTitle>
 
-<h4 class="mb-3">Recurring Job Health</h4>
+<h4 class="mb-3">@L["title.recurringJobHealth"]</h4>
 
 @if (_loading)
 {
@@ -49,15 +50,15 @@ else
                 <table class="table table-hover table-sm mb-0 hf-stack">
                     <thead>
                         <tr>
-                            <SortableHeader Label="Job ID" IsActive="@_sort.IsActive(HealthSort.JobId)" Descending="@_sort.Descending"
+                            <SortableHeader Label="@L["column.jobId"]" IsActive="@_sort.IsActive(HealthSort.JobId)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(HealthSort.JobId)" />
-                            <SortableHeader Label="Status" IsActive="@_sort.IsActive(HealthSort.Status)" Descending="@_sort.Descending"
+                            <SortableHeader Label="@L["column.status"]" IsActive="@_sort.IsActive(HealthSort.Status)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(HealthSort.Status)" />
-                            <SortableHeader Label="Last Run" IsActive="@_sort.IsActive(HealthSort.LastRun)" Descending="@_sort.Descending"
+                            <SortableHeader Label="@L["column.lastRun"]" IsActive="@_sort.IsActive(HealthSort.LastRun)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(HealthSort.LastRun)" />
-                            <SortableHeader Label="Avg Duration" IsActive="@_sort.IsActive(HealthSort.AvgDuration)" Descending="@_sort.Descending"
+                            <SortableHeader Label="@L["column.avgDuration"]" IsActive="@_sort.IsActive(HealthSort.AvgDuration)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(HealthSort.AvgDuration)" />
-                            <th class="hf-nowrap">Last 5 Results</th>
+                            <th class="hf-nowrap">@L["column.last5Results"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -65,13 +66,13 @@ else
                         {
                             <tr>
                                 <td class="font-monospace small hf-cell-title" style="overflow-wrap: anywhere;">@job.JobId</td>
-                                <td class="hf-cell-meta hf-nowrap" data-label="Status">
+                                <td class="hf-cell-meta hf-nowrap" data-label="@L["column.status"]">
                                     <span class="d-inline-block rounded-circle me-1 @GetStatusDotClass(job.Status)"
                                           style="width:10px;height:10px;"
                                           title="@job.Status.ToString()"></span>
                                     <span class="small">@job.Status.ToString()</span>
                                 </td>
-                                <td class="small hf-cell-meta hf-nowrap" data-label="Last Run">
+                                <td class="small hf-cell-meta hf-nowrap" data-label="@L["column.lastRun"]">
                                     @if (job.LastRunTime.HasValue)
                                     {
                                         @FormatRelativeTime(job.LastRunTime.Value)
@@ -81,7 +82,7 @@ else
                                         <span class="text-muted">Never</span>
                                     }
                                 </td>
-                                <td class="small hf-cell-meta hf-nowrap" data-label="Avg Duration">
+                                <td class="small hf-cell-meta hf-nowrap" data-label="@L["column.avgDuration"]">
                                     @if (job.AverageDurationMs > 0)
                                     {
                                         @FormatDuration(job.AverageDurationMs)
@@ -91,7 +92,7 @@ else
                                         <span class="text-muted">—</span>
                                     }
                                 </td>
-                                <td class="hf-cell-meta hf-nowrap" data-label="Last 5">
+                                <td class="hf-cell-meta hf-nowrap" data-label="@L["column.last5"]">
                                     @if (job.LastExecutionResults is not null && job.LastExecutionResults.Count > 0)
                                     {
                                         @foreach (var result in job.LastExecutionResults.Take(5))
@@ -133,8 +134,8 @@ else
                     <table class="table table-sm mb-0 hf-stack">
                         <thead>
                             <tr>
-                                <th style="width:200px;">Job ID</th>
-                                <th>Last 20 Executions (duration trend + result)</th>
+                                <th style="width:200px;">@L["column.jobId"]</th>
+                                <th>@L["column.last20Executions"]</th>
                             </tr>
                         </thead>
                         <tbody>

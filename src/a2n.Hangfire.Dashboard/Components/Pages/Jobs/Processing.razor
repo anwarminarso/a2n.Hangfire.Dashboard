@@ -1,4 +1,5 @@
 @page "/jobs/processing"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject ConsoleDataReader ConsoleReader
@@ -6,10 +7,10 @@
 @inject DashboardMetricsFeed MetricsFeed
 @implements IDisposable
 
-<PageTitle>Processing Jobs</PageTitle>
+<PageTitle>@L["title.processing"]</PageTitle>
 
 <div class="page-container">
-    <h2 class="page-title">Processing Jobs</h2>
+    <h2 class="page-title">@L["title.processing"]</h2>
 
     @if (_jobs is null)
     {
@@ -49,10 +50,10 @@
                                         <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
                                     </th>
                                 }
-                                <th>Id</th>
-                                <th class="hf-col-p1">Server</th>
-                                <th>Job</th>
-                                <SortableHeader Label="Started" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
+                                <th>@L["column.id"]</th>
+                                <th class="hf-col-p1">@L["column.server"]</th>
+                                <th>@L["column.job"]</th>
+                                <SortableHeader Label="@L["column.started"]" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
                                                 Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
                             </tr>
                         </thead>
@@ -90,7 +91,7 @@
                                     }
                                     else
                                     {
-                                        <td class="hf-cell-meta hf-col-p1" data-label="Server"><ServerLabel FullId="@job.Value.ServerId" /></td>
+                                        <td class="hf-cell-meta hf-col-p1" data-label="@L["column.server"]"><ServerLabel FullId="@job.Value.ServerId" /></td>
                                         <td class="hf-job-cell hf-cell-primary">
                                             @if (IsServerPossiblyAborted(job.Value.ServerId))
                                             {
@@ -105,7 +106,7 @@
                                                 <JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" />
                                             }
                                         </td>
-                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="Started">
+                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.started"]">
                                             @if (job.Value!.StartedAt.HasValue)
                                             {
                                                 @if (_jobProgress!.TryGetValue(job.Key, out var progress))

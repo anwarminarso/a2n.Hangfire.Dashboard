@@ -1,12 +1,13 @@
 @page "/retries"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Retries</PageTitle>
+<PageTitle>@L["title.retries"]</PageTitle>
 
-<h2 class="fw-semibold mb-3">Retries</h2>
+<h2 class="fw-semibold mb-3">@L["title.retries"]</h2>
 
 @if (_jobIds is null)
 {
@@ -45,12 +46,12 @@ else
                             {
                                 <th style="width: 40px;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" /></th>
                             }
-                            <th>Id</th>
-                            <th class="hf-col-p3">State</th>
-                            <th>Job</th>
-                            <th class="hf-col-p1">Reason</th>
-                            <th class="text-end">Retry</th>
-                            <SortableHeader Label="Created" CssClass="text-end hf-col-p2" IsActive="@_order.NewestFirst.HasValue"
+                            <th>@L["column.id"]</th>
+                            <th class="hf-col-p3">@L["column.state"]</th>
+                            <th>@L["column.job"]</th>
+                            <th class="hf-col-p1">@L["column.reason"]</th>
+                            <th class="text-end">@L["column.retry"]</th>
+                            <SortableHeader Label="@L["column.created"]" CssClass="text-end hf-col-p2" IsActive="@_order.NewestFirst.HasValue"
                                             Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
                         </tr>
                     </thead>
@@ -68,16 +69,16 @@ else
                                 <td class="hf-cell-title hf-nowrap">
                                     <a href="jobs/details/@jobId" class="font-monospace">@ShortenId(jobId)</a>
                                 </td>
-                                <td class="hf-cell-meta hf-col-p3" data-label="State"><span class="badge bg-secondary">@(info.state ?? "Scheduled")</span></td>
+                                <td class="hf-cell-meta hf-col-p3" data-label="@L["column.state"]"><span class="badge bg-secondary">@(info.state ?? "Scheduled")</span></td>
                                 <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Name="@(info.jobName ?? "Unknown")" ArgumentsText="@(info.jobArgs ?? "")" /></td>
-                                <td class="text-body-secondary hf-cell-meta hf-col-p1" data-label="Reason">@(info.reason ?? "")</td>
-                                <td class="text-end hf-cell-meta hf-nowrap" data-label="Retry">
+                                <td class="text-body-secondary hf-cell-meta hf-col-p1" data-label="@L["column.reason"]">@(info.reason ?? "")</td>
+                                <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.retry"]">
                                     @if (info.retryAt.HasValue)
                                     {
                                         <RelativeTime UtcTime="@info.retryAt.Value" IsFuture="true" />
                                     }
                                 </td>
-                                <td class="text-end hf-cell-meta hf-nowrap hf-col-p2" data-label="Created">
+                                <td class="text-end hf-cell-meta hf-nowrap hf-col-p2" data-label="@L["column.created"]">
                                     @if (info.createdAt.HasValue)
                                     {
                                         <RelativeTime UtcTime="@info.createdAt.Value" />

@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @*
     RecurringJobTable (task 11.6) — the recurring-job table beneath the heatmap views, modelled on
     docs/mockups/heatmap-mockup-v4.html (renderTable) and the existing Recurring.razor list page.
@@ -47,16 +48,16 @@ else
                 <table class="table table-hover table-sm mb-0 align-middle hf-stack">
                     <thead>
                         <tr>
-                            <SortableHeader Label="Id" IsActive="@_sort.IsActive(RowSort.Id)" Descending="@_sort.Descending"
+                            <SortableHeader Label="@L["column.id"]" IsActive="@_sort.IsActive(RowSort.Id)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(RowSort.Id)" />
-                            <th class="hf-col-p2">Cron</th>
-                            <SortableHeader Label="Queue" IsActive="@_sort.IsActive(RowSort.Queue)" Descending="@_sort.Descending"
+                            <th class="hf-col-p2">@L["column.cron"]</th>
+                            <SortableHeader Label="@L["column.queue"]" IsActive="@_sort.IsActive(RowSort.Queue)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(RowSort.Queue)" />
-                            <SortableHeader Label="Time Zone" CssClass="hf-col-p1" IsActive="@_sort.IsActive(RowSort.TimeZone)" Descending="@_sort.Descending"
+                            <SortableHeader Label="@L["column.timeZone"]" CssClass="hf-col-p1" IsActive="@_sort.IsActive(RowSort.TimeZone)" Descending="@_sort.Descending"
                                             OnSort="() => _sort.Toggle(RowSort.TimeZone)" />
-                            <SortableHeader Label="Est. Duration" CssClass="text-end" IsActive="@_sort.IsActive(RowSort.Duration)"
+                            <SortableHeader Label="@L["column.estDuration"]" CssClass="text-end" IsActive="@_sort.IsActive(RowSort.Duration)"
                                             Descending="@_sort.Descending" OnSort="() => _sort.Toggle(RowSort.Duration)" />
-                            <SortableHeader Label="Window Cells" CssClass="text-end" IsActive="@_sort.IsActive(RowSort.Cells)"
+                            <SortableHeader Label="@L["column.windowCells"]" CssClass="text-end" IsActive="@_sort.IsActive(RowSort.Cells)"
                                             Descending="@_sort.Descending" OnSort="() => _sort.Toggle(RowSort.Cells)" />
                         </tr>
                     </thead>
@@ -74,7 +75,7 @@ else
                                         </span>
                                     }
                                 </td>
-                                <td class="hf-cell-meta hf-nowrap hf-col-p2" data-label="Cron">
+                                <td class="hf-cell-meta hf-nowrap hf-col-p2" data-label="@L["column.cron"]">
                                     @if (string.IsNullOrWhiteSpace(row.CronExpression))
                                     {
                                         <span class="text-body-secondary">—</span>
@@ -84,10 +85,10 @@ else
                                         <code class="font-monospace">@row.CronExpression</code>
                                     }
                                 </td>
-                                <td class="hf-cell-meta" data-label="Queue"><QueueBadge Queue="@row.Queue" Color="@QueueColorFor(row.Queue)" /></td>
-                                <td class="hf-cell-meta hf-col-p1" data-label="Time Zone">@row.TimeZoneLabel</td>
-                                <td class="text-end hf-cell-meta hf-nowrap" data-label="Est. Duration">@row.DurationLabel</td>
-                                <td class="text-end hf-cell-meta hf-nowrap" data-label="Window Cells">
+                                <td class="hf-cell-meta" data-label="@L["column.queue"]"><QueueBadge Queue="@row.Queue" Color="@QueueColorFor(row.Queue)" /></td>
+                                <td class="hf-cell-meta hf-col-p1" data-label="@L["column.timeZone"]">@row.TimeZoneLabel</td>
+                                <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.estDuration"]">@row.DurationLabel</td>
+                                <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.windowCells"]">
                                     @if (row.ContributingCellCount > 0)
                                     {
                                         @row.ContributingCellCount

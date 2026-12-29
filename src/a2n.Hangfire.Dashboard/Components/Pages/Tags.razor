@@ -1,11 +1,12 @@
 @page "/tags"
 @page "/tags/{SearchTag}"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Interfaces
 @using a2n.Hangfire.Dashboard.Models
 @inject IStorageQueryProvider QueryProvider
 @inject NavigationManager Navigation
 
-<PageTitle>Tags</PageTitle>
+<PageTitle>@L["title.tags"]</PageTitle>
 
 @if (_loading)
 {
@@ -62,10 +63,10 @@ else
                     <table class="table table-hover table-sm mb-0 hf-stack">
                         <thead>
                             <tr>
-                                <th>Id</th>
-                                <th>Job</th>
-                                <th>State</th>
-                                <th class="text-end hf-col-p1">Created</th>
+                                <th>@L["column.id"]</th>
+                                <th>@L["column.job"]</th>
+                                <th>@L["column.state"]</th>
+                                <th class="text-end hf-col-p1">@L["column.created"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -77,10 +78,10 @@ else
                                     </td>
                                     @* Same wrapping name cell as the other job lists (#55). *@
                                     <td class="hf-job-cell hf-cell-primary"><span class="hf-job-name" title="@(job.JobName ?? "Unknown")">@(job.JobName ?? "Unknown")</span></td>
-                                    <td class="hf-cell-meta" data-label="State">
+                                    <td class="hf-cell-meta" data-label="@L["column.state"]">
                                         <span class="badge @GetStateBadgeClass(job.State)">@(job.State ?? "Unknown")</span>
                                     </td>
-                                    <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="Created">
+                                    <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="@L["column.created"]">
                                         @if (job.CreatedAt.HasValue)
                                         {
                                             <RelativeTime UtcTime="@job.CreatedAt.Value" />

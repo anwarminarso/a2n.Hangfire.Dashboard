@@ -1,13 +1,14 @@
 @page "/jobs/scheduled"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Scheduled Jobs</PageTitle>
+<PageTitle>@L["title.scheduled"]</PageTitle>
 
 <div class="page-container">
-    <h2 class="page-title">Scheduled Jobs</h2>
+    <h2 class="page-title">@L["title.scheduled"]</h2>
 
     @if (_jobs is null)
     {
@@ -47,11 +48,11 @@
                                         <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
                                     </th>
                                 }
-                                <th>Id</th>
-                                <SortableHeader Label="Enqueue" IsActive="@_order.NewestFirst.HasValue"
+                                <th>@L["column.id"]</th>
+                                <SortableHeader Label="@L["column.enqueue"]" IsActive="@_order.NewestFirst.HasValue"
                                                 Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
-                                <th>Job</th>
-                                <th class="text-end hf-col-p1">Scheduled</th>
+                                <th>@L["column.job"]</th>
+                                <th class="text-end hf-col-p1">@L["column.scheduled"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -65,14 +66,14 @@
                                         </td>
                                     }
                                     <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.Key">@ShortenId(job.Key)</a></td>
-                                    <td class="hf-cell-meta hf-nowrap" data-label="Enqueue">
+                                    <td class="hf-cell-meta hf-nowrap" data-label="@L["column.enqueue"]">
                                         @if (job.Value is not null)
                                         {
                                             <RelativeTime UtcTime="@job.Value.EnqueueAt" IsFuture="true" />
                                         }
                                     </td>
                                     <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></td>
-                                    <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="Scheduled">
+                                    <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="@L["column.scheduled"]">
                                         @if (job.Value?.ScheduledAt.HasValue == true)
                                         {
                                             <RelativeTime UtcTime="@job.Value.ScheduledAt.Value" />

@@ -1,4 +1,5 @@
 @page "/analytics"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Interfaces
 @using a2n.Hangfire.Dashboard.Models
 @inject AnalyticsService Analytics
@@ -6,9 +7,9 @@
 @inject IJSRuntime JS
 @implements IDisposable
 
-<PageTitle>Analytics Overview</PageTitle>
+<PageTitle>@L["title.analyticsOverview"]</PageTitle>
 
-<h4 class="mb-3">Analytics Overview</h4>
+<h4 class="mb-3">@L["title.analyticsOverview"]</h4>
 
 @* When the last live update arrived (UTC ticks, 0 before the first), so a browser test can measure
    the live cadence of the "Last 1h" view. Not displayed. *@

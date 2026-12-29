@@ -1,4 +1,5 @@
 @page "/throttling/semaphores/{SemaphoreId}"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 @implements IDisposable
 @inject ThrottlingDataReader ThrottlingReader
@@ -6,7 +7,7 @@
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 
-<PageTitle>@(_notFound ? "Semaphore Not Found" : $"Semaphore {SemaphoreId}")</PageTitle>
+<PageTitle>@(_notFound ? L["title.semaphoreNotFound"] : L["title.semaphore", SemaphoreId])</PageTitle>
 
 <div class="d-flex gap-2 mb-3 align-items-center">
     <a class="btn btn-sm btn-outline-secondary" href="throttling">
@@ -75,13 +76,13 @@ else
                     <table class="table table-hover table-sm mb-0 hf-stack">
                         <thead>
                             <tr>
-                                <SortableHeader Label="Job" Style="width: 18%;"
+                                <SortableHeader Label="@L["column.job"]" Style="width: 18%;"
                                                 IsActive="@_sort.IsActive(HolderSort.Job)" Descending="@_sort.Descending"
                                                 OnSort="() => _sort.Toggle(HolderSort.Job)" />
-                                <SortableHeader Label="State" Style="width: 14%;"
+                                <SortableHeader Label="@L["column.state"]" Style="width: 14%;"
                                                 IsActive="@_sort.IsActive(HolderSort.State)" Descending="@_sort.Descending"
                                                 OnSort="() => _sort.Toggle(HolderSort.State)" />
-                                <SortableHeader Label="Server"
+                                <SortableHeader Label="@L["column.server"]"
                                                 IsActive="@_sort.IsActive(HolderSort.Server)" Descending="@_sort.Descending"
                                                 OnSort="() => _sort.Toggle(HolderSort.Server)" />
                             </tr>
@@ -93,7 +94,7 @@ else
                                     <td class="hf-cell-title hf-nowrap">
                                         <a href="jobs/details/@holder.JobId" class="font-monospace">@ShortenId(holder.JobId)</a>
                                     </td>
-                                    <td class="hf-cell-meta" data-label="State">
+                                    <td class="hf-cell-meta" data-label="@L["column.state"]">
                                         @if (holder.StateName is null)
                                         {
                                             <span class="text-body-secondary" title="The job no longer exists in storage.">unknown</span>
@@ -110,7 +111,7 @@ else
                                             <span class="badge bg-danger ms-2" title="@holder.OrphanReason">orphaned</span>
                                         }
                                     </td>
-                                    <td class="hf-cell-meta" data-label="Server">
+                                    <td class="hf-cell-meta" data-label="@L["column.server"]">
                                         @if (holder.ServerId is null)
                                         {
                                             <span class="text-body-secondary">—</span>
