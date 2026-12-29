@@ -1,15 +1,16 @@
 @page "/analytics/{*SubPage}"
+@inherits DashboardComponentBase
 @inject AnalyticsService Analytics
 @inject NavigationManager Navigation
 
 @if (Analytics.IsAvailable)
 {
     @* Provider is registered — redirect to the main analytics overview *@
-    <PageTitle>Analytics</PageTitle>
+    <PageTitle>@L["nav.group.analytics"]</PageTitle>
 }
 else
 {
-    <PageTitle>Analytics Not Available</PageTitle>
+    <PageTitle>@L["title.analyticsNotAvailable"]</PageTitle>
 
     <div class="container-fluid py-4">
         <div class="row justify-content-center">

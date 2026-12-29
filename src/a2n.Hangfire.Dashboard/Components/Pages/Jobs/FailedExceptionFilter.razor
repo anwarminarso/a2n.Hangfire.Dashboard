@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @* The Exception filter of the Failed page (#53): a select-only combobox listing the failure groups.
    The page owns the groups and the selection; this component owns the open list and keyboard focus. *@
 
@@ -13,7 +14,7 @@
 <div class="hf-combobox position-relative hf-exception-filter">
     <div id="exception-filter" role="combobox" tabindex="0" data-hf-listbox-keys
          class="form-select form-select-sm text-start text-truncate"
-         aria-label="Exception" aria-haspopup="listbox"
+         aria-label="@L["column.exception"]" aria-haspopup="listbox"
          aria-expanded="@(_menuOpen ? "true" : "false")" aria-controls="exception-filter-list"
          aria-activedescendant="@(_menuOpen ? OptionId(activeOption) : null)"
          @onfocus="OnOpen" @onclick="ToggleMenu" @onkeydown="HandleFilterKeyDown"
@@ -29,7 +30,7 @@
            focusout would otherwise close the list mid-click or mid-drag. *@
         <div class="hf-combobox-menu hf-exception-menu bg-body border rounded shadow-sm" tabindex="-1"
              @onmousedown:preventDefault="true">
-            <div class="list-group list-group-flush" id="exception-filter-list" role="listbox" aria-label="Exceptions">
+            <div class="list-group list-group-flush" id="exception-filter-list" role="listbox" aria-label="@L["failed.exceptions"]">
                 @for (var i = 0; i < options.Count; i++)
                 {
                     var index = i;
@@ -42,7 +43,7 @@
                          @onclick="() => SelectGroup(fingerprint)">
                         @if (group is null)
                         {
-                            <span>All exceptions</span>
+                            <span>@L["failed.allExceptions"]</span>
                         }
                         else
                         {
@@ -69,16 +70,16 @@
                 {
                     case FailureGroupLoadStatus.Loading:
                         <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-                        <span>Loading exceptions…</span>
+                        <span>@L["failed.loadingExceptions"]</span>
                         break;
                     case FailureGroupLoadStatus.TimedOut:
                         @TimedOutMessage
                         break;
                     case FailureGroupLoadStatus.Failed:
-                        <span>Exceptions could not be loaded.</span>
+                        <span>@L["failed.exceptionsNotLoaded"]</span>
                         break;
                     case FailureGroupLoadStatus.Loaded when UnlabeledCount > 0:
-                        <span>@UnlabeledCount.ToString("N0") more @(UnlabeledCount == 1 ? "exception" : "exceptions") with fewer failures not listed.</span>
+                        <span>@L.Count("failed.moreExceptions", UnlabeledCount, UnlabeledCount.ToString("N0", L.Culture))</span>
                         break;
                 }
             </div>

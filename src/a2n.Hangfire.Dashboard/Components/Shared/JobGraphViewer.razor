@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 @using a2n.Hangfire.Dashboard.Services
 @inject JobGraphService GraphService
@@ -9,13 +10,13 @@
     <div class="card mb-3">
         <div class="card-header d-flex justify-content-between align-items-center py-2">
             <h6 class="mb-0">
-                <i class="bi bi-diagram-3"></i> Continuations
+                <i class="bi bi-diagram-3"></i> @L["graph.title"]
             </h6>
             @if (_graph.LimitReached)
             {
                 <span class="badge text-bg-secondary"
-                      title="Graph truncated. Current limits: @_currentMaxNodes nodes, depth @_currentMaxDepth.">
-                    truncated
+                      title="@L["graph.truncatedHint", _currentMaxNodes, _currentMaxDepth]">
+                    @L["graph.truncated"]
                 </span>
             }
         </div>
@@ -32,19 +33,19 @@
                             @if (_loading)
                             {
                                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                <span>Loading…</span>
+                                <span>@L["common.loading"]</span>
                             }
                             else
                             {
                                 <i class="bi bi-arrows-angle-expand me-1"></i>
-                                <span>Load more (showing @_graph.NodeCount nodes)</span>
+                                <span>@L["graph.loadMore", _graph.NodeCount]</span>
                             }
                         </button>
                     }
                     else
                     {
                         <span class="text-body-secondary small fst-italic">
-                            Reached safety ceiling (@MaxAllowedNodes nodes, depth @MaxAllowedDepth) — graph may still be incomplete.
+                            @L["graph.ceiling", MaxAllowedNodes, MaxAllowedDepth]
                         </span>
                     }
                 </div>
@@ -150,7 +151,7 @@
             }
             @if (node.Truncated && node.Children.Count == 0)
             {
-                <div class="hf-graph-truncated text-body-secondary small ms-4">… more continuations not shown</div>
+                <div class="hf-graph-truncated text-body-secondary small ms-4">@L["graph.moreHidden"]</div>
             }
         </div>
     };
@@ -166,11 +167,11 @@
         return cls;
     }
 
-    private static string GetNodeTooltip(JobGraphNode? node)
+    private string GetNodeTooltip(JobGraphNode? node)
     {
-        if (node!.NotFound) return "This job has expired or was deleted.";
-        if (node.IsCurrent) return "Current job";
-        return $"Open job #{node.JobId}";
+        if (node!.NotFound) return L["graph.expired"];
+        if (node.IsCurrent) return L["graph.current"];
+        return L["graph.open", node.JobId];
     }
 
     private static string GetEdgeLabel(JobContinuationCondition cond) => cond switch

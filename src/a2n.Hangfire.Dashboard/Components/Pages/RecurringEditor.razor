@@ -16,13 +16,14 @@
 *@
 @page "/recurring/create"
 @page "/recurring/edit/{JobId}"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Internal
 @inject HangfireMonitorService Monitor
 
-<PageTitle>@(_isEdit ? "Edit" : "Create") Recurring Job</PageTitle>
+<PageTitle>@(_isEdit ? L["title.editRecurring"] : L["title.createRecurring"])</PageTitle>
 
 <div style="max-width: 720px;">
-    <h2 class="mb-3">@(_isEdit ? "Edit" : "Create") Recurring Job</h2>
+    <h2 class="mb-3">@(_isEdit ? L["title.editRecurring"] : L["title.createRecurring"])</h2>
 
     @if (!string.IsNullOrEmpty(_loadError))
     {
@@ -111,7 +112,7 @@
         {
             // A user-defined argument that genuinely cannot be serialized: surface the reason and
             // fall back to an empty form rather than crashing the edit page (Req 3.5).
-            _loadError = "The stored arguments could not be interpreted as valid parameter JSON: " + ex.Message;
+            _loadError = L["recurring.invalidArguments", ex.Message];
             return "[]";
         }
     }

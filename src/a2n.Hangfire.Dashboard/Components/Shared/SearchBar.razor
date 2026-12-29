@@ -1,19 +1,20 @@
+@inherits DashboardComponentBase
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
 <div class="input-group input-group-sm" style="width: 320px;">
     <input type="text"
            class="form-control"
-           placeholder="Search by ID, name, queue, tag, args..."
+           placeholder="@L["search.placeholder"]"
            maxlength="200"
            @bind="_query"
            @bind:event="oninput"
            @onkeydown="HandleKeyDown"
            id="global-search-input"
-           aria-label="Search jobs" />
+           aria-label="@L["search.label"]" />
     <button class="btn btn-outline-secondary" type="button"
             @onclick="ExecuteSearch"
-            aria-label="Search">
+            aria-label="@L["common.search"]">
         <i class="bi bi-search"></i>
     </button>
 </div>

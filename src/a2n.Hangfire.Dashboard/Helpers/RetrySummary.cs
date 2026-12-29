@@ -1,3 +1,4 @@
+using a2n.Hangfire.Dashboard.Localization;
 using Hangfire.Storage.Monitoring;
 
 namespace a2n.Hangfire.Dashboard.Helpers;
@@ -109,16 +110,18 @@ public class RetrySummary
     /// <summary>
     /// Returns a short human-readable phrase describing exception consistency.
     /// </summary>
-    public string GetExceptionPhrase()
+    public string GetExceptionPhrase() => GetExceptionPhrase(DashboardLocalizer.English);
+
+    /// <summary>The phrase in the language of the page.</summary>
+    internal string GetExceptionPhrase(DashboardLocalizer l)
     {
         if (DistinctExceptionTypes.Count == 0) return string.Empty;
         if (DistinctExceptionTypes.Count == 1)
         {
-            return RetryCount > 0
-                ? $"same exception each time ({ExceptionTypeNames.Short(DistinctExceptionTypes[0])})"
-                : ExceptionTypeNames.Short(DistinctExceptionTypes[0]);
+            var name = ExceptionTypeNames.Short(DistinctExceptionTypes[0]);
+            return RetryCount > 0 ? l["details.sameException", name] : name;
         }
-        return $"{DistinctExceptionTypes.Count} different exceptions";
+        return l["details.differentExceptions", DistinctExceptionTypes.Count];
     }
 
     /// <summary>

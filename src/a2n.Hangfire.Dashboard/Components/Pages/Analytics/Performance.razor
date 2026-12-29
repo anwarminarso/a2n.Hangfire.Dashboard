@@ -1,13 +1,14 @@
 @page "/analytics/performance"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 @inject AnalyticsService Analytics
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<PageTitle>Performance — Analytics</PageTitle>
+<PageTitle>@L["nav.analytics.performance"] — @L["nav.group.analytics"]</PageTitle>
 
 <h4 class="mb-3">
-    <i class="bi bi-speedometer2 me-2"></i>Performance
+    <i class="bi bi-speedometer2 me-2"></i>@L["nav.analytics.performance"]
 </h4>
 
 <TimeRangeSelector SelectedPreset="@_selectedPreset" OnRangeChanged="OnTimeRangeChanged" />
@@ -51,12 +52,12 @@ else
                             <table class="table table-sm table-hover mb-0 hf-stack">
                                 <thead>
                                     <tr>
-                                        <th>Job Type</th>
-                                        <th class="text-end hf-nowrap">Avg (ms)</th>
+                                        <th>@L["column.jobType"]</th>
+                                        <th class="text-end hf-nowrap">@L["column.avgMs"]</th>
                                         <th class="text-end">p50</th>
                                         <th class="text-end">p95</th>
                                         <th class="text-end">p99</th>
-                                        <th class="text-end">Count</th>
+                                        <th class="text-end">@L["column.count"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -66,11 +67,11 @@ else
                                             <td class="hf-job-cell hf-cell-title">
                                                 <span class="hf-job-name" title="@stat.JobType">@GetShortTypeName(stat.JobType)</span>
                                             </td>
-                                            <td class="text-end hf-cell-meta hf-nowrap" data-label="Avg (ms)">@stat.AverageMs.ToString("N0")</td>
+                                            <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.avgMs"]">@stat.AverageMs.ToString("N0")</td>
                                             <td class="text-end hf-cell-meta hf-nowrap" data-label="p50">@stat.P50Ms.ToString("N0")</td>
                                             <td class="text-end hf-cell-meta hf-nowrap fw-semibold" data-label="p95">@stat.P95Ms.ToString("N0")</td>
                                             <td class="text-end hf-cell-meta hf-nowrap" data-label="p99">@stat.P99Ms.ToString("N0")</td>
-                                            <td class="text-end hf-cell-meta hf-nowrap" data-label="Count">@stat.Count.ToString("N0")</td>
+                                            <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.count"]">@stat.Count.ToString("N0")</td>
                                         </tr>
                                     }
                                 </tbody>
@@ -107,10 +108,10 @@ else
                             <table class="table table-sm table-hover mb-0 hf-stack">
                                 <thead>
                                     <tr>
-                                        <th>Job ID</th>
-                                        <th>Job Type</th>
-                                        <th class="text-end hf-nowrap">Duration (ms)</th>
-                                        <th>Completed</th>
+                                        <th>@L["column.jobId"]</th>
+                                        <th>@L["column.jobType"]</th>
+                                        <th class="text-end hf-nowrap">@L["column.durationMs"]</th>
+                                        <th>@L["column.completed"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -125,8 +126,8 @@ else
                                             <td class="hf-job-cell hf-cell-primary">
                                                 <span class="hf-job-name" title="@job.JobName">@GetShortTypeName(job.JobName)</span>
                                             </td>
-                                            <td class="text-end hf-cell-meta hf-nowrap fw-semibold" data-label="Duration (ms)">@job.DurationMs.ToString("N0")</td>
-                                            <td class="hf-cell-meta hf-nowrap" data-label="Completed">
+                                            <td class="text-end hf-cell-meta hf-nowrap fw-semibold" data-label="@L["column.durationMs"]">@job.DurationMs.ToString("N0")</td>
+                                            <td class="hf-cell-meta hf-nowrap" data-label="@L["column.completed"]">
                                                 @if (job.CompletedAt.HasValue)
                                                 {
                                                     <RelativeTime UtcTime="@job.CompletedAt.Value" />

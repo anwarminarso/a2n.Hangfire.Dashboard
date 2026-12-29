@@ -1,12 +1,13 @@
 @page "/analytics/failures"
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Interfaces
 @using a2n.Hangfire.Dashboard.Models
 @inject AnalyticsService Analytics
 @inject IStorageQueryProvider QueryProvider
 
-<PageTitle>Analytics — Failures</PageTitle>
+<PageTitle>@L["nav.group.analytics"] — @L["nav.analytics.failures"]</PageTitle>
 
-<h4 class="mb-3">Failure Analysis</h4>
+<h4 class="mb-3">@L["title.failureAnalysis"]</h4>
 
 <TimeRangeSelector SelectedPreset="@_selectedPreset" OnRangeChanged="OnTimeRangeChanged" />
 
@@ -82,10 +83,10 @@ else
                     <table class="table table-sm table-hover align-middle mb-0 hf-stack">
                         <thead>
                             <tr>
-                                <th>Job ID</th>
-                                <th>Job Type</th>
-                                <th>Exception Type</th>
-                                <th>Failed At</th>
+                                <th>@L["column.jobId"]</th>
+                                <th>@L["column.jobType"]</th>
+                                <th>@L["column.exceptionType"]</th>
+                                <th>@L["column.failedAt"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -96,8 +97,8 @@ else
                                         <a href="jobs/details/@failure.JobId">@ShortenId(failure.JobId)</a>
                                     </td>
                                     <td class="hf-job-cell hf-cell-primary"><span class="hf-job-name" title="@failure.JobName">@ShortenJobType(failure.JobName)</span></td>
-                                    <td class="hf-cell-meta" data-label="Exception" style="overflow-wrap: anywhere;"><code>@ShortenExceptionType(failure.ExceptionType)</code></td>
-                                    <td class="hf-cell-meta hf-nowrap" data-label="Failed">
+                                    <td class="hf-cell-meta" data-label="@L["column.exception"]" style="overflow-wrap: anywhere;"><code>@ShortenExceptionType(failure.ExceptionType)</code></td>
+                                    <td class="hf-cell-meta hf-nowrap" data-label="@L["column.failed"]">
                                         @if (failure.LastStateChange.HasValue)
                                         {
                                             <RelativeTime UtcTime="@failure.LastStateChange.Value" />

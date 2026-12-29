@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @inject DashboardUIOptions Options
 
 @* The host's menu entries (DashboardUIOptions.NavigationLinks), one group per DashboardNavLink.Group.
@@ -5,7 +6,7 @@
 @foreach (var group in _groups)
 {
     <div class="hf-nav-section">
-        <NavMenuGroup Title="@group.Title" GroupId="@group.Id" ExpandPaths="@group.ExpandPaths">
+        <NavMenuGroup Title="@(group.HasDefaultTitle ? L["nav.group.links"] : group.Title)" GroupId="@group.Id" ExpandPaths="@group.ExpandPaths">
             @foreach (var link in group.Links)
             {
                 var target = link.OpenInNewTab ? "_blank" : null;
@@ -32,7 +33,7 @@
 }
 
 @code {
-    private sealed record LinkGroup(string Title, string Id, IReadOnlyList<string> ExpandPaths, IReadOnlyList<DashboardNavLink> Links);
+    private sealed record LinkGroup(string Title, bool HasDefaultTitle, string Id, IReadOnlyList<string> ExpandPaths, IReadOnlyList<DashboardNavLink> Links);
 
     private IReadOnlyList<LinkGroup> _groups = [];
 
@@ -46,6 +47,8 @@
             .GroupBy(l => l.GroupTitle, StringComparer.OrdinalIgnoreCase)
             .Select(g => new LinkGroup(
                 g.First().GroupTitle,
+                // The default title is the dashboard's own text; a title the host chose is shown as is.
+                g.All(l => string.IsNullOrWhiteSpace(l.Group)),
                 GroupIdFor(g.Key),
                 g.Select(l => l.DashboardPath)
                     .Where(p => p.Length > 0)

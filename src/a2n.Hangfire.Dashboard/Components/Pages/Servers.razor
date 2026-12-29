@@ -1,17 +1,18 @@
 @page "/servers"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 
-<PageTitle>Servers</PageTitle>
+<PageTitle>@L["title.servers"]</PageTitle>
 
 @if (_servers is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_servers.Count == 0)
 {
     <EmptyState Icon="hdd-stack" Color="warning"
-                Message="No active servers found."
-                Subtitle="Jobs will not be processed until a server is started." />
+                Message="@L["servers.none"]"
+                Subtitle="@L["servers.noneHint"]" />
 }
 else
 {
@@ -21,14 +22,14 @@ else
                 <table class="table table-hover table-sm mb-0 hf-stack">
                     <thead>
                         <tr>
-                            <SortableHeader Label="Name" IsActive="@_sort.IsActive(ServerSortColumn.Name)"
+                            <SortableHeader Label="@L["column.name"]" IsActive="@_sort.IsActive(ServerSortColumn.Name)"
                                             Descending="@_sort.Descending" OnSort="() => _sort.Toggle(ServerSortColumn.Name)" />
-                            <SortableHeader Label="Workers" IsActive="@_sort.IsActive(ServerSortColumn.Workers)"
+                            <SortableHeader Label="@L["column.workers"]" IsActive="@_sort.IsActive(ServerSortColumn.Workers)"
                                             Descending="@_sort.Descending" OnSort="() => _sort.Toggle(ServerSortColumn.Workers)" />
-                            <th>Queues</th>
-                            <SortableHeader Label="Started" CssClass="hf-col-p1" IsActive="@_sort.IsActive(ServerSortColumn.Started)"
+                            <th>@L["column.queues"]</th>
+                            <SortableHeader Label="@L["column.started"]" CssClass="hf-col-p1" IsActive="@_sort.IsActive(ServerSortColumn.Started)"
                                             Descending="@_sort.Descending" OnSort="() => _sort.Toggle(ServerSortColumn.Started)" />
-                            <SortableHeader Label="Heartbeat" IsActive="@_sort.IsActive(ServerSortColumn.Heartbeat)"
+                            <SortableHeader Label="@L["column.heartbeat"]" IsActive="@_sort.IsActive(ServerSortColumn.Heartbeat)"
                                             Descending="@_sort.Descending" OnSort="() => _sort.Toggle(ServerSortColumn.Heartbeat)" />
                         </tr>
                     </thead>
@@ -47,8 +48,8 @@ else
                                     }
                                     <ServerLabel FullId="@server.Name" />
                                 </td>
-                                <td class="hf-cell-meta" data-label="Workers">@server.WorkersCount</td>
-                                <td class="hf-cell-meta" data-label="Queues">
+                                <td class="hf-cell-meta" data-label="@L["column.workers"]">@server.WorkersCount</td>
+                                <td class="hf-cell-meta" data-label="@L["column.queues"]">
                                     @* A wrapping flex row: Razor puts no whitespace between the badges, so as
                                        plain inline content they could not break onto a second line. *@
                                     <span class="d-inline-flex flex-wrap gap-1">
@@ -58,15 +59,15 @@ else
                                         }
                                     </span>
                                 </td>
-                                <td class="hf-cell-meta hf-nowrap hf-col-p1" data-label="Started">@FormatRelativeTime(server.StartedAt)</td>
-                                <td class="hf-cell-meta hf-nowrap" data-label="Heartbeat">
+                                <td class="hf-cell-meta hf-nowrap hf-col-p1" data-label="@L["column.started"]">@FormatRelativeTime(server.StartedAt)</td>
+                                <td class="hf-cell-meta hf-nowrap" data-label="@L["column.heartbeat"]">
                                     @if (server.Heartbeat.HasValue)
                                     {
                                         @FormatRelativeTime(server.Heartbeat.Value)
                                     }
                                     else
                                     {
-                                        <span class="text-body-secondary">N/A</span>
+                                        <span class="text-body-secondary">@L["common.notAvailable"]</span>
                                     }
                                 </td>
                             </tr>
@@ -117,15 +118,5 @@ else
         return (DateTime.UtcNow - server.Heartbeat.Value).TotalMinutes < 2;
     }
 
-    private static string FormatRelativeTime(DateTime utcTime)
-    {
-        var diff = DateTime.UtcNow - utcTime;
-        return diff.TotalSeconds switch
-        {
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            < 86400 => $"{(int)diff.TotalHours}h ago",
-            _ => $"{(int)diff.TotalDays}d ago"
-        };
-    }
+    private string FormatRelativeTime(DateTime utcTime) => RelativeTimeText.Past(L, DateTime.UtcNow - utcTime);
 }

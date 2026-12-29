@@ -40,6 +40,13 @@
   <ItemGroup>
     <!-- All static assets embedded in the DLL -->
     <EmbeddedResource Include="Content\**\*" />
+    <!-- The dashboard's text, one file per language (see docs/features/localization.md). Embedded in
+         the main assembly rather than as satellite assemblies, which a host that sets
+         SatelliteResourceLanguages would drop. -->
+    <Content Remove="Localization\*.json" />
+    <None Remove="Localization\*.json" />
+    <EmbeddedResource Include="Localization\*.json" WithCulture="false"
+                      LogicalName="a2n.Hangfire.Dashboard.Localization.%(Filename).json" />
   </ItemGroup>
 
   <!--

@@ -1,13 +1,14 @@
 @page "/audit"
+@inherits DashboardComponentBase
 @inject AuditLogService AuditLog
 @inject DashboardUIOptions Options
 @implements IDisposable
 
-<PageTitle>Audit Log</PageTitle>
+<PageTitle>@L["title.audit"]</PageTitle>
 
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
     <div>
-        <h2 class="fw-semibold mb-1">Audit Log</h2>
+        <h2 class="fw-semibold mb-1">@L["title.audit"]</h2>
         <p class="text-body-secondary mb-0">
             Records of admin actions performed through the dashboard.
             Retention: @((int)Options.AuditLog.Retention.TotalDays) day(s), max @Options.AuditLog.MaxEntries.ToString("N0") entries.
@@ -82,24 +83,24 @@ else
                             <tr>
                                 @* Columns size to their content: the former fixed widths (39rem together)
                                    pushed Target and Details off screen below desktop width. *@
-                                <th class="hf-nowrap">When</th>
-                                <th class="hf-nowrap">Action</th>
-                                <th class="hf-col-p1">User</th>
-                                <th>Target</th>
-                                <th>Details</th>
+                                <th class="hf-nowrap">@L["column.when"]</th>
+                                <th class="hf-nowrap">@L["column.action"]</th>
+                                <th class="hf-col-p1">@L["column.user"]</th>
+                                <th>@L["column.target"]</th>
+                                <th>@L["column.details"]</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var e in _entries)
                             {
                                 <tr>
-                                    <td class="hf-cell-meta hf-nowrap" data-label="When" title="@e.TimestampUtc.ToString("O")">
+                                    <td class="hf-cell-meta hf-nowrap" data-label="@L["column.when"]" title="@e.TimestampUtc.ToString("O")">
                                         <RelativeTime UtcTime="@e.TimestampUtc" />
                                     </td>
                                     <td class="hf-cell-title hf-nowrap">
                                         <span class="badge @ActionBadgeClass(e.Action)">@e.Action</span>
                                     </td>
-                                    <td class="hf-cell-meta hf-col-p1" data-label="User">
+                                    <td class="hf-cell-meta hf-col-p1" data-label="@L["column.user"]">
                                         @e.User
                                         @if (!string.IsNullOrEmpty(e.ClientIp))
                                         {

@@ -1,22 +1,23 @@
 @page "/retries"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Retries</PageTitle>
+<PageTitle>@L["title.retries"]</PageTitle>
 
-<h2 class="fw-semibold mb-3">Retries</h2>
+<h2 class="fw-semibold mb-3">@L["title.retries"]</h2>
 
 @if (_jobIds is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_jobIds.Count == 0)
 {
     <EmptyState Icon="arrow-clockwise" Color="secondary"
-                Message="No jobs in retry."
-                Subtitle="Jobs scheduled for retry after failure will appear here." />
+                Message="@L["jobs.noRetries"]"
+                Subtitle="@L["jobs.noRetriesHint"]" />
 }
 else
 {
@@ -25,10 +26,10 @@ else
             @if (!IsReadOnly)
             {
                 <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="EnqueueSelected">
-                    <i class="bi bi-arrow-repeat"></i> Enqueue
+                    <i class="bi bi-arrow-repeat"></i> @L["common.enqueue"]
                 </button>
                 <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                    <i class="bi bi-trash"></i> Delete
+                    <i class="bi bi-trash"></i> @L["common.delete"]
                 </button>
             }
         </div>
@@ -43,14 +44,14 @@ else
                         <tr>
                             @if (!IsReadOnly)
                             {
-                                <th style="width: 40px;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" /></th>
+                                <th style="width: 40px;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" /></th>
                             }
-                            <th>Id</th>
-                            <th class="hf-col-p3">State</th>
-                            <th>Job</th>
-                            <th class="hf-col-p1">Reason</th>
-                            <th class="text-end">Retry</th>
-                            <SortableHeader Label="Created" CssClass="text-end hf-col-p2" IsActive="@_order.NewestFirst.HasValue"
+                            <th>@L["column.id"]</th>
+                            <th class="hf-col-p3">@L["column.state"]</th>
+                            <th>@L["column.job"]</th>
+                            <th class="hf-col-p1">@L["column.reason"]</th>
+                            <th class="text-end">@L["column.retry"]</th>
+                            <SortableHeader Label="@L["column.created"]" CssClass="text-end hf-col-p2" IsActive="@_order.NewestFirst.HasValue"
                                             Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
                         </tr>
                     </thead>
@@ -62,22 +63,22 @@ else
                                 @if (!IsReadOnly)
                                 {
                                     <td class="hf-cell-select">
-                                        <input type="checkbox" class="form-check-input" checked="@IsSelected(jobId)" @onchange="() => ToggleJob(jobId)" aria-label="Select job @jobId" />
+                                        <input type="checkbox" class="form-check-input" checked="@IsSelected(jobId)" @onchange="() => ToggleJob(jobId)" aria-label="@L["common.selectJob", jobId]" />
                                     </td>
                                 }
                                 <td class="hf-cell-title hf-nowrap">
                                     <a href="jobs/details/@jobId" class="font-monospace">@ShortenId(jobId)</a>
                                 </td>
-                                <td class="hf-cell-meta hf-col-p3" data-label="State"><span class="badge bg-secondary">@(info.state ?? "Scheduled")</span></td>
-                                <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Name="@(info.jobName ?? "Unknown")" ArgumentsText="@(info.jobArgs ?? "")" /></td>
-                                <td class="text-body-secondary hf-cell-meta hf-col-p1" data-label="Reason">@(info.reason ?? "")</td>
-                                <td class="text-end hf-cell-meta hf-nowrap" data-label="Retry">
+                                <td class="hf-cell-meta hf-col-p3" data-label="@L["column.state"]"><span class="badge bg-secondary">@(info.state ?? "Scheduled")</span></td>
+                                <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Name="@(info.jobName ?? L["common.unknown"])" ArgumentsText="@(info.jobArgs ?? "")" /></td>
+                                <td class="text-body-secondary hf-cell-meta hf-col-p1" data-label="@L["column.reason"]">@(info.reason ?? "")</td>
+                                <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.retry"]">
                                     @if (info.retryAt.HasValue)
                                     {
                                         <RelativeTime UtcTime="@info.retryAt.Value" IsFuture="true" />
                                     }
                                 </td>
-                                <td class="text-end hf-cell-meta hf-nowrap hf-col-p2" data-label="Created">
+                                <td class="text-end hf-cell-meta hf-nowrap hf-col-p2" data-label="@L["column.created"]">
                                     @if (info.createdAt.HasValue)
                                     {
                                         <RelativeTime UtcTime="@info.createdAt.Value" />
@@ -96,7 +97,7 @@ else
 }
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

@@ -1,22 +1,23 @@
 @page "/jobs/scheduled"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Scheduled Jobs</PageTitle>
+<PageTitle>@L["title.scheduled"]</PageTitle>
 
 <div class="page-container">
-    <h2 class="page-title">Scheduled Jobs</h2>
+    <h2 class="page-title">@L["title.scheduled"]</h2>
 
     @if (_jobs is null)
     {
-        <p class="text-muted">Loading...</p>
+        <p class="text-muted">@L["common.loading"]</p>
     }
     else if (_jobs.Count == 0)
     {
         <EmptyState Icon="calendar-check" Color="secondary"
-                    Message="No scheduled jobs." />
+                    Message="@L["jobs.noScheduled"]" />
     }
     else
     {
@@ -25,10 +26,10 @@
                 @if (!IsReadOnly)
                 {
                     <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="EnqueueSelected">
-                        <i class="bi bi-play-fill"></i> Enqueue
+                        <i class="bi bi-play-fill"></i> @L["common.enqueue"]
                     </button>
                     <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                        <i class="bi bi-trash"></i> Delete
+                        <i class="bi bi-trash"></i> @L["common.delete"]
                     </button>
                 }
             </div>
@@ -44,14 +45,14 @@
                                 @if (!IsReadOnly)
                                 {
                                     <th style="width: 40px;">
-                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                     </th>
                                 }
-                                <th>Id</th>
-                                <SortableHeader Label="Enqueue" IsActive="@_order.NewestFirst.HasValue"
+                                <th>@L["column.id"]</th>
+                                <SortableHeader Label="@L["column.enqueue"]" IsActive="@_order.NewestFirst.HasValue"
                                                 Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
-                                <th>Job</th>
-                                <th class="text-end hf-col-p1">Scheduled</th>
+                                <th>@L["column.job"]</th>
+                                <th class="text-end hf-col-p1">@L["column.scheduled"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -61,18 +62,18 @@
                                     @if (!IsReadOnly)
                                     {
                                         <td class="hf-cell-select">
-                                            <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)" @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                            <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)" @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                         </td>
                                     }
                                     <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.Key">@ShortenId(job.Key)</a></td>
-                                    <td class="hf-cell-meta hf-nowrap" data-label="Enqueue">
+                                    <td class="hf-cell-meta hf-nowrap" data-label="@L["column.enqueue"]">
                                         @if (job.Value is not null)
                                         {
                                             <RelativeTime UtcTime="@job.Value.EnqueueAt" IsFuture="true" />
                                         }
                                     </td>
                                     <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></td>
-                                    <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="Scheduled">
+                                    <td class="text-end hf-cell-meta hf-nowrap hf-col-p1" data-label="@L["column.scheduled"]">
                                         @if (job.Value?.ScheduledAt.HasValue == true)
                                         {
                                             <RelativeTime UtcTime="@job.Value.ScheduledAt.Value" />
@@ -92,7 +93,7 @@
 </div>
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

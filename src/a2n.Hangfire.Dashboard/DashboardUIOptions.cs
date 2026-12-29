@@ -1,4 +1,5 @@
 using System.Reflection;
+using a2n.Hangfire.Dashboard.Localization;
 using a2n.Hangfire.Dashboard.Models;
 using a2n.Hangfire.Dashboard.Security;
 using Hangfire;
@@ -228,6 +229,12 @@ public class DashboardUIOptions
     public IList<Assembly> AdditionalAssemblies { get; set; } = new List<Assembly>();
 
     /// <summary>
+    /// The language of the dashboard: the default, how to choose it per request, and extra
+    /// translations. English unless changed. See <see cref="DashboardLocalizationOptions"/>.
+    /// </summary>
+    public DashboardLocalizationOptions Localization { get; set; } = new DashboardLocalizationOptions();
+
+    /// <summary>
     /// The <see cref="AdditionalAssemblies"/> the dashboard routes: without nulls, duplicates and the
     /// dashboard's own assembly, which the router and the endpoints already include.
     /// </summary>
@@ -281,6 +288,7 @@ public class DashboardUIOptions
         target.Polling ??= new PollingOptions();
         target.NavigationLinks ??= new List<DashboardNavLink>();
         target.AdditionalAssemblies ??= new List<Assembly>();
+        target.Localization ??= new DashboardLocalizationOptions();
     }
 
     /// <summary>

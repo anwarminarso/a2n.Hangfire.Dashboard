@@ -1,22 +1,23 @@
 @page "/jobs/deleted"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Deleted Jobs</PageTitle>
+<PageTitle>@L["title.deleted"]</PageTitle>
 
 <div class="page-container">
-    <h2 class="page-title">Deleted Jobs</h2>
+    <h2 class="page-title">@L["title.deleted"]</h2>
 
     @if (_jobs is null)
     {
-        <p class="text-muted">Loading...</p>
+        <p class="text-muted">@L["common.loading"]</p>
     }
     else if (_jobs.Count == 0)
     {
         <EmptyState Icon="trash3" Color="secondary"
-                    Message="No deleted jobs." />
+                    Message="@L["jobs.noDeleted"]" />
     }
     else
     {
@@ -25,7 +26,7 @@
                 @if (!IsReadOnly)
                 {
                     <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="RequeueSelected">
-                        <i class="bi bi-arrow-repeat"></i> Requeue
+                        <i class="bi bi-arrow-repeat"></i> @L["common.requeue"]
                     </button>
                 }
             </div>
@@ -41,16 +42,16 @@
                                 @if (!IsReadOnly)
                                 {
                                     <th style="width: 40px;">
-                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                     </th>
                                 }
-                                <th>Id</th>
-                                <th>Job</th>
+                                <th>@L["column.id"]</th>
+                                <th>@L["column.job"]</th>
                                 @if (_hasExceptionData)
                                 {
-                                    <th class="hf-col-p1">Exception</th>
+                                    <th class="hf-col-p1">@L["column.exception"]</th>
                                 }
-                                <SortableHeader Label="Deleted" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
+                                <SortableHeader Label="@L["column.deleted"]" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
                                                 Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
                             </tr>
                         </thead>
@@ -66,7 +67,7 @@
                                         <td class="hf-cell-select">
                                             @if (isValid)
                                             {
-                                                <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)" @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)" @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                             }
                                         </td>
                                     }
@@ -74,19 +75,19 @@
                                         <a href="jobs/details/@job.Key">@ShortenId(job.Key)</a>
                                         @if (job.Value != null && !job.Value.InDeletedState)
                                         {
-                                            <i class="bi bi-question-circle text-warning ms-1" title="Job state has changed"></i>
+                                            <i class="bi bi-question-circle text-warning ms-1" title="@L["jobs.stateChanged"]"></i>
                                         }
                                     </td>
                                     @if (job.Value == null)
                                     {
-                                        <td class="hf-cell-primary" colspan="@(_hasExceptionData ? 3 : 2)"><em class="text-muted">Job expired</em></td>
+                                        <td class="hf-cell-primary" colspan="@(_hasExceptionData ? 3 : 2)"><em class="text-muted">@L["jobs.expired"]</em></td>
                                     }
                                     else
                                     {
                                         <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></td>
                                         @if (_hasExceptionData)
                                         {
-                                            <td class="hf-cell-meta hf-col-p1" data-label="Exception">
+                                            <td class="hf-cell-meta hf-col-p1" data-label="@L["column.exception"]">
                                                 @{
                                                     var exType = GetExceptionType(job.Value);
                                                 }
@@ -96,7 +97,7 @@
                                                 }
                                             </td>
                                         }
-                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="Deleted">
+                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.deleted"]">
                                             @if (job.Value!.DeletedAt.HasValue)
                                             {
                                                 <RelativeTime UtcTime="@job.Value.DeletedAt.Value" />

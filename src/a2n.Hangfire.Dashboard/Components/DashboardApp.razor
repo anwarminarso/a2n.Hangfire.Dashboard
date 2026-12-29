@@ -1,5 +1,6 @@
 @attribute [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 @using a2n.Hangfire.Dashboard.Security
+@using a2n.Hangfire.Dashboard.Localization
 @using Microsoft.Extensions.Logging
 @inject IHttpContextAccessor HttpContextAccessor
 @inject DashboardUIOptions Options
@@ -7,7 +8,7 @@
 @inject ILoggerFactory LoggerFactory
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@_culture">
 
 <head>
     <meta charset="utf-8" />
@@ -35,7 +36,7 @@
     <script src="_content/js/analyticsCharts.js?v=@V"></script>
     <script src="_content/js/heatmap.js?v=@V"></script>
     <script src="_content/js/search-presets.js?v=@V"></script>
-    <DashboardRoutes Permissions="_permissions" @rendermode="PageRenderMode" />
+    <DashboardRoutes Permissions="_permissions" Culture="@_culture" @rendermode="PageRenderMode" />
     <script src="_content/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="_framework/blazor.web.js"></script>
 </body>
@@ -61,6 +62,7 @@
     private HttpContext? HttpContext { get; set; }
 
     private DashboardPermissions? _permissions;
+    private string _culture = DashboardLocalizer.EnglishCulture;
 
     protected override void OnInitialized()
     {
@@ -71,6 +73,12 @@
             Options,
             LoggerFactory.CreateLogger(DashboardPermissionEvaluator.LoggerCategory));
         PermissionsState.Initialize(_permissions);
+
+        // Chosen once per page load as well; the circuit gets the language as a parameter.
+        _culture = DashboardLocalizer.SelectCulture(
+            HttpContext ?? HttpContextAccessor?.HttpContext,
+            Options.Localization,
+            LoggerFactory.CreateLogger(DashboardLocalizer.LoggerCategory));
     }
 
     private string GetBaseHref()

@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @using System.Reflection
 @inject HangfireMonitorService Monitor
 @inject NavigationManager Navigation
@@ -16,8 +17,8 @@
             <span class="text-truncate" title="@_storageInfo">@_storageInfo</span>
         }
         @* Diagnostic details; on phones the footer keeps to one line so it doesn't eat the viewport. *@
-        <span class="d-none d-sm-inline">Application Time: @_applicationTime</span>
-        <span class="d-none d-sm-inline">Generated: @_generatedTime</span>
+        <span class="d-none d-sm-inline">@L["footer.applicationTime", _applicationTime]</span>
+        <span class="d-none d-sm-inline">@L["footer.generated", _generatedTime]</span>
     </div>
 </footer>
 

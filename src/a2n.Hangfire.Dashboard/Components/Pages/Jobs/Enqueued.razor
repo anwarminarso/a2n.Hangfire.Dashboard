@@ -1,33 +1,34 @@
 @page "/jobs/enqueued"
 @page "/jobs/enqueued/{QueueName}"
+@inherits DashboardComponentBase
 @inject HangfireMonitorService Monitor
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
 @implements IDisposable
 
-<PageTitle>Enqueued Jobs</PageTitle>
+<PageTitle>@L["title.enqueued"]</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="fw-semibold mb-0">Enqueued Jobs</h2>
+    <h2 class="fw-semibold mb-0">@L["title.enqueued"]</h2>
     @if (Options.EnableJobManagement && !IsReadOnly)
     {
         @* Navigate to the Job Builder (Enqueue mode). Hidden when job management is disabled
            (Req 4, 6) — the same gate that makes the /jobs/enqueue route return Not Found — and in
            read-only mode, where the builder can't enqueue (issue #73). *@
         <a class="btn btn-success btn-sm" href="jobs/enqueue">
-            <i class="bi bi-plus-lg"></i> Enqueue Job
+            <i class="bi bi-plus-lg"></i> @L["title.enqueueJob"]
         </a>
     }
 </div>
 
 @if (_queues is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_queues.Count == 0)
 {
     <EmptyState Icon="inbox" Color="secondary"
-                Message="No queues found." />
+                Message="@L["jobs.noQueues"]" />
 }
 else
 {
@@ -45,7 +46,7 @@ else
         {
             <li class="nav-item">
                 <a class="nav-link" href="jobs/fetched/@_activeQueue">
-                    Fetched <span class="badge bg-secondary ms-1">@_fetchedCount</span>
+                    @L["column.fetched"] <span class="badge bg-secondary ms-1">@_fetchedCount</span>
                 </a>
             </li>
         }
@@ -56,7 +57,7 @@ else
         @if (_jobs.Count == 0)
         {
             <EmptyState Icon="inbox" Color="secondary"
-                        Message="@($"No enqueued jobs in \"{_activeQueue}\" queue.")" />
+                        Message="@L["jobs.noEnqueued", _activeQueue]" />
         }
         else
         {
@@ -65,7 +66,7 @@ else
                     @if (!IsReadOnly)
                     {
                         <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                            <i class="bi bi-trash"></i> Delete
+                            <i class="bi bi-trash"></i> @L["common.delete"]
                         </button>
                     }
                 </div>
@@ -81,13 +82,13 @@ else
                                     @if (!IsReadOnly)
                                     {
                                         <th style="width: 40px;">
-                                            <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                            <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                         </th>
                                     }
-                                    <th>Id</th>
-                                    <th class="hf-col-p2">State</th>
-                                    <th>Job</th>
-                                    <SortableHeader Label="Enqueued" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
+                                    <th>@L["column.id"]</th>
+                                    <th class="hf-col-p2">@L["column.state"]</th>
+                                    <th>@L["column.job"]</th>
+                                    <SortableHeader Label="@L["column.enqueued"]" CssClass="text-end" IsActive="@_order.NewestFirst.HasValue"
                                                     Descending="@(_order.NewestFirst == true)" OnSort="ToggleOrder" />
                                 </tr>
                             </thead>
@@ -99,13 +100,13 @@ else
                                         {
                                             <td class="hf-cell-select">
                                                 <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)"
-                                                       @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                       @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                             </td>
                                         }
                                         <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.Key">@ShortenId(job.Key)</a></td>
-                                        <td class="hf-cell-meta hf-col-p2" data-label="State"><span class="badge bg-secondary">@(job.Value?.State ?? "N/A")</span></td>
+                                        <td class="hf-cell-meta hf-col-p2" data-label="@L["column.state"]"><span class="badge bg-secondary">@(job.Value?.State ?? L["common.notAvailable"])</span></td>
                                         <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></td>
-                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="Enqueued">
+                                        <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.enqueued"]">
                                             @if (job.Value?.EnqueuedAt.HasValue == true)
                                             {
                                                 <RelativeTime UtcTime="@job.Value.EnqueuedAt.Value" />
@@ -126,7 +127,7 @@ else
 }
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Services
 @inject ConsoleDataReader ConsoleReader
 @inject DashboardPolling Polling
@@ -7,14 +8,14 @@
 {
     <div class="hf-console-viewer">
         <div class="hf-console-header">
-            <span class="hf-console-title">Console Output</span>
+            <span class="hf-console-title">@L["console.title"]</span>
             <div class="hf-console-meta">
                 <span class="hf-console-duration">@FormatDuration()</span>
-                <span class="hf-console-count">@_displayLines.Count lines</span>
+                <span class="hf-console-count">@L["console.lines", _displayLines.Count]</span>
                 @if (_isLiveActive)
                 {
                     <span class="hf-console-live-indicator">
-                        <span class="hf-console-live-dot"></span> Live
+                        <span class="hf-console-live-dot"></span> @L["console.live"]
                     </span>
                 }
             </div>
@@ -27,7 +28,7 @@
                     <div class="hf-console-line hf-console-line--progress">
                         <span class="hf-console-time">@FormatTimeOffset(line.TimeOffset)</span>
                         <div class="hf-console-progress" style="@GetProgressBarStyle(line)">
-                            <div class="hf-console-progress-bar" style="width: @(line.ProgressValue ?? 0)%; @GetProgressBarFillStyle(line)">
+                            <div class="hf-console-progress-bar" style="width: @((line.ProgressValue ?? 0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%; @GetProgressBarFillStyle(line)">
                                 <span class="hf-console-progress-text">
                                     @if (!string.IsNullOrEmpty(line.ProgressName))
                                     {

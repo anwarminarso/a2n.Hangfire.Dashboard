@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Interfaces
 @using a2n.Hangfire.Dashboard.Services
 @using Microsoft.Extensions.DependencyInjection
@@ -22,68 +23,68 @@
 
     <!-- Dashboard (standalone, no group label) -->
     <div class="hf-nav-section">
-        <NavLink class="hf-nav-item" href="" Match="NavLinkMatch.All" title="Dashboard">
+        <NavLink class="hf-nav-item" href="" Match="NavLinkMatch.All" title="@L["nav.dashboard"]">
             <i class="bi bi-grid hf-nav-icon"></i>
-            <span>Dashboard</span>
+            <span>@L["nav.dashboard"]</span>
         </NavLink>
     </div>
 
     <!-- Jobs -->
     <div class="hf-nav-section">
-        <NavMenuGroup Title="Jobs" GroupId="jobs" ExpandPaths="@_jobsExpandPaths">
-        <NavLink class="hf-nav-item" href="jobs/enqueued" title="Enqueued">
+        <NavMenuGroup Title="@L["nav.group.jobs"]" GroupId="jobs" ExpandPaths="@_jobsExpandPaths">
+        <NavLink class="hf-nav-item" href="jobs/enqueued" title="@L["nav.enqueued"]">
             <i class="bi bi-inbox hf-nav-icon"></i>
-            <span>Enqueued</span>
+            <span>@L["nav.enqueued"]</span>
             @if (_stats?.Enqueued > 0)
             {
                 <span class="hf-nav-counter">@_stats.Enqueued</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="jobs/processing" title="Processing">
+        <NavLink class="hf-nav-item" href="jobs/processing" title="@L["nav.processing"]">
             <i class="bi bi-gear hf-nav-icon"></i>
-            <span>Processing</span>
+            <span>@L["nav.processing"]</span>
             @if (_stats?.Processing > 0)
             {
                 <span class="hf-nav-counter">@_stats.Processing</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="jobs/scheduled" title="Scheduled">
+        <NavLink class="hf-nav-item" href="jobs/scheduled" title="@L["nav.scheduled"]">
             <i class="bi bi-clock hf-nav-icon"></i>
-            <span>Scheduled</span>
+            <span>@L["nav.scheduled"]</span>
             @if (_stats?.Scheduled > 0)
             {
                 <span class="hf-nav-counter">@_stats.Scheduled</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="jobs/succeeded" title="Succeeded">
+        <NavLink class="hf-nav-item" href="jobs/succeeded" title="@L["nav.succeeded"]">
             <i class="bi bi-check-circle hf-nav-icon"></i>
-            <span>Succeeded</span>
+            <span>@L["nav.succeeded"]</span>
         </NavLink>
-        <NavLink class="hf-nav-item" href="jobs/failed" title="Failed">
+        <NavLink class="hf-nav-item" href="jobs/failed" title="@L["nav.failed"]">
             <i class="bi bi-x-circle hf-nav-icon"></i>
-            <span>Failed</span>
+            <span>@L["nav.failed"]</span>
             @if (_stats?.Failed > 0)
             {
                 <span class="hf-nav-counter hf-nav-counter--alert">@_stats.Failed</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="jobs/deleted" title="Deleted">
+        <NavLink class="hf-nav-item" href="jobs/deleted" title="@L["nav.deleted"]">
             <i class="bi bi-trash hf-nav-icon"></i>
-            <span>Deleted</span>
+            <span>@L["nav.deleted"]</span>
         </NavLink>
-        <NavLink class="hf-nav-item" href="jobs/awaiting" title="Awaiting">
+        <NavLink class="hf-nav-item" href="jobs/awaiting" title="@L["nav.awaiting"]">
             <i class="bi bi-hourglass-split hf-nav-icon"></i>
-            <span>Awaiting</span>
+            <span>@L["nav.awaiting"]</span>
         </NavLink>
         </NavMenuGroup>
     </div>
 
     <!-- Management -->
     <div class="hf-nav-section">
-        <NavMenuGroup Title="Management" GroupId="management" ExpandPaths="@_managementExpandPaths">
-        <NavLink class="hf-nav-item" href="recurring" title="Recurring">
+        <NavMenuGroup Title="@L["nav.group.management"]" GroupId="management" ExpandPaths="@_managementExpandPaths">
+        <NavLink class="hf-nav-item" href="recurring" title="@L["nav.recurring"]">
             <i class="bi bi-arrow-repeat hf-nav-icon"></i>
-            <span>Recurring</span>
+            <span>@L["nav.recurring"]</span>
             @if (_stats?.Recurring > 0)
             {
                 <span class="hf-nav-counter">@_stats.Recurring</span>
@@ -91,53 +92,53 @@
         </NavLink>
         @if (Options.Heatmap.Enabled)
         {
-            <NavLink class="hf-nav-item" href="heatmap" title="Schedule Heatmap">
+            <NavLink class="hf-nav-item" href="heatmap" title="@L["nav.heatmap"]">
                 <i class="bi bi-grid-3x3 hf-nav-icon"></i>
-                <span>Schedule Heatmap</span>
+                <span>@L["nav.heatmap"]</span>
             </NavLink>
         }
-        <NavLink class="hf-nav-item" href="servers" title="Servers">
+        <NavLink class="hf-nav-item" href="servers" title="@L["nav.servers"]">
             <i class="bi bi-hdd-stack hf-nav-icon"></i>
-            <span>Servers</span>
+            <span>@L["nav.servers"]</span>
             @if (_stats?.Servers > 0)
             {
                 <span class="hf-nav-counter">@_stats.Servers</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="queues" title="Queues">
+        <NavLink class="hf-nav-item" href="queues" title="@L["nav.queues"]">
             <i class="bi bi-collection hf-nav-icon"></i>
-            <span>Queues</span>
+            <span>@L["nav.queues"]</span>
             @if (_pausedQueueCount > 0)
             {
                 <span class="hf-nav-counter hf-nav-counter--alert">@_pausedQueueCount</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="retries" title="Retries">
+        <NavLink class="hf-nav-item" href="retries" title="@L["nav.retries"]">
             <i class="bi bi-arrow-counterclockwise hf-nav-icon"></i>
-            <span>Retries</span>
+            <span>@L["nav.retries"]</span>
         </NavLink>
         @if (_hasThrottling)
         {
-            <NavLink class="hf-nav-item" href="throttling" title="Throttling">
+            <NavLink class="hf-nav-item" href="throttling" title="@L["nav.throttling"]">
                 <i class="bi bi-sliders hf-nav-icon"></i>
-                <span>Throttling</span>
+                <span>@L["nav.throttling"]</span>
             </NavLink>
         }
-        <NavLink class="hf-nav-item" href="tags" title="Tags">
+        <NavLink class="hf-nav-item" href="tags" title="@L["nav.tags"]">
             <i class="bi bi-tag hf-nav-icon"></i>
-            <span>Tags</span>
+            <span>@L["nav.tags"]</span>
             @if (_tagsCount > 0)
             {
                 <span class="hf-nav-counter">@_tagsCount</span>
             }
         </NavLink>
-        <NavLink class="hf-nav-item" href="search" title="Search">
+        <NavLink class="hf-nav-item" href="search" title="@L["nav.search"]">
             <i class="bi bi-search hf-nav-icon"></i>
-            <span>Search</span>
+            <span>@L["nav.search"]</span>
         </NavLink>
-        <NavLink class="hf-nav-item" href="audit" title="Audit Log">
+        <NavLink class="hf-nav-item" href="audit" title="@L["nav.audit"]">
             <i class="bi bi-clipboard-check hf-nav-icon"></i>
-            <span>Audit Log</span>
+            <span>@L["nav.audit"]</span>
         </NavLink>
         </NavMenuGroup>
     </div>
@@ -146,26 +147,26 @@
     @if (_analyticsAvailable)
     {
         <div class="hf-nav-section">
-            <NavMenuGroup Title="Analytics" GroupId="analytics" ExpandPaths="@_analyticsExpandPaths">
-            <NavLink class="hf-nav-item" href="analytics" Match="NavLinkMatch.All" title="Overview">
+            <NavMenuGroup Title="@L["nav.group.analytics"]" GroupId="analytics" ExpandPaths="@_analyticsExpandPaths">
+            <NavLink class="hf-nav-item" href="analytics" Match="NavLinkMatch.All" title="@L["nav.analytics.overview"]">
                 <i class="bi bi-graph-up hf-nav-icon"></i>
-                <span>Overview</span>
+                <span>@L["nav.analytics.overview"]</span>
             </NavLink>
-            <NavLink class="hf-nav-item" href="analytics/performance" title="Performance">
+            <NavLink class="hf-nav-item" href="analytics/performance" title="@L["nav.analytics.performance"]">
                 <i class="bi bi-speedometer2 hf-nav-icon"></i>
-                <span>Performance</span>
+                <span>@L["nav.analytics.performance"]</span>
             </NavLink>
-            <NavLink class="hf-nav-item" href="analytics/failures" title="Failures">
+            <NavLink class="hf-nav-item" href="analytics/failures" title="@L["nav.analytics.failures"]">
                 <i class="bi bi-x-circle hf-nav-icon"></i>
-                <span>Failures</span>
+                <span>@L["nav.analytics.failures"]</span>
             </NavLink>
-            <NavLink class="hf-nav-item" href="analytics/queues" title="Queues">
+            <NavLink class="hf-nav-item" href="analytics/queues" title="@L["nav.analytics.queues"]">
                 <i class="bi bi-inbox hf-nav-icon"></i>
-                <span>Queues</span>
+                <span>@L["nav.analytics.queues"]</span>
             </NavLink>
-            <NavLink class="hf-nav-item" href="analytics/recurring" title="Recurring">
+            <NavLink class="hf-nav-item" href="analytics/recurring" title="@L["nav.analytics.recurring"]">
                 <i class="bi bi-arrow-repeat hf-nav-icon"></i>
-                <span>Recurring</span>
+                <span>@L["nav.analytics.recurring"]</span>
             </NavLink>
             </NavMenuGroup>
         </div>
