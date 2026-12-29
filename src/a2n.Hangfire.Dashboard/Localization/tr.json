@@ -84,6 +84,8 @@
   "theme.auto": "Sistem tercihi",
   "theme.light": "Açık mod",
   "theme.dark": "Koyu mod",
+  "language.menu": "Dil",
+  "language.default": "Varsayılan dil",
 
   "footer.applicationTime": "Uygulama zamanı: {0}",
   "footer.generated": "Oluşturuldu: {0}",

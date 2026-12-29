@@ -84,6 +84,8 @@
   "theme.auto": "Systeminnstilling",
   "theme.light": "Lys modus",
   "theme.dark": "Mørk modus",
+  "language.menu": "Språk",
+  "language.default": "Standardspråk",
 
   "footer.applicationTime": "Applikasjonstid: {0}",
   "footer.generated": "Generert på: {0}",

@@ -84,6 +84,8 @@
   "theme.auto": "Préférence du système",
   "theme.light": "Mode clair",
   "theme.dark": "Mode sombre",
+  "language.menu": "Langue",
+  "language.default": "Langue par défaut",
 
   "footer.applicationTime": "Heure de l'application : {0}",
   "footer.generated": "Généré : {0}",

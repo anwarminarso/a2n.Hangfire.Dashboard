@@ -1,0 +1,47 @@
+@* Chooses the dashboard's language for this browser. The language belongs to the page load, so the
+   choice goes into a cookie and the page reloads. *@
+@inherits DashboardComponentBase
+@inject DashboardUIOptions Options
+@inject IJSRuntime JS
+
+@if (DashboardLocalizer.UserSelectionAllowed(Options.Localization))
+{
+    <div class="dropdown" data-hf-language-menu>
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                data-bs-toggle="dropdown" aria-expanded="false" title="@L["language.menu"]" aria-label="@L["language.menu"]">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end overflow-auto" style="max-height: 70vh;">
+            <li>
+                <button type="button" class="dropdown-item" @onclick="() => ChooseAsync(null)">@L["language.default"]</button>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            @foreach (var (culture, name) in _languages)
+            {
+                var current = culture.Equals(L.CultureName, StringComparison.OrdinalIgnoreCase);
+                <li>
+                    <button type="button" class="dropdown-item @(current ? "active" : "")" lang="@culture"
+                            aria-current="@(current ? "true" : null)" @onclick="() => ChooseAsync(culture)">@name</button>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<(string Culture, string NativeName)> _languages = [];
+
+    protected override void OnInitialized() => _languages = DashboardLocalizer.Available(Options.Localization);
+
+    private async Task ChooseAsync(string? culture)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("dashboardLanguage.set", DashboardLocalizer.CookieName, culture);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException)
+        {
+            // The reload can end the circuit before the call returns.
+        }
+    }
+}

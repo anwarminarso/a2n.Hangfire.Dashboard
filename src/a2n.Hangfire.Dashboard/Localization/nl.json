@@ -84,6 +84,8 @@
   "theme.auto": "Systeemvoorkeur",
   "theme.light": "Lichte modus",
   "theme.dark": "Donkere modus",
+  "language.menu": "Taal",
+  "language.default": "Standaardtaal",
 
   "footer.applicationTime": "Applicatietijd: {0}",
   "footer.generated": "Gegenereerd: {0}",

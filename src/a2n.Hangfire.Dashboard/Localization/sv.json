@@ -84,6 +84,8 @@
   "theme.auto": "Systeminställning",
   "theme.light": "Ljust läge",
   "theme.dark": "Mörkt läge",
+  "language.menu": "Språk",
+  "language.default": "Standardspråk",
 
   "footer.applicationTime": "Applikationstid: {0}",
   "footer.generated": "Genererades på: {0}",

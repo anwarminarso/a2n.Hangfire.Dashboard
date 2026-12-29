@@ -251,6 +251,54 @@ public class LocalizationTests
         Assert.Equal("en", Select(_ => "en-US"));
     }
 
+    [Theory]
+    [InlineData("fr", true, "fr")]
+    [InlineData("pt-br", true, "pt-BR")]
+    [InlineData("xx", true, "de")]
+    [InlineData("", true, "de")]
+    [InlineData("fr-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", true, "de")]
+    [InlineData("fr", false, "de")]
+    public void SelectCulture_PrefersTheUsersChoice_WhenAllowedAndAvailable(string cookie, bool allowed, string expected)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Headers.Cookie = $"{DashboardLocalizer.CookieName}={cookie}";
+
+        Assert.Equal(expected, DashboardLocalizer.SelectCulture(context, new DashboardLocalizationOptions
+        {
+            DefaultCulture = "id",
+            CultureSelector = _ => "de",
+            AllowUserSelection = allowed,
+        }, NullLogger.Instance));
+    }
+
+    [Fact]
+    public void LanguageMenu_ListsEveryLanguageByItsOwnName_AndMarksTheCurrentOne()
+    {
+        using var ctx = new BunitContext();
+        var set = ctx.JSInterop.SetupVoid("dashboardLanguage.set", _ => true).SetVoidResult();
+        ctx.Services.AddSingleton(new DashboardUIOptions { Localization = With("it", ("nav.jobs", "Lavori")) });
+
+        var cut = ctx.Render<LanguageMenu>(p => p.AddCascadingValue(DashboardLocalizer.Create(null, "id")));
+
+        var items = cut.FindAll("button.dropdown-item[lang]");
+        Assert.Equal(DashboardLocalizer.BuiltInCultures.Append("it").Order(), items.Select(i => i.GetAttribute("lang")).Order());
+        Assert.DoesNotContain(items, i => i.TextContent == i.GetAttribute("lang") && i.TextContent != "it");
+        Assert.Equal("Bahasa Indonesia", cut.Find("button.dropdown-item.active").TextContent);
+
+        cut.Find("button.dropdown-item[lang='fr']").Click();
+        cut.Find("button.dropdown-item:not([lang])").Click();
+        Assert.Equal(["fr", null], set.Invocations.Select(i => (string)i.Arguments[1]));
+    }
+
+    [Fact]
+    public void LanguageMenu_IsHidden_WhenTheHostDoesNotAllowIt()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(new DashboardUIOptions { Localization = new() { AllowUserSelection = false } });
+
+        Assert.Empty(ctx.Render<LanguageMenu>().Markup.Trim());
+    }
+
     [Fact]
     public void ApplyTo_ReplacesNulledOptions()
     {

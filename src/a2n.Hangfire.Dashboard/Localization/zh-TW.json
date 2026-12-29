@@ -84,6 +84,8 @@
   "theme.auto": "跟隨系統",
   "theme.light": "淺色模式",
   "theme.dark": "深色模式",
+  "language.menu": "語言",
+  "language.default": "預設語言",
 
   "footer.applicationTime": "應用程式時間：{0}",
   "footer.generated": "耗時：{0}",

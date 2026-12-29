@@ -84,6 +84,8 @@
   "theme.auto": "تنظیم سیستم",
   "theme.light": "حالت روشن",
   "theme.dark": "حالت تیره",
+  "language.menu": "زبان",
+  "language.default": "زبان پیش فرض",
 
   "footer.applicationTime": "زمان برنامه: {0}",
   "footer.generated": "زمان ایجاد: {0}",

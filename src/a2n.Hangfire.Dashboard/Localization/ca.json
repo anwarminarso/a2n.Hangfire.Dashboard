@@ -84,6 +84,8 @@
   "theme.auto": "Preferència del sistema",
   "theme.light": "Mode clar",
   "theme.dark": "Mode fosc",
+  "language.menu": "Idioma",
+  "language.default": "Idioma per defecte",
 
   "footer.applicationTime": "Hora de l'aplicació: {0}",
   "footer.generated": "Generat: {0}",

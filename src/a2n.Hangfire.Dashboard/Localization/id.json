@@ -84,6 +84,8 @@
   "theme.auto": "Ikuti sistem",
   "theme.light": "Mode terang",
   "theme.dark": "Mode gelap",
+  "language.menu": "Bahasa",
+  "language.default": "Bahasa bawaan",
 
   "footer.applicationTime": "Waktu aplikasi: {0}",
   "footer.generated": "Dibuat dalam: {0}",

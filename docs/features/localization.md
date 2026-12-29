@@ -22,6 +22,18 @@ Built in are the languages of Hangfire's dashboard, and Indonesian:
 The files are based on the translations of Hangfire's dashboard. Text that dashboard doesn't have was newly translated and
 has not been reviewed by native speakers yet, so corrections are welcome.
 
+## The language menu
+
+The language button in the header lets every user choose a language. The choice is kept for a year in that browser, in the
+cookie `hf-dashboard-culture` (limited to the dashboard's path), and wins over the settings below. "Default language"
+removes it. Choosing a language reloads the page.
+
+To hide the menu, and ignore choices made earlier:
+
+```csharp
+Localization = new DashboardLocalizationOptions { AllowUserSelection = false },
+```
+
 ## One language for everyone
 
 ```csharp
@@ -33,7 +45,8 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
 });
 ```
 
-Use `"en"` to keep the dashboard in English whatever the culture of the request is. A `DefaultCulture` that isn't available throws
+Use `"en"` to keep the dashboard in English whatever the culture of the request is. Users can still choose another
+language in the menu, unless you also set `AllowUserSelection = false`. A `DefaultCulture` that isn't available throws
 an `ArgumentException` at startup.
 
 ## A language per user
@@ -47,6 +60,7 @@ CultureSelector = context => context.User.FindFirst("locale")?.Value,
 ```
 
 - Call `app.UseRequestLocalization(...)` before `app.UseHangfireDashboardUI(...)` when you use it.
+- The selector doesn't run when the user chose a language in the menu.
 - The selector runs once per page load. An open tab keeps its language until it is reloaded.
 - A region falls back to its language (`id-ID` to `id`), and a language that isn't available to `DefaultCulture`, so it is
   safe to return what the browser sent.

@@ -84,6 +84,8 @@
   "theme.auto": "Как в системе",
   "theme.light": "Светлая тема",
   "theme.dark": "Тёмная тема",
+  "language.menu": "Язык",
+  "language.default": "Язык по умолчанию",
 
   "footer.applicationTime": "Время приложения: {0}",
   "footer.generated": "Сгенерировано за {0}",

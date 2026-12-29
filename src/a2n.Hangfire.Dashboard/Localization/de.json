@@ -84,6 +84,8 @@
   "theme.auto": "Systemeinstellung",
   "theme.light": "Heller Modus",
   "theme.dark": "Dunkler Modus",
+  "language.menu": "Sprache",
+  "language.default": "Standardsprache",
 
   "footer.applicationTime": "Anwendungszeit: {0}",
   "footer.generated": "Generiert: {0}",

@@ -67,7 +67,7 @@ Hangfire ships a capable monitoring UI out of the box. Many teams extend it with
 | Health checks | `/healthz` liveness, readiness and full report, plus a hero card on Home. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/health-checks.md) |
 | Operations | Queue pause, maintenance mode, failure fingerprints and grouping, audit log. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/operations.md) |
 | Custom pages and menu entries | Add menu entries to your own URLs, and serve your own Razor pages inside the dashboard with its layout, theme and authorization. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/custom-pages.md) |
-| Languages | Follows the request's UI culture like Hangfire's own dashboard, with the same languages plus Indonesian; add your own. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/localization.md) |
+| Languages | Follows the request's UI culture like Hangfire's own dashboard, with the same languages plus Indonesian, and a menu for each user to choose; add your own. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/features/localization.md) |
 | Slow-storage resilience | Bounded concurrent storage reads and refresh loops that back off. [Details](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/blob/main/docs/guides/polling-and-slow-storage.md) |
 | Authorization | Local-only default, per-user read-only, async filters and `LoginPath` redirect. See [Authorization](#authorization) |
 | Realtime, theming, layout | Live metrics via SignalR; dark, light or auto theme; responsive from phones to ultrawide monitors |
