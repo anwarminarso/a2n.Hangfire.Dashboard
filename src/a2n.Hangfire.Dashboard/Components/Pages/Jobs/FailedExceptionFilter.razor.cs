@@ -31,7 +31,7 @@ public partial class FailedExceptionFilter
 
     [Parameter] public string? SelectedFingerprint { get; set; }
 
-    [Parameter] public string SelectedLabel { get; set; } = "All exceptions";
+    [Parameter, EditorRequired] public string SelectedLabel { get; set; } = "";
 
     /// <summary>Raised when the filter gets focus or opens, so the page can load the groups.</summary>
     [Parameter] public EventCallback OnOpen { get; set; }

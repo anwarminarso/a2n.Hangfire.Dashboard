@@ -23,7 +23,7 @@
                 aria-expanded="@_statsExpanded.ToString().ToLowerInvariant()"
                 aria-controls="hf-detailed-metrics">
             <i class="bi bi-chevron-right"></i>
-            <span>Detailed metrics</span>
+            <span>@L["home.detailedMetrics"]</span>
             <span class="hf-stats-toggle-count">8</span>
         </button>
     </div>
@@ -58,7 +58,7 @@ else if (_statsExpanded)
                     <i class="bi bi-hdd-stack fs-4 text-secondary"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Servers</div>
-                        <small class="text-body-secondary">Servers</small>
+                        <small class="text-body-secondary">@L["nav.servers"]</small>
                     </div>
                 </div>
             </div>
@@ -69,7 +69,7 @@ else if (_statsExpanded)
                     <i class="bi bi-arrow-repeat fs-4 text-secondary"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Recurring</div>
-                        <small class="text-body-secondary">Recurring</small>
+                        <small class="text-body-secondary">@L["nav.recurring"]</small>
                     </div>
                 </div>
             </div>
@@ -80,7 +80,7 @@ else if (_statsExpanded)
                     <i class="bi bi-inbox fs-4 text-info"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Enqueued</div>
-                        <small class="text-body-secondary">Enqueued</small>
+                        <small class="text-body-secondary">@L["nav.enqueued"]</small>
                     </div>
                 </div>
             </div>
@@ -91,7 +91,7 @@ else if (_statsExpanded)
                     <i class="bi bi-gear fs-4 text-warning"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Processing</div>
-                        <small class="text-body-secondary">Processing</small>
+                        <small class="text-body-secondary">@L["nav.processing"]</small>
                     </div>
                 </div>
             </div>
@@ -102,7 +102,7 @@ else if (_statsExpanded)
                     <i class="bi bi-check-circle fs-4 text-success"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@FormatCount(_stats.Succeeded)</div>
-                        <small class="text-body-secondary">Succeeded</small>
+                        <small class="text-body-secondary">@L["nav.succeeded"]</small>
                     </div>
                 </div>
             </div>
@@ -113,7 +113,7 @@ else if (_statsExpanded)
                     <i class="bi bi-x-circle fs-4 text-danger"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Failed</div>
-                        <small class="text-body-secondary">Failed</small>
+                        <small class="text-body-secondary">@L["nav.failed"]</small>
                     </div>
                 </div>
             </div>
@@ -124,7 +124,7 @@ else if (_statsExpanded)
                     <i class="bi bi-clock fs-4 text-warning"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Scheduled</div>
-                        <small class="text-body-secondary">Scheduled</small>
+                        <small class="text-body-secondary">@L["nav.scheduled"]</small>
                     </div>
                 </div>
             </div>
@@ -135,7 +135,7 @@ else if (_statsExpanded)
                     <i class="bi bi-trash fs-4 text-secondary"></i>
                     <div>
                         <div class="fs-5 fw-semibold">@_stats.Deleted</div>
-                        <small class="text-body-secondary">Deleted</small>
+                        <small class="text-body-secondary">@L["nav.deleted"]</small>
                     </div>
                 </div>
             </div>
@@ -147,7 +147,7 @@ else if (_statsExpanded)
     <div class="col-12 col-lg-6">
         <div class="card">
             <div class="card-body">
-                <h6 class="card-title mb-3">Realtime Graph</h6>
+                <h6 class="card-title mb-3">@L["home.realtimeGraph"]</h6>
                 <div style="position: relative; height:40vh; width:100%">
                     <canvas id="realtimeChart"></canvas>
                 </div>
@@ -158,12 +158,12 @@ else if (_statsExpanded)
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <h6 class="card-title mb-0">History Graph</h6>
+                    <h6 class="card-title mb-0">@L["home.historyGraph"]</h6>
                     <div class="btn-group btn-group-sm">
                         <button type="button" class="btn @GetHistoryBtnClass("day")"
-                                @onclick="OnDayClick">Day</button>
+                                @onclick="OnDayClick">@L["home.day"]</button>
                         <button type="button" class="btn @GetHistoryBtnClass("week")"
-                                @onclick="OnWeekClick">Week</button>
+                                @onclick="OnWeekClick">@L["home.week"]</button>
                     </div>
                 </div>
                 <div style="position: relative; height:40vh; width:100%">
@@ -178,7 +178,7 @@ else if (_statsExpanded)
 {
     <div class="card">
         <div class="card-body">
-            <h6 class="card-title">Servers</h6>
+            <h6 class="card-title">@L["title.servers"]</h6>
             <div class="table-responsive hf-grid">
                 <table class="table table-hover table-sm mb-0 hf-stack">
                     <thead>
@@ -410,15 +410,5 @@ else if (_statsExpanded)
         };
     }
 
-    private static string FormatRelativeTime(DateTime utcTime)
-    {
-        var diff = DateTime.UtcNow - utcTime;
-        return diff.TotalSeconds switch
-        {
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            < 86400 => $"{(int)diff.TotalHours}h ago",
-            _ => $"{(int)diff.TotalDays}d ago"
-        };
-    }
+    private string FormatRelativeTime(DateTime utcTime) => RelativeTimeText.Past(L, DateTime.UtcNow - utcTime);
 }

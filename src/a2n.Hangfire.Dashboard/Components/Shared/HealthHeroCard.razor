@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard
 @using a2n.Hangfire.Dashboard.Services
 @inject HealthReportCache HealthCache
@@ -25,7 +26,7 @@
 }
 else
 {
-    <div class="hf-health-hero @StatusCssClass mb-4" role="region" aria-label="System health summary">
+    <div class="hf-health-hero @StatusCssClass mb-4" role="region" aria-label="@L["health.region"]">
         <div class="hf-health-hero-icon" aria-hidden="true">
             <i class="bi @StatusIcon"></i>
         </div>
@@ -34,7 +35,7 @@ else
                 @StatusHeadline
                 @if (_failingChecks.Count > 0)
                 {
-                    <span class="hf-health-hero-count">— @_failingChecks.Count issue@(_failingChecks.Count == 1 ? "" : "s") detected</span>
+                    <span class="hf-health-hero-count">— @L.Count("health.issues", _failingChecks.Count)</span>
                 }
             </div>
 
@@ -62,11 +63,11 @@ else
         <div class="hf-health-hero-meta">
             <button type="button" class="btn btn-sm btn-outline-secondary"
                     @onclick="RefreshNowAsync" disabled="@_refreshing"
-                    aria-label="Refresh health status">
+                    aria-label="@L["health.refresh"]">
                 <i class="bi @(_refreshing ? "bi-arrow-repeat hf-spin" : "bi-arrow-clockwise")"></i>
             </button>
             <small class="text-body-secondary d-block mt-1" title="@_report.Timestamp.ToString("u")">
-                Updated @FormatRelative(_report.Timestamp)
+                @L["health.updated", FormatRelative(_report.Timestamp)]
             </small>
         </div>
     </div>
@@ -151,9 +152,9 @@ else
 
     private string StatusHeadline => _report?.Status switch
     {
-        HealthStatus.Unhealthy => "Critical — Immediate attention required",
-        HealthStatus.Degraded => "Degraded performance",
-        _ => "All systems operational"
+        HealthStatus.Unhealthy => L["health.critical"],
+        HealthStatus.Degraded => L["health.degraded"],
+        _ => L["health.healthy"]
     };
 
     private string HealthySummary
@@ -165,21 +166,21 @@ else
             if (_report.Checks.TryGetValue("servers", out var servers) &&
                 servers.Data?.TryGetValue("alive", out var alive) == true)
             {
-                parts.Add($"{alive} server(s) active");
+                parts.Add(L["health.servers", alive]);
             }
             if (_report.Checks.TryGetValue("queue_depth", out var qd) &&
                 qd.Data?.TryGetValue("maxDepth", out var max) == true)
             {
-                parts.Add($"max queue depth {max}");
+                parts.Add(L["health.maxQueueDepth", max]);
             }
             if (_report.Checks.TryGetValue("recurring_jobs", out var rec) &&
                 rec.Data?.TryGetValue("total", out var total) == true)
             {
-                parts.Add($"{total} recurring on schedule");
+                parts.Add(L["health.recurring", total]);
             }
             return parts.Count > 0
                 ? string.Join(" · ", parts)
-                : "All checks passed.";
+                : L["health.allPassed"];
         }
     }
 
@@ -198,30 +199,24 @@ else
         switch (checkKey)
         {
             case "stuck_processing":
-                href = "jobs/processing"; label = "View processing"; return true;
+                href = "jobs/processing"; label = L["health.viewProcessing"]; return true;
             case "queue_depth":
-                href = "servers"; label = "View queues"; return true;
+                href = "servers"; label = L["health.viewQueues"]; return true;
             case "failure_rate":
-                href = "jobs/failed"; label = "View failed"; return true;
+                href = "jobs/failed"; label = L["health.viewFailed"]; return true;
             case "recurring_jobs":
-                href = "recurring"; label = "View recurring"; return true;
+                href = "recurring"; label = L["health.viewRecurring"]; return true;
             case "servers":
-                href = "servers"; label = "View servers"; return true;
+                href = "servers"; label = L["health.viewServers"]; return true;
             default:
                 href = null; label = null; return false;
         }
     }
 
-    private static string FormatRelative(DateTime utcTime)
+    private string FormatRelative(DateTime utcTime)
     {
-        var diff = DateTime.UtcNow - utcTime;
-        return diff.TotalSeconds switch
-        {
-            < 5 => "just now",
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            _ => $"{(int)diff.TotalHours}h ago"
-        };
+        var elapsed = DateTime.UtcNow - utcTime;
+        return elapsed.TotalSeconds < 5 ? L["time.justNow"] : RelativeTimeText.Past(L, elapsed);
     }
 
     public void Dispose()

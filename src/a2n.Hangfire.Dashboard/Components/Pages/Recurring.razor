@@ -16,7 +16,7 @@
     <div class="alert alert-success alert-dismissible d-flex align-items-center gap-2" role="status">
         <i class="bi bi-check2-circle"></i>
         <span>@_successMessage</span>
-        <button type="button" class="btn-close ms-auto" aria-label="Dismiss"
+        <button type="button" class="btn-close ms-auto" aria-label="@L["common.dismiss"]"
                 @onclick="() => _successMessage = null"></button>
     </div>
 }
@@ -27,14 +27,14 @@
     <div class="alert alert-danger alert-dismissible d-flex align-items-center gap-2" role="alert">
         <i class="bi bi-exclamation-triangle"></i>
         <span>@_errorMessage</span>
-        <button type="button" class="btn-close ms-auto" aria-label="Dismiss"
+        <button type="button" class="btn-close ms-auto" aria-label="@L["common.dismiss"]"
                 @onclick="() => _errorMessage = null"></button>
     </div>
 }
 
 @if (_jobs is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else
 {
@@ -43,16 +43,16 @@ else
             @if (CanManageJobs)
             {
                 <a class="btn btn-success btn-sm" href="recurring/create">
-                    <i class="bi bi-plus-lg"></i> Create Job
+                    <i class="bi bi-plus-lg"></i> @L["recurring.create"]
                 </a>
             }
             @if (CanChangeJobs)
             {
                 <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="TriggerSelected">
-                    <i class="bi bi-play-circle"></i> Trigger
+                    <i class="bi bi-play-circle"></i> @L["recurring.trigger"]
                 </button>
                 <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                    <i class="bi bi-trash"></i> Delete
+                    <i class="bi bi-trash"></i> @L["common.delete"]
                 </button>
             }
         </div>
@@ -64,8 +64,8 @@ else
                typing quickly over the Blazor Server circuit (Issue #19); filtering is debounced. *@
             <div class="input-group input-group-sm hf-filter-input">
                 <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="search" class="form-control" id="recurring-filter" placeholder="Filter by id or job name"
-                       @oninput="OnFilterInput" aria-label="Filter recurring jobs" />
+                <input type="search" class="form-control" id="recurring-filter" placeholder="@L["recurring.filterPlaceholder"]"
+                       @oninput="OnFilterInput" aria-label="@L["recurring.filterLabel"]" />
             </div>
             <PageSizeSelector PageSize="@_pageSize" OnPageSizeChanged="HandlePageSizeChanged" />
         </div>
@@ -76,7 +76,7 @@ else
     {
         <div class="card mb-3">
             <div class="card-header">
-                <h6 class="mb-0">Stopped Jobs</h6>
+                <h6 class="mb-0">@L["recurring.stoppedJobs"]</h6>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive hf-grid">
@@ -118,7 +118,7 @@ else
                                     {
                                         <td class="hf-cell-actions">
                                             <button class="btn btn-primary btn-sm" @onclick="() => StartJob(stopped.Id)">
-                                                <i class="bi bi-play-fill"></i> Start
+                                                <i class="bi bi-play-fill"></i> @L["recurring.start"]
                                             </button>
                                         </td>
                                     }
@@ -136,7 +136,7 @@ else
     @if ((_jobs?.Count ?? 0) == 0 && _stoppedJobs.Count == 0)
     {
         <EmptyState Icon="arrow-repeat" Color="secondary"
-                    Message="No recurring jobs configured." />
+                    Message="@L["recurring.none"]" />
     }
     else if (FilteredJobs.Count > 0)
     {
@@ -148,7 +148,7 @@ else
                             <tr>
                                 @if (CanChangeJobs)
                                 {
-                                    <th style="width: 2rem;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" /></th>
+                                    <th style="width: 2rem;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" /></th>
                                 }
                                 <SortableHeader Label="@L["column.id"]" IsActive="@_sort.IsActive(RecurringJobSortColumn.Id)" Descending="@_sort.Descending"
                                                 OnSort="() => SortBy(RecurringJobSortColumn.Id)" />
@@ -178,7 +178,7 @@ else
                                     @if (CanChangeJobs)
                                     {
                                         <td class="hf-cell-select">
-                                            <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Id)" @onchange="() => ToggleJob(job.Id)" aria-label="Select @job.Id" />
+                                            <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Id)" @onchange="() => ToggleJob(job.Id)" aria-label="@L["common.selectItem", job.Id]" />
                                         </td>
                                     }
                                     <td class="hf-cell-title">
@@ -201,11 +201,11 @@ else
                                         }
                                         else if (job.Error is not null)
                                         {
-                                            <span class="badge bg-danger">Error</span>
+                                            <span class="badge bg-danger">@L["common.error"]</span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">Disabled</span>
+                                            <span class="badge bg-secondary">@L["common.disabled"]</span>
                                         }
                                     </td>
                                     <td class="text-end hf-cell-meta hf-nowrap hf-col-p2" data-label="@L["column.lastExecution"]">
@@ -226,7 +226,7 @@ else
                                         }
                                         else
                                         {
-                                            <em class="text-body-secondary">N/A</em>
+                                            <em class="text-body-secondary">@L["common.notAvailable"]</em>
                                         }
                                     </td>
                                     <td class="text-end hf-cell-meta hf-nowrap hf-col-p3" data-label="@L["column.created"]">
@@ -236,16 +236,16 @@ else
                                         }
                                         else
                                         {
-                                            <em class="text-body-secondary">N/A</em>
+                                            <em class="text-body-secondary">@L["common.notAvailable"]</em>
                                         }
                                     </td>
                                     <td class="hf-cell-actions">
                                         @if (CanManageJobs)
                                         {
-                                            <a class="btn btn-outline-secondary btn-sm" href="recurring/edit/@Uri.EscapeDataString(job.Id)" title="Edit this recurring job">
+                                            <a class="btn btn-outline-secondary btn-sm" href="recurring/edit/@Uri.EscapeDataString(job.Id)" title="@L["recurring.edit"]">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
-                                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => StopJob(job.Id)" title="Stop this recurring job">
+                                            <button class="btn btn-outline-secondary btn-sm" @onclick="() => StopJob(job.Id)" title="@L["recurring.stop"]">
                                                 <i class="bi bi-stop-fill"></i>
                                             </button>
                                         }
@@ -279,13 +279,12 @@ else
     @if ((_jobs?.Count ?? 0) + _stoppedJobs.Count > 0 && FilteredJobs.Count == 0 && FilteredStopped.Count == 0)
     {
         <EmptyState Icon="search" Color="secondary"
-                    Message="@($"No recurring jobs match \"{_filter}\".")" />
+                    Message="@L["recurring.noMatch", _filter]" />
     }
 
     @* Delete Confirmation Modal *@
     <ConfirmModal Visible="@_showDeleteConfirm"
-                  Title="Confirm Delete"
-                  Message="@($"Are you sure you want to delete {_selectedJobs.Count} recurring job(s)?")"
+                  Message="@L["recurring.confirmDelete", _selectedJobs.Count]"
                   OnConfirm="ConfirmDelete"
                   OnCancel="CancelDelete" />
 }
@@ -435,7 +434,7 @@ else
         if (!string.IsNullOrEmpty(DeletedJobId))
         {
             // Arrived from the edit form after a successful delete (Issue #10).
-            _successMessage = $"Recurring job '{DeletedJobId}' deleted successfully.";
+            _successMessage = L["recurring.deletedOne", DeletedJobId];
         }
 
         await LoadData();
@@ -509,10 +508,10 @@ else
     }
 
     private Task StopJob(string jobId) =>
-        RunStopStartAsync(() => Monitor.StopRecurringJob(jobId), $"Failed to stop recurring job '{jobId}'");
+        RunStopStartAsync(() => Monitor.StopRecurringJob(jobId), L["recurring.stopFailed", jobId]);
 
     private Task StartJob(string jobId) =>
-        RunStopStartAsync(() => Monitor.StartRecurringJob(jobId), $"Failed to start recurring job '{jobId}'");
+        RunStopStartAsync(() => Monitor.StartRecurringJob(jobId), L["recurring.startFailed", jobId]);
 
     // Runs a Stop/Start operation off the circuit thread. A failure (e.g. the job type is no longer
     // loadable) is shown as an alert rather than escaping the handler and killing the circuit (Issue #66).
@@ -603,7 +602,7 @@ else
         await Task.Run(() => Monitor.RemoveRecurringJobs(_selectedJobs));
         _selectedJobs.Clear();
         _selectAll = false;
-        _successMessage = $"{count} recurring job(s) deleted successfully.";
+        _successMessage = L["recurring.deleted", count];
         await LoadData();
         await InvokeAsync(StateHasChanged);
     }

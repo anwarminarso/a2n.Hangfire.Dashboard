@@ -95,12 +95,12 @@ public partial class Failed
     }
 
     private string SelectedLabel => !InGroupView
-        ? "All exceptions"
-        : _selectedGroup is { IsLabeled: true } ? ShortTypeName(_selectedGroup) : "Exception";
+        ? L["failed.allExceptions"]
+        : _selectedGroup is { IsLabeled: true } ? ShortTypeName(_selectedGroup) : L["column.exception"];
 
     private string TimedOutMessage => Options.SearchTimeoutSeconds > 0
-        ? $"Grouping by exception took longer than {Options.SearchTimeoutSeconds} {(Options.SearchTimeoutSeconds == 1 ? "second" : "seconds")} and was stopped."
-        : "Grouping by exception was stopped.";
+        ? L.Count("failed.groupingTimedOut", Options.SearchTimeoutSeconds)
+        : L["failed.groupingStopped"];
 
     protected override async Task OnInitializedAsync()
     {
@@ -465,8 +465,8 @@ public partial class Failed
         catch (Exception)
         {
             error = cts.IsCancellationRequested && !_disposed
-                ? $"Reading the jobs with this exception took longer than {Options.SearchTimeoutSeconds} {(Options.SearchTimeoutSeconds == 1 ? "second" : "seconds")} and was stopped. No jobs were changed."
-                : "The jobs with this exception could not be read. No jobs were changed.";
+                ? L.Count("failed.readTimedOut", Options.SearchTimeoutSeconds)
+                : L["failed.readFailed"];
         }
         finally
         {
@@ -479,21 +479,24 @@ public partial class Failed
         if (error is not null)
             ShowGroupActionMessage(error, "alert-danger");
         else if (ids is not { Count: > 0 })
-            ShowGroupActionMessage("No jobs with this exception are still failed.", "alert-secondary");
+            ShowGroupActionMessage(L["failed.noneLeft"], "alert-secondary");
         else
             _pendingGroupAction = new GroupAction(kind, group.Fingerprint, label, ids, isPartial);
     }
 
-    private static string GroupActionConfirmMessage(GroupAction action)
+    private string GroupActionConfirmMessage(GroupAction action)
     {
-        var verb = action.Kind == GroupActionKind.Requeue ? "Requeue" : "Delete";
         var count = action.JobIds.Count;
-        var message = $"{verb} {count:N0} failed {(count == 1 ? "job" : "jobs")} with {action.Label}?";
+        var message = L.Count(
+            action.Kind == GroupActionKind.Requeue ? "failed.confirmRequeue" : "failed.confirmDelete",
+            count, Number(count), action.Label);
         // The jobs the grouping did not reach can't be in the snapshot.
         if (action.IsPartial)
-            message += " Older failures that were not grouped are not included.";
-        return message + " Jobs that fail with this exception from now on are not included.";
+            message += " " + L["failed.olderNotIncluded"];
+        return message + " " + L["failed.laterNotIncluded"];
     }
+
+    private string Number(int value) => value.ToString("N0", L.Culture);
 
     private async Task RunGroupAction()
     {
@@ -560,33 +563,42 @@ public partial class Failed
         _groupActionMessageClass = cssClass;
     }
 
-    private static string GroupActionSummary(GroupAction action, BulkJobActionResult result)
+    private string GroupActionSummary(GroupAction action, BulkJobActionResult result)
     {
-        var done = action.Kind == GroupActionKind.Requeue ? "Requeued" : "Deleted";
+        var requeue = action.Kind == GroupActionKind.Requeue;
+        var (processed, total, succeeded) = (Number(result.Processed), Number(result.Total), Number(result.Succeeded));
         var summary = result.Cancelled
-            ? $"Cancelled after {result.Processed:N0} of {result.Total:N0} jobs with {action.Label}: {done.ToLowerInvariant()} {result.Succeeded:N0}."
-            : $"{done} {result.Succeeded:N0} of {result.Total:N0} jobs with {action.Label}.";
+            ? requeue
+                ? L["failed.requeueCancelled", processed, total, action.Label, succeeded]
+                : L["failed.deleteCancelled", processed, total, action.Label, succeeded]
+            : requeue
+                ? L["failed.requeued", succeeded, total, action.Label]
+                : L["failed.deleted", succeeded, total, action.Label];
         return summary + SkippedText(result);
     }
 
     // The result of a failed batch counts the jobs it changed before the error, so the numbers are
     // exact. Without a result (not expected), nothing is known beyond the audit log.
-    private static string GroupActionErrorMessage(GroupAction action, BulkJobActionResult? result)
+    private string GroupActionErrorMessage(GroupAction action, BulkJobActionResult? result)
     {
-        var verb = action.Kind == GroupActionKind.Requeue ? "Requeue all" : "Delete all";
+        var requeue = action.Kind == GroupActionKind.Requeue;
         if (result is null)
-            return $"{verb} stopped with an error. The audit log lists the batches that ran.";
-        var done = action.Kind == GroupActionKind.Requeue ? "requeued" : "deleted";
-        return $"{verb} stopped with an error: {done} {result.Succeeded:N0} of {result.Total:N0} jobs with {action.Label}."
+            return requeue ? L["failed.requeueErrorUnknown"] : L["failed.deleteErrorUnknown"];
+        var (succeeded, total) = (Number(result.Succeeded), Number(result.Total));
+        return (requeue
+                ? L["failed.requeueError", succeeded, total, action.Label]
+                : L["failed.deleteError", succeeded, total, action.Label])
             + SkippedText(result);
     }
 
-    private static string SkippedText(BulkJobActionResult result) => result.Skipped > 0
-        ? $" {result.Skipped:N0} {(result.Skipped == 1 ? "was" : "were")} skipped because {(result.Skipped == 1 ? "it" : "they")} had left Failed."
+    private string SkippedText(BulkJobActionResult result) => result.Skipped > 0
+        ? " " + L.Count("failed.skipped", result.Skipped, Number(result.Skipped))
         : "";
 
-    private static string ProgressText(GroupAction action, BulkJobActionResult progress)
-        => $"{(action.Kind == GroupActionKind.Requeue ? "Requeued" : "Deleted")} {progress.Processed:N0} of {progress.Total:N0}";
+    private string ProgressText(GroupAction action, BulkJobActionResult progress)
+        => action.Kind == GroupActionKind.Requeue
+            ? L["failed.requeuedProgress", Number(progress.Processed), Number(progress.Total)]
+            : L["failed.deletedProgress", Number(progress.Processed), Number(progress.Total)];
 
     private static int ProgressPercent(BulkJobActionResult progress)
         => progress.Total == 0 ? 0 : (int)(100L * progress.Processed / progress.Total);

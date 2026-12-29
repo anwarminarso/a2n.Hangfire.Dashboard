@@ -24,11 +24,11 @@
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
         <span role="status">@ProgressText(running, progress)</span>
         <div class="progress flex-grow-1" style="height: .5rem; min-width: 6rem;" role="progressbar"
-             aria-label="Progress" aria-valuemin="0" aria-valuemax="@progress.Total" aria-valuenow="@progress.Processed">
+             aria-label="@L["common.progress"]" aria-valuemin="0" aria-valuemax="@progress.Total" aria-valuenow="@progress.Processed">
             <div class="progress-bar" style="width: @ProgressPercent(progress)%"></div>
         </div>
         <button class="btn btn-outline-secondary btn-sm" disabled="@_groupActionCancelRequested" @onclick="CancelGroupAction">
-            <i class="bi bi-x-lg"></i> @(_groupActionCancelRequested ? "Stopping…" : "Cancel")
+            <i class="bi bi-x-lg"></i> @(_groupActionCancelRequested ? L["failed.stopping"] : L["common.cancel"])
         </button>
     </div>
 }
@@ -36,18 +36,18 @@ else if (_groupActionMessage is not null)
 {
     <div class="alert @_groupActionMessageClass alert-dismissible py-2 px-3 mb-2 small" role="status" data-testid="group-action-summary">
         @_groupActionMessage
-        <button type="button" class="btn-close py-2" aria-label="Close" @onclick="() => _groupActionMessage = null"></button>
+        <button type="button" class="btn-close py-2" aria-label="@L["common.close"]" @onclick="() => _groupActionMessage = null"></button>
     </div>
 }
 
 @if (_jobs is null)
 {
-    <p class="text-muted">Loading...</p>
+    <p class="text-muted">@L["common.loading"]</p>
 }
 else if (_jobs.Count == 0)
 {
     <EmptyState Icon="check-circle" Color="success"
-                Message="No failed jobs. Everything is running smoothly." />
+                Message="@L["jobs.noFailed"]" />
 }
 else
 {
@@ -56,10 +56,10 @@ else
             @if (!IsReadOnly)
             {
                 <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any() || GroupActionBusy)" @onclick="RequeueSelected">
-                    <i class="bi bi-arrow-repeat"></i> Requeue
+                    <i class="bi bi-arrow-repeat"></i> @L["common.requeue"]
                 </button>
                 <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any() || GroupActionBusy)" @onclick="ShowDeleteConfirm">
-                    <i class="bi bi-trash"></i> Delete
+                    <i class="bi bi-trash"></i> @L["common.delete"]
                 </button>
             }
             @if (ShowGroupActions)
@@ -67,12 +67,12 @@ else
                 <button class="btn btn-primary btn-sm" data-testid="requeue-all"
                         disabled="@(_selectedGroup is null || GroupActionBusy)"
                         @onclick="() => PrepareGroupAction(GroupActionKind.Requeue)">
-                    <i class="bi bi-arrow-repeat"></i> Requeue all
+                    <i class="bi bi-arrow-repeat"></i> @L["failed.requeueAll"]
                 </button>
                 <button class="btn btn-danger btn-sm" data-testid="delete-all"
                         disabled="@(_selectedGroup is null || GroupActionBusy)"
                         @onclick="() => PrepareGroupAction(GroupActionKind.Delete)">
-                    <i class="bi bi-trash"></i> Delete all
+                    <i class="bi bi-trash"></i> @L["failed.deleteAll"]
                 </button>
             }
         </div>
@@ -100,21 +100,13 @@ else
             <i class="bi bi-info-circle"></i>
             @if (_groups.UsesStoredFingerprints)
             {
-                <span>
-                    Exceptions are grouped from the latest @_groups.FallbackCount.ToString("N0") of
-                    @_groups.UnfingerprintedCount.ToString("N0") failed jobs that were not grouped when they failed, so
-                    counts are lower bounds. Registering <code>UseDashboardFailureFingerprintFilter()</code> on the
-                    Hangfire servers gives exact counts.
-                </span>
+                <span><TextWithCode Text="@L["failed.partialStored", _groups.FallbackCount.ToString("N0", L.Culture), _groups.UnfingerprintedCount.ToString("N0", L.Culture), TextWithCode.Marker]" Code="UseDashboardFailureFingerprintFilter()" /></span>
             }
             else
             {
                 @* This storage's provider fingerprints every job it reads, with or without the filter, so
                    registering the filter wouldn't help here. *@
-                <span>
-                    Exceptions are grouped from the latest @_groups.FallbackCount.ToString("N0") of
-                    @_groups.UnfingerprintedCount.ToString("N0") failed jobs, so counts are lower bounds.
-                </span>
+                <span>@L["failed.partial", _groups.FallbackCount.ToString("N0", L.Culture), _groups.UnfingerprintedCount.ToString("N0", L.Culture)]</span>
             }
         </p>
     }
@@ -127,7 +119,7 @@ else
                 {
                     @if (_groupsStatus == FailureGroupLoadStatus.Loading)
                     {
-                        <span class="text-muted small">Loading…</span>
+                        <span class="text-muted small">@L["common.loading"]</span>
                     }
                     else if (_groupsStatus == FailureGroupLoadStatus.TimedOut)
                     {
@@ -135,11 +127,11 @@ else
                     }
                     else if (_groupsStatus == FailureGroupLoadStatus.Failed)
                     {
-                        <span class="text-danger small">Exceptions could not be loaded.</span>
+                        <span class="text-danger small">@L["failed.exceptionsNotLoaded"]</span>
                     }
                     else
                     {
-                        <span class="small">No failed jobs with this exception.</span>
+                        <span class="small">@L["failed.noneWithException"]</span>
                     }
                 }
                 else
@@ -160,19 +152,19 @@ else
                             }
                             else
                             {
-                                <strong>Exception</strong>
+                                <strong>@L["column.exception"]</strong>
                             }
                         </div>
                         <div class="text-sm-end">
                             <span class="fw-semibold text-nowrap" data-testid="group-total">
-                                @CountText(_selectedGroup) failed @(_selectedGroup.Count == 1 ? "job" : "jobs")
+                                @L.Count("failed.count", _selectedGroup.Count, CountText(_selectedGroup))
                             </span>
                             @* Search matches the stored fingerprint, so it also finds the group's jobs that
                                were requeued and succeeded, or were deleted. The key is a current fingerprint
                                (prefix and hex digits only), so it needs no escaping. *@
                             <a class="d-block small text-nowrap" href="search?exception=@_selectedGroup.Fingerprint"
                                data-testid="search-exception">
-                                <i class="bi bi-search"></i> Search all jobs with this exception
+                                <i class="bi bi-search"></i> @L["failed.searchException"]
                             </a>
                             @* Search only matches stored fingerprints, and the Exception filter there leaves
                                such groups out. The link stays, since jobs of the group that were requeued or
@@ -180,7 +172,7 @@ else
                             @if (_groups.UsesStoredFingerprints && _selectedGroup.StoredCount == 0)
                             {
                                 <span class="d-block small text-body-secondary" data-testid="search-exception-hint">
-                                    These failures were recorded without <code>UseDashboardFailureFingerprintFilter()</code>, so Search may not find them.
+                                    <TextWithCode Text="@L["failed.searchHint", TextWithCode.Marker]" Code="UseDashboardFailureFingerprintFilter()" />
                                 </span>
                             }
                         </div>
@@ -195,11 +187,11 @@ else
         }
         else if (_groupJobsStatus == FailureGroupLoadStatus.Failed)
         {
-            <p class="small text-danger">The jobs could not be loaded.</p>
+            <p class="small text-danger">@L["failed.jobsNotLoaded"]</p>
         }
         else if (_groupJobsStatus == FailureGroupLoadStatus.Loading && _groupRows.Count == 0)
         {
-            <p class="text-muted">Loading...</p>
+            <p class="text-muted">@L["common.loading"]</p>
         }
         else if (_groupRows.Count > 0)
         {
@@ -212,7 +204,7 @@ else
                                     @if (!IsReadOnly)
                                     {
                                         <th style="width: 40px;">
-                                            <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                            <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                         </th>
                                     }
                                     <th>@L["column.id"]</th>
@@ -229,7 +221,7 @@ else
                                         {
                                             <td class="hf-cell-select">
                                                 <input type="checkbox" class="form-check-input" checked="@IsSelected(job.JobId)"
-                                                       @onchange="() => ToggleJob(job.JobId)" aria-label="Select job @job.JobId" />
+                                                       @onchange="() => ToggleJob(job.JobId)" aria-label="@L["common.selectJob", job.JobId]" />
                                             </td>
                                         }
                                         <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.JobId">@ShortenId(job.JobId)</a></td>
@@ -282,7 +274,7 @@ else
                                 @if (!IsReadOnly)
                                 {
                                     <th style="width: 40px;">
-                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                     </th>
                                 }
                                 <th>@L["column.id"]</th>
@@ -299,7 +291,7 @@ else
                                     {
                                         <td class="hf-cell-select">
                                             <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)"
-                                                   @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                   @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                         </td>
                                     }
                                     <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.Key">@ShortenId(job.Key)</a></td>
@@ -345,7 +337,7 @@ else
 }
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 
@@ -353,9 +345,9 @@ else
 {
     var requeue = pending.Kind == GroupActionKind.Requeue;
     <ConfirmModal Visible="true"
-                  Title="@(requeue ? "Confirm Requeue" : "Confirm Delete")"
+                  Title="@(requeue ? L["failed.confirmRequeueTitle"] : L["confirm.deleteTitle"])"
                   Message="@GroupActionConfirmMessage(pending)"
-                  ConfirmText="@(requeue ? "Requeue all" : "Delete all")"
+                  ConfirmText="@(requeue ? L["failed.requeueAll"] : L["failed.deleteAll"])"
                   ConfirmIcon="@(requeue ? "arrow-repeat" : "trash")"
                   ConfirmClass="@(requeue ? "btn-primary" : "btn-danger")"
                   OnConfirm="RunGroupAction"

@@ -24,8 +24,7 @@
             @L["title.queues"]
         </h2>
         <p class="text-body-secondary mb-0">
-            Pause individual queues to stop workers from picking up new jobs, or enable
-            maintenance mode to pause everything at once.
+            @L["queues.description"]
         </p>
     </div>
 
@@ -35,14 +34,14 @@
         {
             <button type="button" class="btn btn-warning d-inline-flex align-items-center gap-2" @onclick="DisableMaintenance">
                 <i class="bi bi-play-fill"></i>
-                <span>Disable maintenance mode</span>
+                <span>@L["queues.disableMaintenance"]</span>
             </button>
         }
         else
         {
             <button type="button" class="hf-maintenance-trigger" data-bs-toggle="modal" data-bs-target="#maintenanceModal">
                 <i class="bi bi-cone-striped"></i>
-                <span>Maintenance mode</span>
+                <span>@L["queues.maintenanceMode"]</span>
             </button>
         }
     }
@@ -69,8 +68,8 @@
 else if (_rows.Count == 0)
 {
     <EmptyState Icon="inbox" Color="secondary"
-                Message="No queues found."
-                Subtitle="Queues appear here once jobs are enqueued or a worker server is configured." />
+                Message="@L["jobs.noQueues"]"
+                Subtitle="@L["queues.emptyHint"]" />
 }
 else
 {
@@ -83,7 +82,7 @@ else
     <div class="hf-queue-summary mb-4">
         <div class="hf-queue-summary-item">
             <span class="hf-queue-summary-value">@total.ToString("N0")</span>
-            <span class="hf-queue-summary-label">@(total == 1 ? "Queue" : "Queues")</span>
+            <span class="hf-queue-summary-label">@L.Count("queues.count", total)</span>
         </div>
         <div class="hf-queue-summary-divider" aria-hidden="true"></div>
         <div class="hf-queue-summary-item">
@@ -91,40 +90,40 @@ else
                 <span class="hf-queue-summary-dot hf-queue-summary-dot--active" aria-hidden="true"></span>
                 @activeCount.ToString("N0")
             </span>
-            <span class="hf-queue-summary-label">Active</span>
+            <span class="hf-queue-summary-label">@L["queues.active"]</span>
         </div>
         <div class="hf-queue-summary-item">
             <span class="hf-queue-summary-value @(pausedCount > 0 ? "text-warning-emphasis" : "text-body-secondary")">
                 <span class="hf-queue-summary-dot hf-queue-summary-dot--paused" aria-hidden="true"></span>
                 @pausedCount.ToString("N0")
             </span>
-            <span class="hf-queue-summary-label">@(maintenance ? "Held (maintenance)" : "Paused")</span>
+            <span class="hf-queue-summary-label">@(maintenance ? L["queues.held"] : L["queues.paused"])</span>
         </div>
         <div class="hf-queue-summary-divider" aria-hidden="true"></div>
         <div class="hf-queue-summary-item">
             <span class="hf-queue-summary-value">@totalEnqueued.ToString("N0")</span>
-            <span class="hf-queue-summary-label">Jobs enqueued</span>
+            <span class="hf-queue-summary-label">@L["queues.jobsEnqueued"]</span>
         </div>
 
         @if (maintenance)
         {
             <div class="hf-queue-summary-status hf-queue-summary-status--maintenance">
                 <i class="bi bi-cone-striped"></i>
-                <span>Maintenance mode active</span>
+                <span>@L["maintenance.active"]</span>
             </div>
         }
         else if (pausedCount > 0)
         {
             <div class="hf-queue-summary-status hf-queue-summary-status--paused">
                 <i class="bi bi-pause-circle"></i>
-                <span>@pausedCount paused</span>
+                <span>@L["queues.pausedCount", pausedCount]</span>
             </div>
         }
         else
         {
             <div class="hf-queue-summary-status hf-queue-summary-status--ok">
                 <i class="bi bi-check-circle"></i>
-                <span>All queues running</span>
+                <span>@L["queues.allRunning"]</span>
             </div>
         }
     </div>
@@ -132,16 +131,16 @@ else
     @if (_rows.Count > 1)
     {
     <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
-        <label class="small text-body-secondary mb-0" for="queue-sort">Sort by</label>
+        <label class="small text-body-secondary mb-0" for="queue-sort">@L["queues.sortBy"]</label>
         <select id="queue-sort" class="form-select form-select-sm w-auto" @onchange="OnSortColumnChanged">
-            <option value="@QueueSortColumn.Name" selected="@(_sortColumn == QueueSortColumn.Name)">Name</option>
-            <option value="@QueueSortColumn.Enqueued" selected="@(_sortColumn == QueueSortColumn.Enqueued)">Enqueued</option>
-            <option value="@QueueSortColumn.Fetched" selected="@(_sortColumn == QueueSortColumn.Fetched)">Fetched</option>
+            <option value="@QueueSortColumn.Name" selected="@(_sortColumn == QueueSortColumn.Name)">@L["column.name"]</option>
+            <option value="@QueueSortColumn.Enqueued" selected="@(_sortColumn == QueueSortColumn.Enqueued)">@L["column.enqueued"]</option>
+            <option value="@QueueSortColumn.Fetched" selected="@(_sortColumn == QueueSortColumn.Fetched)">@L["column.fetched"]</option>
         </select>
         <button type="button" class="btn btn-sm btn-outline-secondary" id="queue-sort-direction"
                 @onclick="() => _sortDescending = !_sortDescending"
-                title="@(_sortDescending ? "Descending — click for ascending" : "Ascending — click for descending")"
-                aria-label="@(_sortDescending ? "Sorted descending" : "Sorted ascending")">
+                title="@(_sortDescending ? L["queues.descending"] : L["queues.ascending"])"
+                aria-label="@(_sortDescending ? L["queues.sortedDescending"] : L["queues.sortedAscending"])">
             <i class="bi @(_sortDescending ? "bi-sort-down" : "bi-sort-up")" aria-hidden="true"></i>
         </button>
     </div>
@@ -163,17 +162,17 @@ else
                         @if (maintenance)
                         {
                             <i class="bi bi-cone-striped"></i>
-                            <span>Maintenance</span>
+                            <span>@L["queues.maintenance"]</span>
                         }
                         else if (paused)
                         {
                             <i class="bi bi-pause-fill"></i>
-                            <span>Paused</span>
+                            <span>@L["queues.paused"]</span>
                         }
                         else
                         {
                             <i class="bi bi-check-circle-fill"></i>
-                            <span>Active</span>
+                            <span>@L["queues.active"]</span>
                         }
                     </span>
                 </div>
@@ -181,11 +180,11 @@ else
                 <div class="hf-queue-card-stats">
                     <div class="hf-queue-stat">
                         <span class="hf-queue-stat-value">@(q.Length?.ToString("N0") ?? "—")</span>
-                        <span class="hf-queue-stat-label">Enqueued</span>
+                        <span class="hf-queue-stat-label">@L["column.enqueued"]</span>
                     </div>
                     <div class="hf-queue-stat">
                         <span class="hf-queue-stat-value">@(q.Fetched?.ToString("N0") ?? "—")</span>
-                        <span class="hf-queue-stat-label">Fetched</span>
+                        <span class="hf-queue-stat-label">@L["column.fetched"]</span>
                     </div>
                 </div>
 
@@ -193,17 +192,17 @@ else
                     <span class="hf-queue-hint">
                         @if (maintenance)
                         {
-                            <text>Paused by maintenance mode</text>
+                            @L["queues.pausedByMaintenance"]
                         }
                         else if (paused)
                         {
                             @(Options.QueueOperations.Behavior == PausedJobBehavior.Reschedule
-                                ? $"Reschedules +{(int)Options.QueueOperations.RescheduleDelay.TotalSeconds}s while paused"
-                                : "Re-enqueues while paused")
+                                ? L["queues.reschedules", (int)Options.QueueOperations.RescheduleDelay.TotalSeconds]
+                                : L["queues.reenqueues"])
                         }
                         else
                         {
-                            <text>Accepting jobs</text>
+                            @L["queues.accepting"]
                         }
                     </span>
 
@@ -213,14 +212,14 @@ else
                         {
                             <button type="button" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1"
                                     @onclick="() => ResumeQueue(q.Name)">
-                                <i class="bi bi-play-fill"></i> Resume
+                                <i class="bi bi-play-fill"></i> @L["queues.resume"]
                             </button>
                         }
                         else
                         {
                             <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
                                     @onclick="() => PauseQueue(q.Name)">
-                                <i class="bi bi-pause-fill"></i> Pause
+                                <i class="bi bi-pause-fill"></i> @L["queues.pause"]
                             </button>
                         }
                     }
@@ -234,9 +233,8 @@ else
         <div class="alert alert-warning d-flex align-items-start gap-2 mt-3 mb-0" role="alert">
             <i class="bi bi-exclamation-triangle-fill mt-1"></i>
             <div>
-                <strong>Pausing has no effect yet.</strong>
-                Queues can be paused here, but the running worker servers are not enforcing it.
-                Ask your developer to enable the dashboard's queue-pause filter in the app configuration.
+                <strong>@L["queues.noEffect"]</strong>
+                @L["queues.noEffectHint"]
             </div>
         </div>
     }
@@ -249,21 +247,21 @@ else
             <div class="modal-header">
                 <h5 class="modal-title" id="maintenanceModalLabel">
                     <i class="bi bi-cone-striped text-warning me-2"></i>
-                    Enable maintenance mode
+                        @L["queues.enableMaintenance"]
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["common.close"]"></button>
             </div>
             <div class="modal-body">
-                <p>This will pause <strong>all queues</strong>. Workers will stop executing jobs and reschedule them while maintenance is active.</p>
+                <p>@L["queues.enableMaintenanceText"]</p>
                 <div class="mb-3">
-                    <label class="form-label">Reason (optional)</label>
-                    <input type="text" class="form-control" maxlength="200" @bind="_maintenanceReason" placeholder="e.g. DB migration, hotfix deploy"/>
+                    <label class="form-label">@L["queues.reason"]</label>
+                    <input type="text" class="form-control" maxlength="200" @bind="_maintenanceReason" placeholder="@L["queues.reasonPlaceholder"]"/>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L["common.cancel"]</button>
                 <button type="button" class="btn btn-warning" data-bs-dismiss="modal" @onclick="EnableMaintenance">
-                    Enable maintenance mode
+                        @L["queues.enableMaintenance"]
                 </button>
             </div>
         </div>

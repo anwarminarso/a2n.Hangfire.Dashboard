@@ -14,12 +14,12 @@
 
     @if (_jobs is null)
     {
-        <p class="text-muted">Loading...</p>
+        <p class="text-muted">@L["common.loading"]</p>
     }
     else if (_jobs.Count == 0)
     {
         <EmptyState Icon="cpu" Color="secondary"
-                    Message="No jobs are being processed right now." />
+                    Message="@L["jobs.noProcessing"]" />
     }
     else
     {
@@ -28,10 +28,10 @@
                 @if (!IsReadOnly)
                 {
                     <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="RequeueSelected">
-                        <i class="bi bi-arrow-repeat"></i> Requeue
+                        <i class="bi bi-arrow-repeat"></i> @L["common.requeue"]
                     </button>
                     <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                        <i class="bi bi-trash"></i> Delete
+                        <i class="bi bi-trash"></i> @L["common.delete"]
                     </button>
                 }
             </div>
@@ -47,7 +47,7 @@
                                 @if (!IsReadOnly)
                                 {
                                     <th style="width: 40px;">
-                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                     </th>
                                 }
                                 <th>@L["column.id"]</th>
@@ -70,7 +70,7 @@
                                             @if (isValid)
                                             {
                                                 <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)"
-                                                       @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                       @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                             }
                                         </td>
                                     }
@@ -78,16 +78,16 @@
                                         <a href="jobs/details/@job.Key">@ShortenId(job.Key)</a>
                                         @if (job.Value != null && !job.Value.InProcessingState)
                                         {
-                                            <i class="bi bi-question-circle text-warning ms-1" title="Job state has changed"></i>
+                                            <i class="bi bi-question-circle text-warning ms-1" title="@L["jobs.stateChanged"]"></i>
                                         }
                                     </td>
                                     @if (job.Value == null)
                                     {
-                                        <td class="hf-cell-primary" colspan="3"><em class="text-muted">Job expired</em></td>
+                                        <td class="hf-cell-primary" colspan="3"><em class="text-muted">@L["jobs.expired"]</em></td>
                                     }
                                     else if (!job.Value.InProcessingState)
                                     {
-                                        <td colspan="3" class="text-muted hf-cell-primary">Job state has changed</td>
+                                        <td colspan="3" class="text-muted hf-cell-primary">@L["jobs.stateChanged"]</td>
                                     }
                                     else
                                     {
@@ -97,7 +97,7 @@
                                             {
                                                 @* The name wraps as a block, so the warning sits beside it rather than above. *@
                                                 <div class="d-flex align-items-start gap-1">
-                                                    <i class="bi bi-exclamation-triangle text-warning" title="Server heartbeat timeout — job may be aborted"></i>
+                                                    <i class="bi bi-exclamation-triangle text-warning" title="@L["jobs.maybeAborted"]"></i>
                                                     <div><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></div>
                                                 </div>
                                             }
@@ -131,7 +131,7 @@
 </div>
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

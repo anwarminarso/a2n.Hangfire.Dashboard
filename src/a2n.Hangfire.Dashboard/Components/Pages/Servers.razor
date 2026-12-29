@@ -6,13 +6,13 @@
 
 @if (_servers is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_servers.Count == 0)
 {
     <EmptyState Icon="hdd-stack" Color="warning"
-                Message="No active servers found."
-                Subtitle="Jobs will not be processed until a server is started." />
+                Message="@L["servers.none"]"
+                Subtitle="@L["servers.noneHint"]" />
 }
 else
 {
@@ -67,7 +67,7 @@ else
                                     }
                                     else
                                     {
-                                        <span class="text-body-secondary">N/A</span>
+                                        <span class="text-body-secondary">@L["common.notAvailable"]</span>
                                     }
                                 </td>
                             </tr>
@@ -118,15 +118,5 @@ else
         return (DateTime.UtcNow - server.Heartbeat.Value).TotalMinutes < 2;
     }
 
-    private static string FormatRelativeTime(DateTime utcTime)
-    {
-        var diff = DateTime.UtcNow - utcTime;
-        return diff.TotalSeconds switch
-        {
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            < 86400 => $"{(int)diff.TotalHours}h ago",
-            _ => $"{(int)diff.TotalDays}d ago"
-        };
-    }
+    private string FormatRelativeTime(DateTime utcTime) => RelativeTimeText.Past(L, DateTime.UtcNow - utcTime);
 }

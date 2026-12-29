@@ -16,19 +16,19 @@
            (Req 4, 6) — the same gate that makes the /jobs/enqueue route return Not Found — and in
            read-only mode, where the builder can't enqueue (issue #73). *@
         <a class="btn btn-success btn-sm" href="jobs/enqueue">
-            <i class="bi bi-plus-lg"></i> Enqueue Job
+            <i class="bi bi-plus-lg"></i> @L["title.enqueueJob"]
         </a>
     }
 </div>
 
 @if (_queues is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_queues.Count == 0)
 {
     <EmptyState Icon="inbox" Color="secondary"
-                Message="No queues found." />
+                Message="@L["jobs.noQueues"]" />
 }
 else
 {
@@ -46,7 +46,7 @@ else
         {
             <li class="nav-item">
                 <a class="nav-link" href="jobs/fetched/@_activeQueue">
-                    Fetched <span class="badge bg-secondary ms-1">@_fetchedCount</span>
+                    @L["column.fetched"] <span class="badge bg-secondary ms-1">@_fetchedCount</span>
                 </a>
             </li>
         }
@@ -57,7 +57,7 @@ else
         @if (_jobs.Count == 0)
         {
             <EmptyState Icon="inbox" Color="secondary"
-                        Message="@($"No enqueued jobs in \"{_activeQueue}\" queue.")" />
+                        Message="@L["jobs.noEnqueued", _activeQueue]" />
         }
         else
         {
@@ -66,7 +66,7 @@ else
                     @if (!IsReadOnly)
                     {
                         <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                            <i class="bi bi-trash"></i> Delete
+                            <i class="bi bi-trash"></i> @L["common.delete"]
                         </button>
                     }
                 </div>
@@ -82,7 +82,7 @@ else
                                     @if (!IsReadOnly)
                                     {
                                         <th style="width: 40px;">
-                                            <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                            <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                         </th>
                                     }
                                     <th>@L["column.id"]</th>
@@ -100,11 +100,11 @@ else
                                         {
                                             <td class="hf-cell-select">
                                                 <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)"
-                                                       @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                       @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                             </td>
                                         }
                                         <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.Key">@ShortenId(job.Key)</a></td>
-                                        <td class="hf-cell-meta hf-col-p2" data-label="@L["column.state"]"><span class="badge bg-secondary">@(job.Value?.State ?? "N/A")</span></td>
+                                        <td class="hf-cell-meta hf-col-p2" data-label="@L["column.state"]"><span class="badge bg-secondary">@(job.Value?.State ?? L["common.notAvailable"])</span></td>
                                         <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></td>
                                         <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.enqueued"]">
                                             @if (job.Value?.EnqueuedAt.HasValue == true)
@@ -127,7 +127,7 @@ else
 }
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

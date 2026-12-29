@@ -23,8 +23,9 @@ The files are based on the translations of Hangfire's dashboard. Text that dashb
 has not been reviewed by native speakers yet, so corrections are welcome.
 
 > **Work in progress ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)).** Translated so far:
-> the menu, page and browser tab titles, table column headers, and shared components such as the pager, the confirm
-> dialog, relative times and the time range. The rest of the text on the pages is still English.
+> the menu, page and browser tab titles, table column headers, the shared components (pager, confirm dialog, relative
+> times, time range), and the Dashboard, Jobs, job details, Recurring, Retries, Queues and Servers pages. The text on the
+> Analytics, Heatmap, Job Builder, Search, Tags, Throttling and Audit pages, and the chart labels, are still English.
 
 ## One language for everyone
 
@@ -97,14 +98,15 @@ dashboard; a translation can put them in any order.
 ## What is not translated
 
 - **Your data:** job names, queues, tags, `DashboardTitle`, and the titles and groups of `NavigationLinks`.
-- **Stored and exported data:** Hangfire's state names, audit log entries and CSV exports stay the same in every language.
+- **Stored and exported data:** Hangfire's state names and reasons, health check descriptions, audit log entries and CSV exports stay the same in every language.
 - **Log and exception messages.**
 - **Number and date formats** outside translated sentences. They follow the host's culture, as before.
 
 ## Contribute a language
 
 1. Copy `src/a2n.Hangfire.Dashboard/Localization/en.json` to `<culture>.json`, for example `it.json`, and translate the
-   values. Keep the keys and the placeholders. Leave out what you can't translate yet.
+   values. Keep the keys and the placeholders. Leave out what you can't translate yet. A key that ends in `.one` is the
+   text for exactly one; leave it out if the other text also fits one.
 2. Run `dotnet test tests/a2n.Hangfire.Dashboard.Tests --filter "FullyQualifiedName~Localization"`. It checks the keys and
    placeholders of every file.
 

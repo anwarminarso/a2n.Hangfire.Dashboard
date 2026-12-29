@@ -1,0 +1,19 @@
+@*
+    A translated sentence with a piece of code in it. Languages put the code in different places, so
+    the text is fetched with Marker as the placeholder's argument, and the code is rendered there.
+*@
+@{
+    var parts = Text.Split(Marker, 2);
+}
+@parts[0]@if (parts.Length == 2)
+{<code>@Code</code>@parts[1]}
+
+@code {
+    /// <summary>Stands for the code in <see cref="Text"/>.</summary>
+    internal const char Marker = '\u0001';
+
+    /// <summary>The sentence, with <see cref="Marker"/> where the code goes.</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+}

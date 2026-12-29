@@ -10,14 +10,14 @@
 <div class="page-container">
     @if (_job is null && !_notFound)
     {
-        <p class="text-muted">Loading...</p>
+        <p class="text-muted">@L["common.loading"]</p>
     }
     else if (_notFound)
     {
         <div class="card text-center py-5">
             <span class="fs-1">🔍</span>
-            <p class="mt-2 mb-0">Job not found or expired.</p>
-            <p class="text-body-secondary">Job ID: @JobId</p>
+            <p class="mt-2 mb-0">@L["details.notFound"]</p>
+            <p class="text-body-secondary">@L["details.jobId", JobId]</p>
         </div>
     }
     else if (_job is not null)
@@ -29,7 +29,7 @@
         if (GetExpireAt() is { } expireAt)
         {
             <div class="alert @GetBannerAlertClass(topState) d-flex align-items-center" role="alert">
-                <strong>The job is @(topState?.ToLowerInvariant()).</strong>&nbsp;<span title="@expireAt.ToString("yyyy-MM-dd HH:mm:ss") UTC">@FormatExpiry(expireAt)</span>
+                <strong>@L["details.state", topState?.ToLowerInvariant()]</strong>&nbsp;<span title="@expireAt.ToString("yyyy-MM-dd HH:mm:ss") UTC">@FormatExpiry(expireAt)</span>
             </div>
         }
 
@@ -55,7 +55,7 @@
         {
             <div class="card mb-3">
                 <div class="card-header">
-                    <h6 class="mb-0">Parameters</h6>
+                    <h6 class="mb-0">@L["details.parameters"]</h6>
                 </div>
                 <div class="card-body p-0">
                     <table class="table table-sm mb-0">
@@ -78,10 +78,10 @@
         {
             <div class="d-flex gap-2 mb-3 justify-content-end">
                 <button class="btn btn-outline-secondary btn-sm" @onclick="Requeue" disabled="@_actionInProgress">
-                    <i class="bi bi-arrow-counterclockwise"></i> Requeue
+                    <i class="bi bi-arrow-counterclockwise"></i> @L["common.requeue"]
                 </button>
                 <button class="btn btn-danger btn-sm" @onclick="ShowDeleteConfirm" disabled="@_actionInProgress">
-                    <i class="bi bi-trash"></i> Delete
+                    <i class="bi bi-trash"></i> @L["common.delete"]
                 </button>
             </div>
         }
@@ -89,17 +89,17 @@
         @* State Section *@
         var retrySummary = Helpers.RetrySummary.FromHistory(_job);
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 gap-2">
-            <h6 class="fw-semibold mb-0">State History</h6>
+            <h6 class="fw-semibold mb-0">@L["details.stateHistory"]</h6>
             @if (retrySummary.ShouldDisplay)
             {
                 <div class="hf-retry-summary small">
                     <i class="bi bi-arrow-repeat @(retrySummary.AllSameException && retrySummary.RetryCount >= 3 ? "text-warning" : "text-body-secondary")"></i>
-                    <span class="fw-semibold ms-1">@(retrySummary.RetryCount == 1 ? "Retried once" : $"Retried {retrySummary.RetryCount} times")</span>
+                    <span class="fw-semibold ms-1">@L.Count("details.retried", retrySummary.RetryCount)</span>
                     @if (retrySummary.DistinctExceptionTypes.Count > 0)
                     {
                         <span class="text-body-secondary"> · </span>
                         <span class="text-body-secondary"
-                              title="@retrySummary.GetExceptionTooltip()">@retrySummary.GetExceptionPhrase()</span>
+                              title="@retrySummary.GetExceptionTooltip()">@retrySummary.GetExceptionPhrase(L)</span>
                     }
                 </div>
             }
@@ -116,7 +116,7 @@
                                     @if (attemptIndex.TryGetValue(state, out var attemptNum))
                                     {
                                         <span class="badge text-bg-secondary ms-2 align-middle hf-attempt-badge"
-                                              title="Attempt @attemptNum of @retrySummary.RetryCount">#@attemptNum</span>
+                                              title="@L["details.attempt", attemptNum, retrySummary.RetryCount]">#@attemptNum</span>
                                     }
                                 </span>
                                 <small class="text-body-secondary"><RelativeTime UtcTime="@state.CreatedAt" /></small>
@@ -136,14 +136,14 @@
                                         @if (state.Data.TryGetValue("Latency", out var latency))
                                         {
                                             <div class="col-auto">
-                                                <span class="text-body-secondary small">Latency:</span>
+                                                <span class="text-body-secondary small">@L["column.latency"]:</span>
                                                 <span class="small fw-semibold">@FormatDuration(latency)</span>
                                             </div>
                                         }
                                         @if (state.Data.TryGetValue("PerformanceDuration", out var perfDuration))
                                         {
                                             <div class="col-auto">
-                                                <span class="text-body-secondary small">Duration:</span>
+                                                <span class="text-body-secondary small">@L["column.duration"]:</span>
                                                 <span class="small fw-semibold">@FormatDuration(perfDuration)</span>
                                             </div>
                                         }
@@ -163,7 +163,7 @@
                                         @if (state.Data.TryGetValue("ExceptionDetails", out var exDetails))
                                         {
                                             <details class="mt-1">
-                                                <summary class="small text-danger">Stack Trace</summary>
+                                                <summary class="small text-danger">@L["details.stackTrace"]</summary>
                                                 <pre class="hf-stacktrace mt-1 mb-0">@((MarkupString)FormatStackTrace(exDetails))</pre>
                                             </details>
                                         }
@@ -175,15 +175,15 @@
                                     <div class="row g-2 mb-2">
                                         @if (state.Data.TryGetValue("ServerId", out var serverId))
                                         {
-                                            <div class="col-auto">
-                                                <span class="text-body-secondary small">Server:</span>
+                                            <div class="col-auto" dir="auto">
+                                                <span class="text-body-secondary small">@L["column.server"]:</span>
                                                 <span class="small fw-semibold"><ServerLabel FullId="@serverId" /></span>
                                             </div>
                                         }
                                         @if (state.Data.TryGetValue("WorkerId", out var workerId))
                                         {
-                                            <div class="col-auto">
-                                                <span class="text-body-secondary small">Worker:</span>
+                                            <div class="col-auto" dir="auto">
+                                                <span class="text-body-secondary small">@L["details.worker"]:</span>
                                                 <span class="small fw-semibold"><WorkerLabel FullId="@workerId" /></span>
                                             </div>
                                         }
@@ -220,7 +220,7 @@
                                             <div class="hf-console-collapsible-inline">
                                                 <button class="hf-console-collapsible-header" @onclick="() => ToggleSessionByKey(sessionKey)">
                                                     <span class="hf-console-collapsible-icon">@(isExpanded ? "▼" : "▶")</span>
-                                                    <span class="hf-console-collapsible-title">Show console output</span>
+                                                    <span class="hf-console-collapsible-title">@L["details.showConsole"]</span>
                                                 </button>
                                                 @if (isExpanded)
                                                 {
@@ -241,7 +241,7 @@
                                         @if (state.Data.TryGetValue("EnqueueAt", out var enqueueAt))
                                         {
                                             <div class="col-auto">
-                                                <span class="text-body-secondary small">Enqueue at:</span>
+                                                <span class="text-body-secondary small">@L["details.enqueueAt"]:</span>
                                                 <span class="small fw-semibold">@enqueueAt</span>
                                             </div>
                                         }
@@ -267,7 +267,7 @@
 </div>
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete job #{JobId}?")"
+              Message="@L["jobs.confirmDeleteOne", JobId]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 
@@ -343,7 +343,7 @@
 
     private string GetJobTitle()
     {
-        if (_job is null) return $"Job #{JobId}";
+        if (_job is null) return L["title.jobDetails", JobId];
         return Helpers.JobNameHelper.GetDisplayName(_job.Job, _job.InvocationData);
     }
 
@@ -376,25 +376,19 @@
         return null;
     }
 
-    private static string FormatExpiry(DateTime expireAtUtc)
+    private string FormatExpiry(DateTime expireAtUtc)
     {
         var remaining = expireAtUtc - DateTime.UtcNow;
-        if (remaining.TotalMinutes < 1) return "It will be removed automatically soon.";
-        return $"It will be removed automatically in {FormatRemaining(remaining)}.";
-    }
+        if (remaining.TotalMinutes < 1) return L["details.removedSoon"];
 
-    // Rounded to the nearest unit, so a fresh 5-day expiration reads "5 days" and not "4 days"
-    // (the banner's tooltip has the exact time). Days from 48 hours up: 36 hours reads "36 hours".
-    private static string FormatRemaining(TimeSpan remaining)
-    {
+        // Rounded to the nearest unit, so a fresh 5-day expiration reads "5 days" and not "4 days"
+        // (the banner's tooltip has the exact time). Days from 48 hours up: 36 hours reads "36 hours".
         var minutes = (int)Math.Round(remaining.TotalMinutes);
-        if (minutes < 60) return Plural(minutes, "minute");
+        if (minutes < 60) return L.Count("details.removedInMinutes", minutes);
         var hours = (int)Math.Round(remaining.TotalHours);
-        if (hours < 48) return Plural(hours, "hour");
-        return $"{(int)Math.Round(remaining.TotalDays)} days";
+        if (hours < 48) return L.Count("details.removedInHours", hours);
+        return L["details.removedInDays", (int)Math.Round(remaining.TotalDays)];
     }
-
-    private static string Plural(int count, string unit) => count == 1 ? $"1 {unit}" : $"{count} {unit}s";
 
     private static string GetBannerAlertClass(string? stateName) => stateName switch
     {
@@ -511,18 +505,6 @@
 
     private static string TruncateValue(string value) =>
         value.Length > 100 ? value[..100] + "…" : value;
-
-    private static string FormatRelativeTime(DateTime utcTime)
-    {
-        var diff = DateTime.UtcNow - utcTime;
-        return diff.TotalSeconds switch
-        {
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            < 86400 => $"{(int)diff.TotalHours}h ago",
-            _ => $"{(int)diff.TotalDays}d ago"
-        };
-    }
 
     public void Dispose()
     {

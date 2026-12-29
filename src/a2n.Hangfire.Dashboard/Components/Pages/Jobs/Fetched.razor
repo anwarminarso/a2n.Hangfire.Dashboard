@@ -12,20 +12,20 @@
 
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="jobs/enqueued">Queues</a></li>
+            <li class="breadcrumb-item"><a href="jobs/enqueued">@L["title.queues"]</a></li>
             <li class="breadcrumb-item"><a href="jobs/enqueued/@QueueName">@QueueName</a></li>
-            <li class="breadcrumb-item active">Fetched</li>
+            <li class="breadcrumb-item active">@L["column.fetched"]</li>
         </ol>
     </nav>
 
     @if (_jobs is null)
     {
-        <p class="text-muted">Loading...</p>
+        <p class="text-muted">@L["common.loading"]</p>
     }
     else if (_jobs.Count == 0)
     {
         <EmptyState Icon="inbox" Color="secondary"
-                    Message="No fetched jobs in this queue." />
+                    Message="@L["jobs.noFetched"]" />
     }
     else
     {
@@ -34,10 +34,10 @@
                 @if (!IsReadOnly)
                 {
                     <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="RequeueSelected">
-                        <i class="bi bi-arrow-repeat"></i> Requeue
+                        <i class="bi bi-arrow-repeat"></i> @L["common.requeue"]
                     </button>
                     <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                        <i class="bi bi-trash"></i> Delete
+                        <i class="bi bi-trash"></i> @L["common.delete"]
                     </button>
                 }
             </div>
@@ -53,7 +53,7 @@
                                 @if (!IsReadOnly)
                                 {
                                     <th style="width: 40px;">
-                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                     </th>
                                 }
                                 <th>@L["column.id"]</th>
@@ -75,7 +75,7 @@
                                             @if (job.Value != null)
                                             {
                                                 <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)"
-                                                       @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                       @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                             }
                                         </td>
                                     }
@@ -84,11 +84,11 @@
                                     </td>
                                     @if (job.Value == null)
                                     {
-                                        <td class="hf-cell-primary" colspan="3"><em class="text-muted">Job expired</em></td>
+                                        <td class="hf-cell-primary" colspan="3"><em class="text-muted">@L["jobs.expired"]</em></td>
                                     }
                                     else
                                     {
-                                        <td class="hf-cell-meta hf-col-p2" data-label="@L["column.state"]"><span class="badge bg-secondary">@(job.Value.State ?? "N/A")</span></td>
+                                        <td class="hf-cell-meta hf-col-p2" data-label="@L["column.state"]"><span class="badge bg-secondary">@(job.Value.State ?? L["common.notAvailable"])</span></td>
                                         <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Job="@job.Value?.Job" InvocationData="@job.Value?.InvocationData" /></td>
                                         <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.fetched"]">
                                             @if (job.Value!.FetchedAt.HasValue)
@@ -111,7 +111,7 @@
 </div>
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

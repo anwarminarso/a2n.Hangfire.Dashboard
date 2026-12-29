@@ -30,7 +30,7 @@ namespace a2n.Hangfire.Dashboard.Tests;
 public class LocalizationTests
 {
     private static readonly Regex Placeholder = new(@"\{(\d+)\}");
-    private static readonly Regex KeyInSource = new(@"\bl?L?\[""([a-zA-Z0-9.]+)""|new\(""(timeRange\.\w+)""");
+    private static readonly Regex KeyInSource = new(@"\bl?L?(?:\[|\.Count\()""([a-zA-Z0-9.]+)""|new\(""(timeRange\.\w+)""");
 
     private sealed class AllowAllFilter : IDashboardAuthorizationFilter
     {
@@ -87,18 +87,26 @@ public class LocalizationTests
             root = Path.GetDirectoryName(root);
         Assert.NotNull(root);
 
-        var used = new[] { "Components", "Helpers" }
+        var sources = new[] { "Components", "Helpers" }
             .SelectMany(d => Directory.EnumerateFiles(
                 Path.Combine(root, "src", "a2n.Hangfire.Dashboard", d), "*.*", SearchOption.AllDirectories))
             .Where(f => f.EndsWith(".razor") || f.EndsWith(".cs"))
-            .SelectMany(f => KeyInSource.Matches(File.ReadAllText(f)))
+            .Select(File.ReadAllText)
+            .ToList();
+        var used = sources
+            .SelectMany(s => KeyInSource.Matches(s))
             .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
             .Where(k => k.Contains('.'))
             .ToHashSet();
         var english = DashboardLocalizer.GetBuiltIn("en").Keys.ToHashSet();
 
         Assert.Empty(used.Except(english));
-        Assert.Empty(english.Except(used));
+
+        // A key can also be chosen first and looked up later. "x.one" is the singular of "x", see DashboardLocalizer.Count.
+        const string one = ".one";
+        Assert.Empty(english.Except(used)
+            .Where(k => !(k.EndsWith(one) && english.Contains(k[..^one.Length])))
+            .Where(k => !sources.Any(s => s.Contains($"\"{k}\""))));
     }
 
     /// <summary>Column headers, their labels on phones and browser tab titles go through the localizer.</summary>
@@ -191,6 +199,23 @@ public class LocalizationTests
         var l = DashboardLocalizer.Create(With("it", ("table.sortBy", text)), "it");
 
         Assert.Equal("Sort by Name", l["table.sortBy", "Name"]);
+    }
+
+    [Theory]
+    [InlineData("en", 1, "1 server")]
+    [InlineData("en", 2, "2 servers")]
+    [InlineData("en", 0, "0 servers")]
+    [InlineData("it", 1, "1 di server")] // no singular of its own: never the English one
+    public void Count_UsesTheSingular_OnlyIfTheLanguageHasIt(string culture, int count, string expected)
+    {
+        var options = With("it", ("test.servers", "{0} di server"));
+        options.Translations["en"] = new Dictionary<string, string>
+        {
+            ["test.servers"] = "{0} servers",
+            ["test.servers.one"] = "{0} server",
+        };
+
+        Assert.Equal(expected, DashboardLocalizer.Create(options, culture).Count("test.servers", count, count));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -286,6 +311,18 @@ public class LocalizationTests
         Assert.Equal(["Batal", "Hapus"], cut.FindAll(".modal-footer button").Select(b => b.TextContent.Trim()));
     }
 
+    [Theory]
+    [InlineData("Register \u0001 on the servers", "Register <code>&lt;Filter&gt;</code> on the servers")]
+    [InlineData("\u0001 registrieren", "<code>&lt;Filter&gt;</code> registrieren")]
+    [InlineData("No code <here>", "No code &lt;here&gt;")]
+    public void TextWithCode_PutsTheCodeWhereTheLanguageWantsIt(string text, string expected)
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<TextWithCode>(p => p.Add(c => c.Text, text).Add(c => c.Code, "<Filter>"));
+
+        Assert.Equal(expected, cut.Markup.Trim());
+    }
+
     [Fact]
     public void HostMenu_TranslatesOnlyTheDefaultGroupTitle()
     {
@@ -328,6 +365,17 @@ public class LocalizationTests
 
         Assert.Equal(title, page.QuerySelector("h2").TextContent.Trim());
         Assert.Equal(title, page.Title);
+    }
+
+    [Theory]
+    [InlineData("id", "servers", "Tidak ada server aktif.")]
+    [InlineData("en", "servers", "No active servers found.")]
+    public async Task PageBody_IsTranslated(string culture, string path, string text)
+    {
+        var page = await GetAsync($"/hangfire/{path}",
+            new DashboardLocalizationOptions { DefaultCulture = culture }, culture);
+
+        Assert.Contains(text, page.Body.TextContent);
     }
 
     [Fact]

@@ -11,13 +11,13 @@
 
 @if (_jobIds is null)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_jobIds.Count == 0)
 {
     <EmptyState Icon="arrow-clockwise" Color="secondary"
-                Message="No jobs in retry."
-                Subtitle="Jobs scheduled for retry after failure will appear here." />
+                Message="@L["jobs.noRetries"]"
+                Subtitle="@L["jobs.noRetriesHint"]" />
 }
 else
 {
@@ -26,10 +26,10 @@ else
             @if (!IsReadOnly)
             {
                 <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="EnqueueSelected">
-                    <i class="bi bi-arrow-repeat"></i> Enqueue
+                    <i class="bi bi-arrow-repeat"></i> @L["common.enqueue"]
                 </button>
                 <button class="btn btn-danger btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="ShowDeleteConfirm">
-                    <i class="bi bi-trash"></i> Delete
+                    <i class="bi bi-trash"></i> @L["common.delete"]
                 </button>
             }
         </div>
@@ -44,7 +44,7 @@ else
                         <tr>
                             @if (!IsReadOnly)
                             {
-                                <th style="width: 40px;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" /></th>
+                                <th style="width: 40px;"><input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" /></th>
                             }
                             <th>@L["column.id"]</th>
                             <th class="hf-col-p3">@L["column.state"]</th>
@@ -63,14 +63,14 @@ else
                                 @if (!IsReadOnly)
                                 {
                                     <td class="hf-cell-select">
-                                        <input type="checkbox" class="form-check-input" checked="@IsSelected(jobId)" @onchange="() => ToggleJob(jobId)" aria-label="Select job @jobId" />
+                                        <input type="checkbox" class="form-check-input" checked="@IsSelected(jobId)" @onchange="() => ToggleJob(jobId)" aria-label="@L["common.selectJob", jobId]" />
                                     </td>
                                 }
                                 <td class="hf-cell-title hf-nowrap">
                                     <a href="jobs/details/@jobId" class="font-monospace">@ShortenId(jobId)</a>
                                 </td>
                                 <td class="hf-cell-meta hf-col-p3" data-label="@L["column.state"]"><span class="badge bg-secondary">@(info.state ?? "Scheduled")</span></td>
-                                <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Name="@(info.jobName ?? "Unknown")" ArgumentsText="@(info.jobArgs ?? "")" /></td>
+                                <td class="hf-job-cell hf-cell-primary"><JobNameDisplay Name="@(info.jobName ?? L["common.unknown"])" ArgumentsText="@(info.jobArgs ?? "")" /></td>
                                 <td class="text-body-secondary hf-cell-meta hf-col-p1" data-label="@L["column.reason"]">@(info.reason ?? "")</td>
                                 <td class="text-end hf-cell-meta hf-nowrap" data-label="@L["column.retry"]">
                                     @if (info.retryAt.HasValue)
@@ -97,7 +97,7 @@ else
 }
 
 <ConfirmModal Visible="@_showDeleteConfirm"
-              Message="@($"Are you sure you want to delete {_selectedJobs.Count} selected job(s)?")"
+              Message="@L["jobs.confirmDelete", _selectedJobs.Count]"
               OnConfirm="ConfirmDelete"
               OnCancel="CancelDelete" />
 

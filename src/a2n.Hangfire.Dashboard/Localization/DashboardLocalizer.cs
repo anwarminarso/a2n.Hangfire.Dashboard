@@ -98,6 +98,24 @@ public sealed class DashboardLocalizer
         }
     }
 
+    /// <summary>
+    /// The text for <paramref name="count"/> things: <c>key.one</c> for exactly one when the language
+    /// has it, else <paramref name="key"/>. The placeholders get <paramref name="args"/>, or the count
+    /// when there are none.
+    /// </summary>
+    internal string Count(string key, long count, params object?[] args)
+    {
+        if (args.Length == 0)
+            args = [count];
+
+        // From the first source that has the text at all: English has a singular for every counted
+        // text, and it must not win over a translation that needs none.
+        var singular = key + ".one";
+        var hasSingular = count == 1
+            && _sources.FirstOrDefault(s => s.ContainsKey(key) || s.ContainsKey(singular))?.ContainsKey(singular) == true;
+        return this[hasSingular ? singular : key, args];
+    }
+
     /// <summary>The localizer for <paramref name="culture"/>, or for the default language when it isn't available.</summary>
     internal static DashboardLocalizer Create(DashboardLocalizationOptions? options, string? culture)
     {

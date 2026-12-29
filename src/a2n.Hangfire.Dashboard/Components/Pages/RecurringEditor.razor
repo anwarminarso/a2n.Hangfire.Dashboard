@@ -112,7 +112,7 @@
         {
             // A user-defined argument that genuinely cannot be serialized: surface the reason and
             // fall back to an empty form rather than crashing the edit page (Req 3.5).
-            _loadError = "The stored arguments could not be interpreted as valid parameter JSON: " + ex.Message;
+            _loadError = L["recurring.invalidArguments", ex.Message];
             return "[]";
         }
     }

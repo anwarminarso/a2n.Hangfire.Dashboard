@@ -12,12 +12,12 @@
 
     @if (_jobs is null)
     {
-        <p class="text-muted">Loading...</p>
+        <p class="text-muted">@L["common.loading"]</p>
     }
     else if (_jobs.Count == 0)
     {
         <EmptyState Icon="trophy" Color="secondary"
-                    Message="No succeeded jobs recorded yet." />
+                    Message="@L["jobs.noSucceeded"]" />
     }
     else
     {
@@ -26,7 +26,7 @@
                 @if (!IsReadOnly)
                 {
                     <button class="btn btn-primary btn-sm" disabled="@(!_selectedJobs.Any())" @onclick="RequeueSelected">
-                        <i class="bi bi-arrow-repeat"></i> Requeue
+                        <i class="bi bi-arrow-repeat"></i> @L["common.requeue"]
                     </button>
                 }
             </div>
@@ -42,7 +42,7 @@
                                 @if (!IsReadOnly)
                                 {
                                     <th style="width: 40px;">
-                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="Select all" />
+                                        <input type="checkbox" class="form-check-input" checked="@_selectAll" @onchange="ToggleAll" aria-label="@L["common.selectAll"]" />
                                     </th>
                                 }
                                 <th>@L["column.id"]</th>
@@ -61,7 +61,7 @@
                                     {
                                         <td class="hf-cell-select">
                                             <input type="checkbox" class="form-check-input" checked="@IsSelected(job.Key)"
-                                                   @onchange="() => ToggleJob(job.Key)" aria-label="Select job @job.Key" />
+                                                   @onchange="() => ToggleJob(job.Key)" aria-label="@L["common.selectJob", job.Key]" />
                                         </td>
                                     }
                                     <td class="font-monospace hf-cell-title hf-nowrap"><a href="jobs/details/@job.Key">@ShortenId(job.Key)</a></td>
