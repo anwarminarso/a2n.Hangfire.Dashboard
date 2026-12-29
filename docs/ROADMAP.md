@@ -480,10 +480,11 @@ The Integrations and Customization milestones move to v2.7 and v2.8. Notes elsew
 **Goal**: Make the dashboard fit each team's branding and tenancy needs.
 
 - [x] **Custom menu entries and host pages** ([#123](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/123)) — `DashboardUIOptions.NavigationLinks` adds menu entries to host URLs, and `DashboardUIOptions.AdditionalAssemblies` routes the host's own Razor components inside the dashboard with its layout, theme and authorization; the replacement for the classic dashboard's `NavigationMenu.Items` and `DashboardRoutes.Routes.AddRazorPage`. ✅ **Done ahead of v2.8** (Unreleased, see [Custom pages and menu entries](features/custom-pages.md))
-- [ ] **Languages (i18n)** ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)) — `DashboardUIOptions.Localization` chooses the language per host or per user; English and Indonesian built in, one JSON file per language (see [Languages](features/localization.md))
+- [ ] **Languages (i18n)** ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)) — `DashboardUIOptions.Localization` chooses the language per host or per user, by default the request's UI culture; the languages of Hangfire's own dashboard and Indonesian built in, one JSON file per language (see [Languages](features/localization.md))
   - [x] Foundation: menu, header, page titles and shared components
   - [ ] Text of the pages: Jobs, Recurring and Queues, Analytics, Heatmap, Job Builder and Search
   - [ ] Chart and heatmap labels drawn by JavaScript
+  - [ ] Right-to-left layout for Persian
 - [ ] White-label theming (custom colors via Bootstrap CSS variables, logo upload via `DashboardUIOptions`)
 - [ ] Hide/show built-in pages via options (e.g., disable Analytics for tenants without metrics provider)
 - [ ] Saved views — filter + sort + columns saved as named views per user, pinnable to sidebar

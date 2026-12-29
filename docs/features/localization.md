@@ -2,8 +2,25 @@
 
 Back to the [README](../../README.md).
 
-The dashboard is in English unless you change it. English (`en`) and Indonesian (`id`) are built in, and you can add
-other languages.
+The dashboard uses the UI culture of the page request (`CultureInfo.CurrentUICulture`), like Hangfire's own dashboard:
+what `UseRequestLocalization` chose, or else the culture of the server. A host that already localizes Hangfire's dashboard
+doesn't have to change anything. When the language isn't available, the dashboard is in English.
+
+Built in are the languages of Hangfire's dashboard, and Indonesian:
+
+| Code | Language | Code | Language |
+|---|---|---|---|
+| `en` | English | `nl` | Dutch |
+| `ca` | Catalan | `pt` | Portuguese (also `pt-PT`) |
+| `de` | German | `pt-BR` | Portuguese (Brazil) |
+| `es` | Spanish | `ru` | Russian |
+| `fa` | Persian (left-to-right layout) | `sv` | Swedish |
+| `fr` | French | `tr` | Turkish |
+| `id` | Indonesian | `zh` | Chinese (Simplified) |
+| `nb` | Norwegian Bokmål (also `no`) | `zh-TW` | Chinese (Traditional, also `zh-Hant`, `zh-HK`, `zh-MO`) |
+
+The files are based on the translations of Hangfire's dashboard. Text that dashboard doesn't have was newly translated and
+has not been reviewed by native speakers yet, so corrections are welcome.
 
 > **Work in progress ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)).** Translated so far:
 > the menu, the header and page titles, and shared components such as the pager, the confirm dialog, relative times and
@@ -20,26 +37,24 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
 });
 ```
 
-A `DefaultCulture` that isn't available throws an `ArgumentException` at startup.
+Use `"en"` to keep the dashboard in English whatever the culture of the request is. A `DefaultCulture` that isn't available throws
+an `ArgumentException` at startup.
 
 ## A language per user
 
-`CultureSelector` gets the HTTP request of a page load and returns a culture name, or null for the default:
+`CultureSelector` gets the HTTP request of a page load and returns a culture name, or null for the default.
+Request localization needs no selector; use one when the language comes from somewhere else:
 
 ```csharp
 // From a claim of the signed-in user
 CultureSelector = context => context.User.FindFirst("locale")?.Value,
-
-// From ASP.NET Core's request localization (cookie, query string, Accept-Language).
-// Call app.UseRequestLocalization(...) before app.UseHangfireDashboardUI(...).
-CultureSelector = context =>
-    context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture.Name,
 ```
 
-- It runs once per page load. An open tab keeps its language until it is reloaded.
+- Call `app.UseRequestLocalization(...)` before `app.UseHangfireDashboardUI(...)` when you use it.
+- The selector runs once per page load. An open tab keeps its language until it is reloaded.
 - A region falls back to its language (`id-ID` to `id`), and a language that isn't available to `DefaultCulture`, so it is
   safe to return what the browser sent.
-- If it throws, the page uses `DefaultCulture` and a warning is logged.
+- If it throws, the page uses the default and a warning is logged.
 
 ## Add a language or change a text
 
@@ -49,13 +64,12 @@ shown in English:
 ```csharp
 Localization = new DashboardLocalizationOptions
 {
-    DefaultCulture = "fr",
     Translations =
     {
-        ["fr"] = new Dictionary<string, string>
+        ["it"] = new Dictionary<string, string>
         {
-            ["nav.enqueued"] = "En file d'attente",
-            ["pager.showing"] = "{0} à {1} sur {2}",
+            ["nav.enqueued"] = "In coda",
+            ["pager.showing"] = "Da {0} a {1} di {2}",
         },
         // Also changes built-in text
         ["en"] = new Dictionary<string, string> { ["nav.servers"] = "Workers" },
@@ -89,11 +103,11 @@ dashboard; a translation can put them in any order.
 
 ## Contribute a language
 
-1. Copy `src/a2n.Hangfire.Dashboard/Localization/en.json` to `<culture>.json`, for example `fr.json`, and translate the
+1. Copy `src/a2n.Hangfire.Dashboard/Localization/en.json` to `<culture>.json`, for example `it.json`, and translate the
    values. Keep the keys and the placeholders. Leave out what you can't translate yet.
 2. Run `dotnet test tests/a2n.Hangfire.Dashboard.Tests --filter "FullyQualifiedName~Localization"`. It checks the keys and
    placeholders of every file.
 
 New text in the dashboard's own components goes into `en.json` and is read with `@L["key"]` in a component that inherits
-`DashboardComponentBase`. Don't use `CultureInfo.CurrentUICulture` or `IStringLocalizer` there: realtime updates and shared
+`DashboardComponentBase`. The UI culture is read once, when the page loads. Don't use `CultureInfo.CurrentUICulture` or `IStringLocalizer` there: realtime updates and shared
 timers render a component with the caller's culture, which can be another user's.

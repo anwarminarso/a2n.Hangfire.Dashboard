@@ -58,12 +58,16 @@ package (10.0.12), served only when the host application doesn't serve its own.
 ================================================================================
 
 Hangfire
-Copyright (c) 2013-2024 Hangfire OÜ
+Copyright (c) 2013-2026 Hangfire OÜ
 Licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0)
 https://github.com/HangfireIO/Hangfire/blob/main/LICENSE.md
 
 Note: This project uses Hangfire as a runtime dependency via NuGet package
-reference. It does not modify or redistribute Hangfire source code.
+reference. The language files in src/a2n.Hangfire.Dashboard/Localization/ (except
+en.json and id.json) are based on the translations of Hangfire's dashboard
+(src/Hangfire.Core/Dashboard/Content/resx/), contributed by the Hangfire community:
+terms were taken over or corrected, and text that dashboard doesn't have was added.
+No other Hangfire source code is redistributed.
 
 ================================================================================
 

@@ -21,9 +21,19 @@ public sealed class DashboardLocalizer
     internal const string LoggerCategory = "a2n.Hangfire.Dashboard.Localization";
     private const string ResourcePrefix = "a2n.Hangfire.Dashboard.Localization.";
 
+    // Names of the same language that dropping the region doesn't lead to.
+    private static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["zh-Hant"] = "zh-TW",
+        ["zh-HK"] = "zh-TW",
+        ["zh-MO"] = "zh-TW",
+        ["no"] = "nb",
+    };
+
     private static readonly Lazy<FrozenDictionary<string, FrozenDictionary<string, string>>> BuiltIn = new(LoadBuiltIn);
 
-    // Searched in order: the host's text and the built-in text of the language, then of English.
+    // Searched in order: the host's text and the built-in text of the language, of the language
+    // without its region, then of English.
     private readonly IReadOnlyList<IReadOnlyDictionary<string, string>> _sources;
 
     private DashboardLocalizer(string cultureName, IReadOnlyList<IReadOnlyDictionary<string, string>> sources)
@@ -94,16 +104,15 @@ public sealed class DashboardLocalizer
         var name = Match(options, culture) ?? Match(options, options?.DefaultCulture) ?? EnglishCulture;
 
         var sources = new List<IReadOnlyDictionary<string, string>>(4);
-        AddSources(sources, options, name);
-        if (!name.Equals(EnglishCulture, StringComparison.OrdinalIgnoreCase))
-            AddSources(sources, options, EnglishCulture);
+        foreach (var source in Candidates(name).Append(EnglishCulture).Distinct(StringComparer.OrdinalIgnoreCase))
+            AddSources(sources, options, source);
 
         return new DashboardLocalizer(name, sources);
     }
 
     /// <summary>
     /// The language for the request: what <see cref="DashboardLocalizationOptions.CultureSelector"/>
-    /// returns, or the default. Never throws, and only ever returns an available language, so a
+    /// returns, or the default, or the UI culture of the request. Never throws, and only ever returns an available language, so a
     /// selector may pass on what the browser sent.
     /// </summary>
     internal static string SelectCulture(HttpContext? httpContext, DashboardLocalizationOptions? options, ILogger logger)
@@ -122,13 +131,16 @@ public sealed class DashboardLocalizer
             }
         }
 
-        return Match(options, selected) ?? Match(options, options?.DefaultCulture) ?? EnglishCulture;
+        return Match(options, selected)
+            ?? Match(options, options?.DefaultCulture)
+            ?? Match(options, CultureInfo.CurrentUICulture.Name)
+            ?? EnglishCulture;
     }
 
     /// <summary>Fails at startup, with the option named, when the default language isn't available.</summary>
     internal static void Validate(DashboardLocalizationOptions? options)
     {
-        if (options is null || Match(options, options.DefaultCulture) is not null)
+        if (options?.DefaultCulture is null || Match(options, options.DefaultCulture) is not null)
             return;
 
         throw new ArgumentException(
@@ -139,24 +151,29 @@ public sealed class DashboardLocalizer
 
     internal static IReadOnlyDictionary<string, string> GetBuiltIn(string culture) => BuiltIn.Value[culture];
 
-    // The available language for a requested name, dropping the region while there is no match
-    // (id-ID to id). Only compares names: a requested name can come from the browser, so it never
-    // reaches CultureInfo, which caches every culture it creates.
+    // The available language for a requested name. Only compares names: a requested name can come from
+    // the browser, so it never reaches CultureInfo, which caches every culture it creates.
     private static string? Match(DashboardLocalizationOptions? options, string? culture)
+    {
+        var available = BuiltIn.Value.Keys.Concat(options?.Translations?.Keys ?? []).ToArray();
+        return Candidates(culture)
+            .Select(name => available.FirstOrDefault(a => a.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            .FirstOrDefault(name => name is not null);
+    }
+
+    // The name itself, then without its region: zh-Hant-HK, zh-Hant, zh-TW (alias), zh.
+    private static IEnumerable<string> Candidates(string? culture)
     {
         var name = culture?.Trim();
         while (!string.IsNullOrEmpty(name))
         {
-            var available = BuiltIn.Value.Keys.Concat(options?.Translations?.Keys ?? [])
-                .FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (available is not null)
-                return available;
+            yield return name;
+            if (Aliases.TryGetValue(name, out var alias))
+                yield return alias;
 
             var region = name.LastIndexOf('-');
             name = region > 0 ? name[..region] : null;
         }
-
-        return null;
     }
 
     private static void AddSources(
