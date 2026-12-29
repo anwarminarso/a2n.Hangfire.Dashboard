@@ -1,4 +1,5 @@
 using a2n.Hangfire.Dashboard;
+using a2n.Hangfire.Dashboard.Localization;
 using Hangfire;
 using Hangfire.Console;
 using Hangfire.Tags;
@@ -185,6 +186,13 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
     DashboardTitle = "My Dashboard",
 
     AllowArbitraryMethodInvocation = true, // Allow invoking any method on the Job Details page (use with caution in production)
+    // Language of the dashboard (issue #126): --DashboardCulture=id shows it in Indonesian. To choose it
+    // per user, set CultureSelector instead; see docs/features/localization.md.
+    Localization = new DashboardLocalizationOptions
+    {
+        DefaultCulture = builder.Configuration["DashboardCulture"] ?? "en",
+    },
+
     EnableJobManagement = true, // Show "Enqueue Job"/"Create Recurring Job" buttons and allow editing existing recurring jobs in the UI
 
     // Recurring Schedule Heatmap: projects upcoming recurring-job fires onto a day x hour grid so you

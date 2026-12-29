@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @*
     Generic Chart.js wrapper component for analytics pages.
     Renders a canvas element with a unique ID and manages Chart.js lifecycle via JS interop.
@@ -20,7 +21,7 @@
         @if (IsEmpty)
         {
             <div style="height: @Height;">
-                <EmptyState Message="@EmptyMessage" />
+                <EmptyState Message="@(EmptyMessage ?? L["chart.empty"])" />
             </div>
         }
         else
@@ -68,9 +69,9 @@
     [Parameter] public bool IsEmpty { get; set; }
 
     /// <summary>
-    /// Message displayed in the EmptyState component when IsEmpty is true.
+    /// Message displayed in the EmptyState component when IsEmpty is true. Default: a general "no data" text.
     /// </summary>
-    [Parameter] public string EmptyMessage { get; set; } = "No data available for the selected period";
+    [Parameter] public string? EmptyMessage { get; set; }
 
     /// <summary>
     /// Height of the chart container (CSS value). Default: "300px".

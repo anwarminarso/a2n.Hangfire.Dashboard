@@ -1,0 +1,328 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using a2n.Hangfire.Dashboard.Components.Layout;
+using a2n.Hangfire.Dashboard.Components.Shared;
+using a2n.Hangfire.Dashboard.Localization;
+using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
+using Bunit;
+using Hangfire;
+using Hangfire.InMemory;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace a2n.Hangfire.Dashboard.Tests;
+
+/// <summary>Issue #126: the dashboard's text in other languages.</summary>
+public class LocalizationTests
+{
+    private static readonly Regex Placeholder = new(@"\{(\d+)\}");
+    private static readonly Regex KeyInSource = new(@"\bl?L?\[""([a-zA-Z0-9.]+)""|new\(""(timeRange\.\w+)""");
+
+    private sealed class AllowAllFilter : IDashboardAuthorizationFilter
+    {
+        public bool Authorize(HttpContext context) => true;
+    }
+
+    private static DashboardLocalizationOptions With(string culture, params (string Key, string Text)[] texts) => new()
+    {
+        Translations = { [culture] = texts.ToDictionary(t => t.Key, t => t.Text) },
+    };
+
+    // ---------------------------------------------------------------------------------------------
+    // Language files
+    // ---------------------------------------------------------------------------------------------
+
+    public static TheoryData<string> Translated()
+    {
+        var data = new TheoryData<string>();
+        foreach (var culture in DashboardLocalizer.BuiltInCultures.Where(c => c != "en"))
+            data.Add(culture);
+        return data;
+    }
+
+    [Fact]
+    public void EnglishAndIndonesian_AreBuiltIn()
+    {
+        Assert.Equal(["en", "id"], DashboardLocalizer.BuiltInCultures.Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(Translated))]
+    public void LanguageFile_HasOnlyKnownKeys_WithTheSamePlaceholders(string culture)
+    {
+        var english = DashboardLocalizer.GetBuiltIn("en");
+
+        foreach (var (key, text) in DashboardLocalizer.GetBuiltIn(culture))
+        {
+            Assert.True(english.ContainsKey(key), $"{culture}.json has the unknown key '{key}'.");
+            Assert.False(string.IsNullOrWhiteSpace(text), $"'{key}' is empty in {culture}.json.");
+            Assert.Equal(PlaceholdersOf(english[key]), PlaceholdersOf(text));
+        }
+
+        static string[] PlaceholdersOf(string text)
+            => Placeholder.Matches(text).Select(m => m.Value).Distinct().Order().ToArray();
+    }
+
+    [Fact]
+    public void Indonesian_IsComplete()
+    {
+        Assert.Empty(DashboardLocalizer.GetBuiltIn("en").Keys.Except(DashboardLocalizer.GetBuiltIn("id").Keys));
+    }
+
+    [Fact]
+    public void KeysInTheSource_AndInEnglish_AreTheSame()
+    {
+        var root = AppContext.BaseDirectory;
+        while (root is not null && !File.Exists(Path.Combine(root, "src", "Hangfire Dashboard.slnx")))
+            root = Path.GetDirectoryName(root);
+        Assert.NotNull(root);
+
+        var used = new[] { "Components", "Helpers" }
+            .SelectMany(d => Directory.EnumerateFiles(
+                Path.Combine(root, "src", "a2n.Hangfire.Dashboard", d), "*.*", SearchOption.AllDirectories))
+            .Where(f => f.EndsWith(".razor") || f.EndsWith(".cs"))
+            .SelectMany(f => KeyInSource.Matches(File.ReadAllText(f)))
+            .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
+            .Where(k => k.Contains('.'))
+            .ToHashSet();
+        var english = DashboardLocalizer.GetBuiltIn("en").Keys.ToHashSet();
+
+        Assert.Empty(used.Except(english));
+        Assert.Empty(english.Except(used));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Lookup
+    // ---------------------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(null, "en")]
+    [InlineData("", "en")]
+    [InlineData("id", "id")]
+    [InlineData("ID", "id")]
+    [InlineData("id-ID", "id")]
+    [InlineData("en-GB", "en")]
+    [InlineData("xx", "en")]
+    [InlineData("<script>", "en")]
+    public void Create_PicksAnAvailableLanguage(string requested, string expected)
+    {
+        Assert.Equal(expected, DashboardLocalizer.Create(new DashboardLocalizationOptions(), requested).CultureName);
+    }
+
+    [Fact]
+    public void Create_PrefersTheRegion_WhenTheHostAddsIt()
+    {
+        var options = With("pt-BR", ("nav.tags", "Etiquetas"));
+
+        Assert.Equal("pt-BR", DashboardLocalizer.Create(options, "pt-br").CultureName);
+        Assert.Equal("en", DashboardLocalizer.Create(options, "pt-PT").CultureName);
+    }
+
+    [Fact]
+    public void HostText_WinsOverBuiltInText_AndMissingTextIsEnglish()
+    {
+        var options = With("fr", ("nav.failed", "En échec"));
+        options.Translations["id"] = new Dictionary<string, string> { ["nav.failed"] = "Rusak" };
+
+        var french = DashboardLocalizer.Create(options, "fr");
+        Assert.Equal("En échec", french["nav.failed"]);
+        Assert.Equal("Servers", french["nav.servers"]);
+
+        var indonesian = DashboardLocalizer.Create(options, "id");
+        Assert.Equal("Rusak", indonesian["nav.failed"]);
+        Assert.Equal("Antrean", indonesian["nav.queues"]);
+    }
+
+    [Fact]
+    public void UnknownKey_IsShownAsIs()
+    {
+        Assert.Equal("no.such.key", DashboardLocalizer.English["no.such.key"]);
+        Assert.Equal("no.such.key", DashboardLocalizer.English["no.such.key", 1]);
+    }
+
+    [Theory]
+    [InlineData("{0} {7}")]
+    [InlineData("{0")]
+    public void BrokenPlaceholder_FallsBackToEnglish(string text)
+    {
+        var l = DashboardLocalizer.Create(With("fr", ("table.sortBy", text)), "fr");
+
+        Assert.Equal("Sort by Name", l["table.sortBy", "Name"]);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Options
+    // ---------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Validate_RejectsAnUnavailableDefault()
+    {
+        var ex = Assert.Throws<ArgumentException>(
+            () => DashboardLocalizer.Validate(new DashboardLocalizationOptions { DefaultCulture = "xx" }));
+        Assert.Contains("'xx'", ex.Message);
+
+        var added = With("xx", ("nav.tags", "X"));
+        added.DefaultCulture = "xx";
+        DashboardLocalizer.Validate(added);
+    }
+
+    [Fact]
+    public void SelectCulture_UsesTheDefault_WhenTheSelectorThrowsOrHasNoAnswer()
+    {
+        string Select(Func<HttpContext, string> selector) => DashboardLocalizer.SelectCulture(
+            new DefaultHttpContext(),
+            new DashboardLocalizationOptions { DefaultCulture = "id", CultureSelector = selector },
+            NullLogger.Instance);
+
+        Assert.Equal("id", Select(_ => throw new InvalidOperationException()));
+        Assert.Equal("id", Select(_ => null));
+        Assert.Equal("id", Select(_ => "xx"));
+        Assert.Equal("en", Select(_ => "en-US"));
+    }
+
+    [Fact]
+    public void ApplyTo_ReplacesNulledOptions()
+    {
+        var target = new DashboardUIOptions();
+        new DashboardUIOptions { Localization = null }.ApplyTo(target);
+        Assert.NotNull(target.Localization);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Rendering
+    // ---------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Component_KeepsItsLanguage_WhenRenderedUnderAnotherCulture()
+    {
+        // A realtime update or a shared timer renders a component with the caller's culture.
+        var before = CultureInfo.CurrentUICulture;
+        using var ctx = new BunitContext();
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            var cut = ctx.Render<RelativeTime>(p => p
+                .AddCascadingValue(DashboardLocalizer.Create(null, "id"))
+                .Add(c => c.UtcTime, DateTime.UtcNow.AddMinutes(-5)));
+            Assert.Equal("5 mnt lalu", cut.Find("span").TextContent);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Fact]
+    public void Components_AreEnglish_WithoutALocalizer()
+    {
+        using var ctx = new BunitContext();
+
+        var pager = ctx.Render<Pager>(p => p.Add(c => c.TotalCount, 45).Add(c => c.PageSize, 20).Add(c => c.From, 20));
+        Assert.Equal("Showing 21–40 of 45", pager.Find("small").TextContent.Trim());
+
+        var past = ctx.Render<RelativeTime>(p => p.Add(c => c.UtcTime, DateTime.UtcNow.AddHours(-2.5)));
+        Assert.Equal("2h ago", past.Find("span").TextContent);
+
+        var future = ctx.Render<RelativeTime>(p => p
+            .Add(c => c.UtcTime, DateTime.UtcNow.AddDays(3.5)).Add(c => c.IsFuture, true));
+        Assert.Equal("in 3d", future.Find("span").TextContent);
+    }
+
+    [Fact]
+    public void ConfirmModal_TranslatesItsDefaults_ButNotTheCallersText()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = ctx.Render<ConfirmModal>(p => p
+            .AddCascadingValue(DashboardLocalizer.Create(null, "id"))
+            .Add(c => c.Visible, true)
+            .Add(c => c.Message, "Delete 3 jobs?"));
+
+        Assert.Equal("Konfirmasi penghapusan", cut.Find(".modal-title").TextContent);
+        Assert.Equal("Delete 3 jobs?", cut.Find(".modal-body p").TextContent);
+        Assert.Equal(["Batal", "Hapus"], cut.FindAll(".modal-footer button").Select(b => b.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void HostMenu_TranslatesOnlyTheDefaultGroupTitle()
+    {
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(new DashboardUIOptions
+        {
+            NavigationLinks = { new DashboardNavLink("Docs", "docs"), new DashboardNavLink("Servers", "x") { Group = "Queues" } },
+        });
+
+        var cut = ctx.Render<NavMenuCustomLinks>(p => p.AddCascadingValue(DashboardLocalizer.Create(null, "id")));
+
+        Assert.Equal(["Tautan", "Queues"], cut.FindAll(".hf-nav-group-title").Select(e => e.TextContent));
+        Assert.Equal(["Docs", "Servers"], cut.FindAll("a.hf-nav-item span").Select(e => e.TextContent));
+    }
+
+    [Fact]
+    public async Task Page_IsEnglish_ByDefault()
+    {
+        var page = await GetAsync("/hangfire/servers", null, "id-ID");
+
+        Assert.Equal("en", page.DocumentElement.GetAttribute("lang"));
+        Assert.Equal("Servers", page.QuerySelector("h1").TextContent);
+    }
+
+    [Theory]
+    [InlineData("id-ID", "id", "Server", "Dalam antrean")]
+    [InlineData("en-US", "en", "Servers", "Enqueued")]
+    [InlineData("fr", "id", "Server", "Dalam antrean")]
+    public async Task Page_UsesTheLanguageOfTheRequest(string header, string lang, string title, string menuEntry)
+    {
+        var page = await GetAsync("/hangfire/servers", new DashboardLocalizationOptions
+        {
+            DefaultCulture = "id",
+            CultureSelector = context => context.Request.Headers.AcceptLanguage,
+        }, header);
+
+        Assert.Equal(lang, page.DocumentElement.GetAttribute("lang"));
+        Assert.Equal(title, page.QuerySelector("h1").TextContent);
+        Assert.Equal(menuEntry, page.QuerySelector("a[href='jobs/enqueued'] span").TextContent);
+    }
+
+    private static async Task<IDocument> GetAsync(string path, DashboardLocalizationOptions localization, string acceptLanguage)
+    {
+        using var storage = new InMemoryStorage();
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Logging.ClearProviders();
+        builder.Services.AddSingleton<JobStorage>(storage);
+        builder.Services.AddHangfireDashboardUI();
+
+        await using var app = builder.Build();
+        app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
+        {
+            Authorization = [new AllowAllFilter()],
+            Localization = localization,
+        });
+        await app.StartAsync();
+
+        using var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Add("Accept-Language", acceptLanguage);
+        using var response = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        await app.StopAsync();
+
+        return new HtmlParser().ParseDocument(html);
+    }
+}

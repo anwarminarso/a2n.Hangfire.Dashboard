@@ -1,0 +1,206 @@
+using System.Collections.Frozen;
+using System.Globalization;
+using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+
+namespace a2n.Hangfire.Dashboard.Localization;
+
+/// <summary>
+/// The dashboard's text in the language of one page load. <c>DashboardRoutes</c> cascades it to
+/// every page, host pages included.
+/// </summary>
+/// <remarks>
+/// The language is held here rather than read from <see cref="CultureInfo.CurrentUICulture"/>.
+/// Realtime updates and shared timers call into a circuit from outside it, and its components then
+/// render with the caller's culture, which would mix up the languages of different users.
+/// </remarks>
+public sealed class DashboardLocalizer
+{
+    internal const string EnglishCulture = "en";
+    internal const string LoggerCategory = "a2n.Hangfire.Dashboard.Localization";
+    private const string ResourcePrefix = "a2n.Hangfire.Dashboard.Localization.";
+
+    private static readonly Lazy<FrozenDictionary<string, FrozenDictionary<string, string>>> BuiltIn = new(LoadBuiltIn);
+
+    // Searched in order: the host's text and the built-in text of the language, then of English.
+    private readonly IReadOnlyList<IReadOnlyDictionary<string, string>> _sources;
+
+    private DashboardLocalizer(string cultureName, IReadOnlyList<IReadOnlyDictionary<string, string>> sources)
+    {
+        CultureName = cultureName;
+        Culture = GetCulture(cultureName);
+        _sources = sources;
+    }
+
+    /// <summary>The built-in English text: what a component shows when no localizer is cascaded to it.</summary>
+    internal static DashboardLocalizer English { get; } = Create(null, EnglishCulture);
+
+    /// <summary>The languages that ship with the dashboard.</summary>
+    internal static IEnumerable<string> BuiltInCultures => BuiltIn.Value.Keys;
+
+    /// <summary>The name of the language in use, such as <c>en</c> or <c>id</c>.</summary>
+    public string CultureName { get; }
+
+    /// <summary>
+    /// The culture that formats the arguments of a text. The invariant culture when the runtime
+    /// doesn't know <see cref="CultureName"/> (<c>InvariantGlobalization</c>).
+    /// </summary>
+    public CultureInfo Culture { get; }
+
+    /// <summary>The text for <paramref name="key"/>: translated, else English, else the key itself.</summary>
+    public string this[string key]
+    {
+        get
+        {
+            foreach (var source in _sources)
+            {
+                if (source.TryGetValue(key, out var text))
+                    return text;
+            }
+
+            return key;
+        }
+    }
+
+    /// <summary>The text for <paramref name="key"/> with its <c>{0}</c> placeholders filled in.</summary>
+    public string this[string key, params object?[] args]
+    {
+        get
+        {
+            foreach (var source in _sources)
+            {
+                if (!source.TryGetValue(key, out var text))
+                    continue;
+
+                try
+                {
+                    return string.Format(Culture, text, args);
+                }
+                catch (FormatException)
+                {
+                    // A translation with a broken placeholder must not take the page down; the next
+                    // source, in the end the built-in English text, is used instead.
+                }
+            }
+
+            return key;
+        }
+    }
+
+    /// <summary>The localizer for <paramref name="culture"/>, or for the default language when it isn't available.</summary>
+    internal static DashboardLocalizer Create(DashboardLocalizationOptions? options, string? culture)
+    {
+        var name = Match(options, culture) ?? Match(options, options?.DefaultCulture) ?? EnglishCulture;
+
+        var sources = new List<IReadOnlyDictionary<string, string>>(4);
+        AddSources(sources, options, name);
+        if (!name.Equals(EnglishCulture, StringComparison.OrdinalIgnoreCase))
+            AddSources(sources, options, EnglishCulture);
+
+        return new DashboardLocalizer(name, sources);
+    }
+
+    /// <summary>
+    /// The language for the request: what <see cref="DashboardLocalizationOptions.CultureSelector"/>
+    /// returns, or the default. Never throws, and only ever returns an available language, so a
+    /// selector may pass on what the browser sent.
+    /// </summary>
+    internal static string SelectCulture(HttpContext? httpContext, DashboardLocalizationOptions? options, ILogger logger)
+    {
+        string? selected = null;
+        if (options?.CultureSelector is { } selector && httpContext is not null)
+        {
+            try
+            {
+                selected = selector(httpContext);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex,
+                    "DashboardUIOptions.Localization.CultureSelector threw an exception; the page uses the default language.");
+            }
+        }
+
+        return Match(options, selected) ?? Match(options, options?.DefaultCulture) ?? EnglishCulture;
+    }
+
+    /// <summary>Fails at startup, with the option named, when the default language isn't available.</summary>
+    internal static void Validate(DashboardLocalizationOptions? options)
+    {
+        if (options is null || Match(options, options.DefaultCulture) is not null)
+            return;
+
+        throw new ArgumentException(
+            $"DashboardUIOptions.Localization.DefaultCulture '{options.DefaultCulture}' is not available. "
+            + $"Built-in languages: {string.Join(", ", BuiltInCultures.Order(StringComparer.Ordinal))}. "
+            + "Add others to DashboardUIOptions.Localization.Translations.");
+    }
+
+    internal static IReadOnlyDictionary<string, string> GetBuiltIn(string culture) => BuiltIn.Value[culture];
+
+    // The available language for a requested name, dropping the region while there is no match
+    // (id-ID to id). Only compares names: a requested name can come from the browser, so it never
+    // reaches CultureInfo, which caches every culture it creates.
+    private static string? Match(DashboardLocalizationOptions? options, string? culture)
+    {
+        var name = culture?.Trim();
+        while (!string.IsNullOrEmpty(name))
+        {
+            var available = BuiltIn.Value.Keys.Concat(options?.Translations?.Keys ?? [])
+                .FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (available is not null)
+                return available;
+
+            var region = name.LastIndexOf('-');
+            name = region > 0 ? name[..region] : null;
+        }
+
+        return null;
+    }
+
+    private static void AddSources(
+        List<IReadOnlyDictionary<string, string>> sources, DashboardLocalizationOptions? options, string culture)
+    {
+        // Enumerated rather than looked up: the host's dictionary may be case-sensitive.
+        foreach (var (name, texts) in options?.Translations ?? new Dictionary<string, IDictionary<string, string>>())
+        {
+            if (texts is not null && name.Equals(culture, StringComparison.OrdinalIgnoreCase))
+                sources.Add(texts as IReadOnlyDictionary<string, string> ?? texts.ToDictionary(t => t.Key, t => t.Value));
+        }
+
+        if (BuiltIn.Value.TryGetValue(culture, out var builtIn))
+            sources.Add(builtIn);
+    }
+
+    private static CultureInfo GetCulture(string name)
+    {
+        try
+        {
+            return CultureInfo.GetCultureInfo(name);
+        }
+        catch (CultureNotFoundException)
+        {
+            return CultureInfo.InvariantCulture;
+        }
+    }
+
+    private static FrozenDictionary<string, FrozenDictionary<string, string>> LoadBuiltIn()
+    {
+        var assembly = typeof(DashboardLocalizer).Assembly;
+        var languages = new Dictionary<string, FrozenDictionary<string, string>>();
+
+        foreach (var resource in assembly.GetManifestResourceNames())
+        {
+            if (!resource.StartsWith(ResourcePrefix, StringComparison.Ordinal)
+                || !resource.EndsWith(".json", StringComparison.Ordinal))
+                continue;
+
+            using var stream = assembly.GetManifestResourceStream(resource)!;
+            var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
+            languages[resource[ResourcePrefix.Length..^".json".Length]] = texts.ToFrozenDictionary(StringComparer.Ordinal);
+        }
+
+        return languages.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+    }
+}

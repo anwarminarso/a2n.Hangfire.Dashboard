@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @using Microsoft.Extensions.DependencyInjection
 @inject IServiceProvider Services
 @inject NavigationManager Navigation
@@ -15,19 +16,19 @@
                 @switch (_stage)
                 {
                     case CircuitLifetimeStage.Warning:
-                        <text>To refresh your access, this page reloads @ReloadIn. Save any open work first.</text>
+                        <text>@WarningText</text>
                         break;
                     case CircuitLifetimeStage.WaitingForOperation:
-                        <text>This page reloads to refresh your access when the running action finishes.</text>
+                        <text>@L["circuit.waiting"]</text>
                         break;
                     default:
-                        <text>Reloading the page to refresh your access…</text>
+                        <text>@L["circuit.reloading"]</text>
                         break;
                 }
             </div>
             @if (_stage == CircuitLifetimeStage.Warning)
             {
-                <button type="button" class="btn btn-sm btn-warning text-nowrap" @onclick="ReloadNow">Reload now</button>
+                <button type="button" class="btn btn-sm btn-warning text-nowrap" @onclick="ReloadNow">@L["common.reloadNow"]</button>
             }
         </div>
     </div>
@@ -41,14 +42,16 @@
     // Optional, so hosts and component tests that render the layout without them keep working.
     private DashboardCircuitLifetime? Lifetime => _lifetime ??= Services.GetService<DashboardCircuitLifetime>();
 
-    private string ReloadIn
+    private string WarningText
     {
         get
         {
             var lead = Lifetime?.WarningLead ?? TimeSpan.Zero;
-            return lead >= TimeSpan.FromMinutes(1)
-                ? $"in about {(int)Math.Round(lead.TotalMinutes)} minute{(Math.Round(lead.TotalMinutes) == 1 ? "" : "s")}"
-                : $"in {Math.Max(1, (int)Math.Round(lead.TotalSeconds))} seconds";
+            if (lead < TimeSpan.FromMinutes(1))
+                return L["circuit.warning.seconds", Math.Max(1, (int)Math.Round(lead.TotalSeconds))];
+
+            var minutes = (int)Math.Round(lead.TotalMinutes);
+            return minutes == 1 ? L["circuit.warning.oneMinute"] : L["circuit.warning.minutes", minutes];
         }
     }
 

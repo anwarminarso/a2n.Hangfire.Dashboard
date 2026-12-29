@@ -21,7 +21,7 @@
         <div class="offcanvas-header">
             <h5 class="offcanvas-title" style="color: var(--hf-nav-brand-color);">@Options.DashboardTitle</h5>
             <button type="button" class="btn-close btn-close-white"
-                    data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    data-bs-dismiss="offcanvas" aria-label="@L["common.close"]"></button>
         </div>
         <div class="offcanvas-body p-0">
             <NavMenu />
@@ -36,7 +36,7 @@
             <div class="d-flex align-items-center gap-2" style="min-width: 0;">
                 <button class="btn btn-link d-lg-none p-1"
                         data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar"
-                        aria-label="Toggle navigation">
+                        aria-label="@L["layout.toggleNavigation"]">
                     <i class="bi bi-list fs-4"></i>
                 </button>
                 <h1 class="navbar-text fw-semibold fs-6 mb-0 text-truncate" title="@_pageTitle">@_pageTitle</h1>
@@ -48,7 +48,7 @@
                         <SearchBar />
                     </div>
                     @* The inline search box doesn't fit a phone's header; the Search page does the same job. *@
-                    <a href="search" class="btn btn-sm btn-outline-secondary d-md-none" title="Search" aria-label="Search">
+                    <a href="search" class="btn btn-sm btn-outline-secondary d-md-none" title="@L["common.search"]" aria-label="@L["common.search"]">
                         <i class="bi bi-search"></i>
                     </a>
                 }
@@ -57,17 +57,17 @@
                     @* The reason is in the tooltip and, for screen readers, in visually hidden text: an
                        aria-label on a span without a role isn't reliably announced. *@
                     <span class="badge text-bg-secondary d-inline-flex align-items-center hf-readonly-badge"
-                          title="@CurrentPermissions.Describe()" data-hf-readonly-badge>
+                          title="@ReadOnlyText" data-hf-readonly-badge>
                         <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                        <span class="d-none d-md-inline ms-1" aria-hidden="true">Read-only</span>
-                        <span class="visually-hidden">Read-only. @CurrentPermissions.Describe()</span>
+                        <span class="d-none d-md-inline ms-1" aria-hidden="true">@L["layout.readOnly"]</span>
+                        <span class="visually-hidden">@L["layout.readOnly"]. @ReadOnlyText</span>
                     </span>
                 }
                 @if (Options.AppPath is not null)
                 {
                     <a href="@Options.AppPath" class="btn btn-sm btn-outline-secondary">
                         <i class="bi bi-box-arrow-left"></i>
-                        <span class="d-none d-md-inline ms-1">Back to Site</span>
+                        <span class="d-none d-md-inline ms-1">@L["layout.backToSite"]</span>
                     </a>
                 }
                 <ThemeToggle />
@@ -81,8 +81,7 @@
                    dashboard itself checks nobody. *@
                 <div class="alert alert-warning rounded-0 border-start-0 border-end-0 mb-0 py-2 small" data-hf-open-access-banner>
                     <i class="bi bi-unlock-fill me-1" aria-hidden="true"></i>
-                    This dashboard can be accessed without authentication (AllowAllRequestsAuthorizationFilter).
-                    Make sure access is restricted upstream.
+                    @L["layout.openAccessWarning"]
                 </div>
             }
             <MaintenanceBanner />
@@ -100,7 +99,21 @@
     [CascadingParameter] private DashboardPermissions? Permissions { get; set; }
     private DashboardPermissions CurrentPermissions => DashboardPermissions.Resolve(Permissions, Options);
 
-    private string _pageTitle = "Dashboard";
+    // Cascaded by DashboardRoutes; absent only when the layout is rendered on its own, as in tests.
+    [CascadingParameter] private DashboardLocalizer? Localizer { get; set; }
+    private DashboardLocalizer L => Localizer ?? DashboardLocalizer.English;
+
+    // DashboardPermissions.Describe, which the services' error messages use, in the page's language.
+    private string ReadOnlyText => CurrentPermissions.Reason switch
+    {
+        ReadOnlyReason.Option => L["readOnly.option"],
+        ReadOnlyReason.IsReadOnlyFunc => L["readOnly.isReadOnlyFunc"],
+        ReadOnlyReason.EvaluationFailed => L["readOnly.evaluationFailed"],
+        ReadOnlyReason.CircuitExpired => L["readOnly.circuitExpired"],
+        _ => CurrentPermissions.Describe(),
+    };
+
+    private string _pageTitle = "";
     private bool _isSearchPage;
 
     protected override void OnInitialized()
@@ -184,34 +197,34 @@
 
         _pageTitle = path switch
         {
-            "" or "/" => "Dashboard",
-            "/jobs/enqueue" => "Enqueue Job",
-            "/jobs/enqueued" => "Enqueued Jobs",
-            _ when path.StartsWith("/jobs/enqueued/") => "Enqueued Jobs",
-            _ when path.StartsWith("/jobs/fetched/") => "Fetched Jobs",
-            "/jobs/processing" => "Processing Jobs",
-            "/jobs/scheduled" => "Scheduled Jobs",
-            "/jobs/succeeded" => "Succeeded Jobs",
-            "/jobs/failed" => "Failed Jobs",
-            "/jobs/deleted" => "Deleted Jobs",
-            "/jobs/awaiting" => "Awaiting Jobs",
-            "/recurring" => "Recurring Jobs",
-            "/heatmap" => "Schedule Heatmap",
-            "/servers" => "Servers",
-            "/queues" => "Queues",
-            "/retries" => "Retries",
-            "/throttling" => "Throttling",
-            "/tags" => "Tags",
-            "/search" => "Search",
-            "/audit" => "Audit Log",
-            "/analytics" => "Analytics Dashboard",
-            _ when path.StartsWith("/analytics/") => "Analytics Dashboard",
-            _ when path.StartsWith("/jobs/details/") => $"Job #{path.Split('/').Last()}",
-            _ when path.StartsWith("/tags/") => "Tags",
-            _ when path.StartsWith("/throttling/semaphores/") => "Semaphore Details",
-            _ when path.StartsWith("/recurring/") => "Recurring Job Editor",
+            "" or "/" => L["title.dashboard"],
+            "/jobs/enqueue" => L["title.enqueueJob"],
+            "/jobs/enqueued" => L["title.enqueued"],
+            _ when path.StartsWith("/jobs/enqueued/") => L["title.enqueued"],
+            _ when path.StartsWith("/jobs/fetched/") => L["title.fetched"],
+            "/jobs/processing" => L["title.processing"],
+            "/jobs/scheduled" => L["title.scheduled"],
+            "/jobs/succeeded" => L["title.succeeded"],
+            "/jobs/failed" => L["title.failed"],
+            "/jobs/deleted" => L["title.deleted"],
+            "/jobs/awaiting" => L["title.awaiting"],
+            "/recurring" => L["title.recurring"],
+            "/heatmap" => L["title.heatmap"],
+            "/servers" => L["title.servers"],
+            "/queues" => L["title.queues"],
+            "/retries" => L["title.retries"],
+            "/throttling" => L["title.throttling"],
+            "/tags" => L["title.tags"],
+            "/search" => L["title.search"],
+            "/audit" => L["title.audit"],
+            "/analytics" => L["title.analytics"],
+            _ when path.StartsWith("/analytics/") => L["title.analytics"],
+            _ when path.StartsWith("/jobs/details/") => L["title.jobDetails", path.Split('/').Last()],
+            _ when path.StartsWith("/tags/") => L["title.tags"],
+            _ when path.StartsWith("/throttling/semaphores/") => L["title.semaphoreDetails"],
+            _ when path.StartsWith("/recurring/") => L["title.recurringEditor"],
             // A host page (DashboardUIOptions.AdditionalAssemblies) is titled by its menu entry.
-            _ => HostLinkTitle(path) ?? "Dashboard"
+            _ => HostLinkTitle(path) ?? L["title.dashboard"]
         };
     }
 

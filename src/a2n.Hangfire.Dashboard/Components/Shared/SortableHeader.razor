@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @*
     A table header cell that sorts its column when clicked. The parent owns the sort state and
     passes whether this column is the active one and in which direction.
@@ -5,7 +6,7 @@
 
 <th class="@CssClass" style="@Style" aria-sort="@AriaSort">
     <button type="button" class="hf-sort-btn" @onclick="OnSort"
-            title="@($"Sort by {Label}")">
+            title="@L["table.sortBy", Label]">
         @Label
         <i class="bi @IconClass @(IsActive ? "" : "hf-sort-idle")" aria-hidden="true"></i>
     </button>

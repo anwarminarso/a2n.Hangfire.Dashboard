@@ -267,6 +267,7 @@ public static class HangfireDashboardUIExtensions
             throw new ArgumentException("DashboardUIOptions.AdditionalAssemblies contains null.", nameof(options));
         var hostPageAssemblies = options.GetHostPageAssemblies();
         HostPageRoutes.EnsureNoConflicts(hostPageAssemblies);
+        a2n.Hangfire.Dashboard.Localization.DashboardLocalizer.Validate(options.Localization);
 
         // Update the DI-registered singleton so Blazor components receive the same options. The
         // copy is reflection-based (DashboardUIOptions.ApplyTo) so every option — including any

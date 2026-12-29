@@ -27,7 +27,7 @@
                     <div class="hf-console-line hf-console-line--progress">
                         <span class="hf-console-time">@FormatTimeOffset(line.TimeOffset)</span>
                         <div class="hf-console-progress" style="@GetProgressBarStyle(line)">
-                            <div class="hf-console-progress-bar" style="width: @(line.ProgressValue ?? 0)%; @GetProgressBarFillStyle(line)">
+                            <div class="hf-console-progress-bar" style="width: @((line.ProgressValue ?? 0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%; @GetProgressBarFillStyle(line)">
                                 <span class="hf-console-progress-text">
                                     @if (!string.IsNullOrEmpty(line.ProgressName))
                                     {

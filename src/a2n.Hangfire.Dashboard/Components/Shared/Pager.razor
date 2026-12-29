@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @* 
     Pager component — matches original Hangfire dashboard layout:
     - "Items per page" selector at top-right (rendered separately via TopToolbar fragment)
@@ -8,7 +9,7 @@
 {
     <nav class="d-flex align-items-center justify-content-between flex-wrap gap-2 py-2">
         <small class="text-body-secondary">
-            Showing @(From + 1)–@Math.Min(From + PageSize, TotalCount) of @TotalCount
+            @L["pager.showing", From + 1, Math.Min(From + PageSize, TotalCount), TotalCount]
         </small>
         @if (TotalCount > PageSize)
         {

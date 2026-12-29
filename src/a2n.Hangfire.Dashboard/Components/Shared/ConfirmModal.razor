@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
@@ -13,16 +14,16 @@
         <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="@TitleId">@Title</h5>
-                    <button type="button" class="btn-close" aria-label="Close" @onclick="OnCancel"></button>
+                    <h5 class="modal-title" id="@TitleId">@(Title ?? L["confirm.deleteTitle"])</h5>
+                    <button type="button" class="btn-close" aria-label="@L["common.close"]" @onclick="OnCancel"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-0" id="@MessageId">@Message</p>
+                    <p class="mb-0" id="@MessageId">@(Message ?? L["confirm.message"])</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" @ref="_cancelButton" @onclick="OnCancel">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" @ref="_cancelButton" @onclick="OnCancel">@L["common.cancel"]</button>
                     <button type="button" class="btn @ConfirmClass btn-sm" @onclick="OnConfirm">
-                        <i class="bi bi-@ConfirmIcon"></i> @ConfirmText
+                        <i class="bi bi-@ConfirmIcon"></i> @(ConfirmText ?? L["common.delete"])
                     </button>
                 </div>
             </div>
@@ -32,9 +33,9 @@
 
 @code {
     [Parameter] public bool Visible { get; set; }
-    [Parameter] public string Title { get; set; } = "Confirm Delete";
-    [Parameter] public string Message { get; set; } = "Are you sure?";
-    [Parameter] public string ConfirmText { get; set; } = "Delete";
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public string? ConfirmText { get; set; }
     /// <summary>Bootstrap Icons name of the confirm button's icon, without the <c>bi-</c> prefix.</summary>
     [Parameter] public string ConfirmIcon { get; set; } = "trash";
     /// <summary>Button style of the confirm button.</summary>

@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @inject QueueOperationsStateCache StateCache
 @inject DashboardUIOptions Options
 @inject DashboardPolling Polling
@@ -12,15 +13,11 @@
             <i class="bi bi-cone-striped"></i>
         </div>
         <div class="hf-maintenance-banner-body">
-            <strong>Maintenance mode active</strong>
+            <strong>@L["maintenance.active"]</strong>
             @if (_state.MaintenanceEnabledAtUtc.HasValue)
             {
                 <span class="hf-maintenance-banner-meta">
-                    — enabled @FormatRelative(_state.MaintenanceEnabledAtUtc.Value)
-                    @if (!string.IsNullOrEmpty(_state.MaintenanceEnabledBy))
-                    {
-                        <text> by @_state.MaintenanceEnabledBy</text>
-                    }
+                    — @EnabledText(_state.MaintenanceEnabledAtUtc.Value, _state.MaintenanceEnabledBy)
                 </span>
             }
             @if (!string.IsNullOrEmpty(_state.MaintenanceReason))
@@ -28,13 +25,13 @@
                 <div class="hf-maintenance-banner-reason">@_state.MaintenanceReason</div>
             }
             <div class="hf-maintenance-banner-help">
-                All workers are skipping job execution and rescheduling jobs back into the queue.
+                @L["maintenance.help"]
             </div>
         </div>
         @if (!IsReadOnly && Options.QueueOperations.Enabled)
         {
             <a href="queues" class="btn btn-sm btn-warning hf-maintenance-banner-action">
-                Manage →
+                @L["maintenance.manage"] →
             </a>
         }
     </div>
@@ -66,16 +63,12 @@
         _state = await StateCache.GetAsync();
     }
 
-    private static string FormatRelative(DateTime utcTime)
+    private string EnabledText(DateTime enabledAtUtc, string? enabledBy)
     {
-        var diff = DateTime.UtcNow - utcTime;
-        return diff.TotalSeconds switch
-        {
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            < 86400 => $"{(int)diff.TotalHours}h ago",
-            _ => $"{(int)diff.TotalDays}d ago"
-        };
+        var when = RelativeTimeText.Past(L, DateTime.UtcNow - enabledAtUtc);
+        return string.IsNullOrEmpty(enabledBy)
+            ? L["maintenance.enabled", when]
+            : L["maintenance.enabledBy", when, enabledBy];
     }
 
     public void Dispose()

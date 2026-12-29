@@ -89,7 +89,7 @@
                                                         <div class="progress flex-grow-1" style="height: 8px;" role="progressbar"
                                                              aria-valuenow="@row.ThroughputPerHour" aria-valuemin="0" aria-valuemax="@_maxThroughput">
                                                             <div class="progress-bar bg-primary"
-                                                                 style="width: @GetThroughputBarWidth(row.ThroughputPerHour)%"></div>
+                                                                 style="width: @GetThroughputBarWidth(row.ThroughputPerHour).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
                                                         </div>
                                                         <small class="text-muted" style="min-width: 50px; text-align: right;">@row.ThroughputPerHour.ToString("N0")</small>
                                                     </div>

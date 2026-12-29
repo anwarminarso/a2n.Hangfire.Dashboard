@@ -1,3 +1,4 @@
+@inherits DashboardComponentBase
 @implements IDisposable
 
 <span title="@UtcTime.ToString("yyyy-MM-dd HH:mm:ss") UTC">@_displayText</span>
@@ -57,33 +58,11 @@
         }
     }
 
-    private string FormatTime()
-    {
-        if (IsFuture)
-        {
-            var diff = UtcTime - DateTime.UtcNow;
-            if (diff.TotalSeconds <= 0) return "now";
-            return diff.TotalSeconds switch
-            {
-                < 60 => $"in {(int)diff.TotalSeconds}s",
-                < 3600 => $"in {(int)diff.TotalMinutes}m",
-                < 86400 => $"in {(int)diff.TotalHours}h",
-                _ => $"in {(int)diff.TotalDays}d"
-            };
-        }
-        else
-        {
-            var diff = DateTime.UtcNow - UtcTime;
-            if (diff.TotalSeconds < 0) return "just now";
-            return diff.TotalSeconds switch
-            {
-                < 60 => $"{(int)diff.TotalSeconds}s ago",
-                < 3600 => $"{(int)diff.TotalMinutes}m ago",
-                < 86400 => $"{(int)diff.TotalHours}h ago",
-                _ => $"{(int)diff.TotalDays}d ago"
-            };
-        }
-    }
+    // Also called from the shared timer, whose culture is that of whichever tab started it: the
+    // language comes from this component's localizer, never from the current culture.
+    private string FormatTime() => IsFuture
+        ? RelativeTimeText.Future(L, UtcTime - DateTime.UtcNow)
+        : RelativeTimeText.Past(L, DateTime.UtcNow - UtcTime);
 
     public void Dispose()
     {

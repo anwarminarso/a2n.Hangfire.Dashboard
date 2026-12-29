@@ -105,7 +105,10 @@ public class BugConditionExplorationTests : TestContext
             "Without injecting the options, the component cannot access AppPath to render the 'Back to Site' link.");
 
         // The MainLayout should contain a "Back to Site" link/anchor
-        var hasBackToSiteLink = razorContent.Contains("Back to Site", StringComparison.OrdinalIgnoreCase);
+        // (its text comes from Localization/en.json since issue #126)
+        var hasBackToSiteLink = razorContent.Contains("href=\"@Options.AppPath\"")
+            && razorContent.Contains("@L[\"layout.backToSite\"]")
+            && a2n.Hangfire.Dashboard.Localization.DashboardLocalizer.English["layout.backToSite"] == "Back to Site";
 
         Assert.True(hasBackToSiteLink,
             "Bug 1.2 confirmed: MainLayout.razor does not contain 'Back to Site' link text. " +

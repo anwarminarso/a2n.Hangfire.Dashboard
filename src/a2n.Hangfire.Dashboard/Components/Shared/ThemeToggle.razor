@@ -1,19 +1,20 @@
+@inherits DashboardComponentBase
 @inject IJSRuntime JS
 
 <div class="btn-group btn-group-sm" role="group">
     <button type="button"
             class="btn @(_theme == "auto" ? "btn-primary" : "btn-outline-secondary")"
-            @onclick="SetAuto" title="System preference">
+            @onclick="SetAuto" title="@L["theme.auto"]">
         <i class="bi bi-display"></i>
     </button>
     <button type="button"
             class="btn @(_theme == "light" ? "btn-primary" : "btn-outline-secondary")"
-            @onclick="SetLight" title="Light mode">
+            @onclick="SetLight" title="@L["theme.light"]">
         <i class="bi bi-sun"></i>
     </button>
     <button type="button"
             class="btn @(_theme == "dark" ? "btn-primary" : "btn-outline-secondary")"
-            @onclick="SetDark" title="Dark mode">
+            @onclick="SetDark" title="@L["theme.dark"]">
         <i class="bi bi-moon"></i>
     </button>
 </div>
