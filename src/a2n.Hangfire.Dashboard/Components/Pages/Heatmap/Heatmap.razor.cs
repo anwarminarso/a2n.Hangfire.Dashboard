@@ -1,4 +1,5 @@
 using a2n.Hangfire.Dashboard.Heatmap;
+using a2n.Hangfire.Dashboard.Helpers;
 using a2n.Hangfire.Dashboard.Internal;
 using a2n.Hangfire.Dashboard.Models;
 using a2n.Hangfire.Dashboard.Services;
@@ -10,19 +11,18 @@ namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap;
 public partial class Heatmap
 {
     private static readonly string[] JobClasses = { "Cron", "Ad-hoc", "Combined" };
-    private static readonly string[] DayLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-    private static readonly string[] DowAbbrev = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+    private string[] DayLabels => WeekdayText.MondayFirst(L);
 
-    private static readonly (string Key, string Label)[] Views =
-    {
-        ("planner", "Planner"),
-        ("punch", "Punchcard"),
-        ("qh", "Queue × Hour"),
-        ("multi", "Per-queue"),
-        ("cal", "Calendar"),
-        ("conc", "Concurrency"),
-        ("rec", "Recommendations"),
-    };
+    private (string Key, string Label)[] Views =>
+    [
+        ("planner", L["heatmap.view.planner"]),
+        ("punch", L["heatmap.view.punchcard"]),
+        ("qh", L["heatmap.view.queueHour"]),
+        ("multi", L["heatmap.view.perQueue"]),
+        ("cal", L["heatmap.view.calendar"]),
+        ("conc", L["heatmap.view.concurrency"]),
+        ("rec", L["heatmap.view.recommendations"]),
+    ];
 
     // Gate captured once so the decision is stable for the page lifetime.
     private bool _enabled;
@@ -114,7 +114,7 @@ public partial class Heatmap
 
     /// <summary>Whether the active view renders cells that open the drill-down on click.</summary>
     private bool CellClickAvailable => _view is "planner" or "punch" or "multi";
-    private string CurrentViewLabel => Views.FirstOrDefault(v => v.Key == _view).Label ?? "View";
+    private string CurrentViewLabel => Views.FirstOrDefault(v => v.Key == _view).Label ?? L["heatmap.view"];
 
     protected override async Task OnInitializedAsync()
     {
@@ -291,9 +291,9 @@ public partial class Heatmap
             var peak = byDow.OrderByDescending(e => e.Value).FirstOrDefault();
             if (peak.Value > 0)
             {
-                var unit = _loadMetric == LoadMetric.WorkerMinutes ? " wm/h" : " fires/h";
-                _insightAdhocPeak = peak.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + unit;
-                _insightAdhocWhen = $"{DowAbbrev[Math.Clamp(peak.Key.Dow, 0, 6)]} {peak.Key.Hour:00}:00";
+                var unit = _loadMetric == LoadMetric.WorkerMinutes ? "heatmap.workerMinutesPerHour" : "heatmap.firesPerHour";
+                _insightAdhocPeak = L[unit, peak.Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)];
+                _insightAdhocWhen = $"{WeekdayText.Short(L, (DayOfWeek)Math.Clamp(peak.Key.Dow, 0, 6))} {peak.Key.Hour:00}:00";
             }
         }
 
@@ -360,7 +360,7 @@ public partial class Heatmap
             var ok = await JS.InvokeAsync<bool>("dashboardFile.downloadText", fileName, csv, "text/csv");
             if (!ok)
             {
-                _exportError = "The CSV could not be downloaded by the browser.";
+                _exportError = L["heatmap.exportNotDownloaded"];
             }
         }
         catch (JSDisconnectedException)
@@ -369,7 +369,7 @@ public partial class Heatmap
         }
         catch (Exception ex)
         {
-            _exportError = "The CSV export failed: " + ex.Message;
+            _exportError = L["heatmap.exportFailed", ex.Message];
         }
         finally
         {

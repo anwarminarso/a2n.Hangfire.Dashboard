@@ -20,6 +20,7 @@
 
     Output flows to the parent via OnMethodSelected, carrying the selected JobMethodDescriptor.
 *@
+@inherits DashboardComponentBase
 @inject JobMethodResolver Resolver
 
 <div class="method-picker">
@@ -34,7 +35,7 @@
                        name="method-mode" checked="@(_mode == PickerMode.Registered)"
                        @onchange="() => SetMode(PickerMode.Registered)" />
                 <label class="form-check-label" for="method-mode-registered">
-                    <i class="bi bi-list-check"></i> Registered method
+                    <i class="bi bi-list-check"></i> @L["method.registered"]
                 </label>
             </div>
             <div class="form-check">
@@ -42,7 +43,7 @@
                        name="method-mode" checked="@(_mode == PickerMode.Custom)"
                        @onchange="() => SetMode(PickerMode.Custom)" />
                 <label class="form-check-label" for="method-mode-custom">
-                    <i class="bi bi-pencil-square"></i> Custom method
+                    <i class="bi bi-pencil-square"></i> @L["method.custom"]
                 </label>
             </div>
         </div>
@@ -57,15 +58,15 @@
         {
             <div class="alert alert-secondary d-flex align-items-center gap-2 mb-0" role="status">
                 <i class="bi bi-inbox"></i>
-                <span>No registered methods are available.</span>
+                <span>@L["method.none"]</span>
             </div>
         }
         else
         {
-            <label class="form-label fw-semibold mb-1" for="registered-method-filter">Discovered methods</label>
+            <label class="form-label fw-semibold mb-1" for="registered-method-filter">@L["method.discovered"]</label>
             <div class="hf-combobox position-relative">
                 <input type="text" class="form-control" id="registered-method-filter"
-                       placeholder="Search methods…" autocomplete="off" role="combobox"
+                       placeholder="@L["method.search"]" autocomplete="off" role="combobox"
                        aria-expanded="@(_isOpen ? "true" : "false")" aria-controls="registered-method-list"
                        value="@_filterText"
                        @oninput="OnFilterInput"
@@ -77,7 +78,7 @@
                     <div class="list-group hf-combobox-menu shadow-sm" id="registered-method-list" role="listbox">
                         @if (filtered.Count == 0)
                         {
-                            <div class="list-group-item text-muted small">No matches.</div>
+                            <div class="list-group-item text-muted small">@L["method.noMatches"]</div>
                         }
                         else
                         {
@@ -95,10 +96,10 @@
                                     @switch (item.Descriptor.Kind)
                                     {
                                         case JobMethodKind.Contract:
-                                            <span class="badge text-bg-primary flex-shrink-0" title="Interface/abstract contract — dispatched via DI">Contract</span>
+                                            <span class="badge text-bg-primary flex-shrink-0" title="@L["method.contractHint"]">@L["method.contract"]</span>
                                             break;
                                         case JobMethodKind.Implementation:
-                                            <span class="badge text-bg-secondary flex-shrink-0" title="Concrete implementation — usable without DI">Implementation</span>
+                                            <span class="badge text-bg-secondary flex-shrink-0" title="@L["method.implementationHint"]">@L["method.implementation"]</span>
                                             break;
                                     }
                                 </button>
@@ -119,19 +120,19 @@
     {
         @* Custom mode — type + method inputs and a Validate control (Req 6.5, 7). *@
         <div class="mb-3">
-            <label class="form-label fw-semibold mb-1" for="custom-type-name">Full type name</label>
+            <label class="form-label fw-semibold mb-1" for="custom-type-name">@L["method.typeName"]</label>
             <input type="text" class="form-control font-monospace" id="custom-type-name"
                    placeholder="MyApp.Jobs.OrderJobs"
                    value="@_customTypeName" @oninput="e => _customTypeName = e.Value?.ToString() ?? string.Empty" />
         </div>
         <div class="mb-3">
-            <label class="form-label fw-semibold mb-1" for="custom-method-name">Method name</label>
+            <label class="form-label fw-semibold mb-1" for="custom-method-name">@L["method.methodName"]</label>
             <input type="text" class="form-control font-monospace" id="custom-method-name"
                    placeholder="ProcessOrder"
                    value="@_customMethodName" @oninput="e => _customMethodName = e.Value?.ToString() ?? string.Empty" />
         </div>
         <button type="button" class="btn btn-outline-primary" @onclick="ValidateCustom">
-            <i class="bi bi-check2-circle"></i> Validate
+            <i class="bi bi-check2-circle"></i> @L["method.validate"]
         </button>
 
         @if (!string.IsNullOrEmpty(_customError))
@@ -145,7 +146,7 @@
         {
             <div class="alert alert-success d-flex align-items-center gap-2 mt-3 mb-0" role="status">
                 <i class="bi bi-check2-circle"></i>
-                <span>Method validated and selected.</span>
+                <span>@L["method.validated"]</span>
             </div>
         }
     }
@@ -336,7 +337,7 @@
         if (!result.IsValid)
         {
             // Failure: show the error and RETAIN the entered inputs without saving (Req 6.7, 7.2–7.5).
-            _customError = result.Message;
+            _customError = ErrorText(result);
             _customValidated = false;
             return;
         }
@@ -347,4 +348,14 @@
         // Success: emit the resolved descriptor (Req 6.6, 7.6).
         await OnMethodSelected.InvokeAsync(result.Descriptor);
     }
+
+    // The resolver's message, translated.
+    private string ErrorText(CustomMethodValidationResult result) => result.FailedCheck switch
+    {
+        CustomMethodCheck.TypeNotFound => L["method.typeNotFound", _customTypeName],
+        CustomMethodCheck.MethodNotFound => L["method.notFound", _customMethodName, _customTypeName],
+        CustomMethodCheck.Ambiguous => L["method.ambiguous", _customMethodName, _customTypeName],
+        CustomMethodCheck.NotPublic => L["method.notPublic", _customMethodName, _customTypeName],
+        _ => result.Message
+    };
 }

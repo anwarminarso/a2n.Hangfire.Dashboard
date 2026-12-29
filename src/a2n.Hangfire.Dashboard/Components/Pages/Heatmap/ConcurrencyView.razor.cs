@@ -39,7 +39,7 @@ namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap;
 /// baseline layer is suppressed and only the cron contribution is plotted.
 /// </para>
 /// </remarks>
-public partial class ConcurrencyView : ComponentBase, IAsyncDisposable
+public partial class ConcurrencyView : IAsyncDisposable
 {
     private const int MinutesPerDay = 1440;
     private const int HoursPerDay = 24;

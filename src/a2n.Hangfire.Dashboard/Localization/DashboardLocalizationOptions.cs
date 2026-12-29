@@ -31,6 +31,13 @@ public sealed class DashboardLocalizationOptions
     public Func<HttpContext, string?>? CultureSelector { get; set; }
 
     /// <summary>
+    /// Shows a language menu in the header. The choice is kept in a cookie of that browser and wins over
+    /// <see cref="CultureSelector"/> and <see cref="DefaultCulture"/>. False hides the menu and ignores
+    /// choices made earlier. Default: true.
+    /// </summary>
+    public bool AllowUserSelection { get; set; } = true;
+
+    /// <summary>
     /// Extra translations: culture name to text key to text. Entries win over the built-in text of
     /// the same language, so this both adds languages and changes single texts. Fill it before
     /// <c>UseHangfireDashboardUI</c> runs. The keys are those of <c>Localization/en.json</c> in the

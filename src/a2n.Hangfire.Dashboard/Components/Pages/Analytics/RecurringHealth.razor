@@ -14,29 +14,29 @@
 {
     <div class="d-flex justify-content-center py-5">
         <div class="spinner-border text-secondary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["common.loading"]</span>
         </div>
     </div>
 }
 else if (_healthData is null || _healthData.Count == 0)
 {
-    <EmptyState Message="No recurring jobs found" />
+    <EmptyState Message="@L["analytics.noRecurring"]" />
 }
 else
 {
     @* Stat Cards *@
     <div class="row row-cols-2 row-cols-md-3 g-3 mb-4">
         <div class="col">
-            <StatCard Title="Total Recurring Jobs"
+            <StatCard Title="@L["analytics.totalRecurring"]"
                       Value="@_totalCount.ToString("N0")" />
         </div>
         <div class="col">
-            <StatCard Title="Healthy"
+            <StatCard Title="@L["analytics.status.healthy"]"
                       Value="@_healthyCount.ToString("N0")"
                       TextClass="text-success" />
         </div>
         <div class="col">
-            <StatCard Title="Problems"
+            <StatCard Title="@L["analytics.problems"]"
                       Value="@_problemsCount.ToString("N0")"
                       TextClass="@(_problemsCount > 0 ? "text-danger" : "")" />
         </div>
@@ -45,7 +45,7 @@ else
     @* Health Status Table *@
     <div class="card mb-4">
         <div class="card-body">
-            <h6 class="card-title mb-3">Health Status</h6>
+            <h6 class="card-title mb-3">@L["analytics.healthStatus"]</h6>
             <div class="table-responsive hf-grid">
                 <table class="table table-hover table-sm mb-0 hf-stack">
                     <thead>
@@ -69,17 +69,17 @@ else
                                 <td class="hf-cell-meta hf-nowrap" data-label="@L["column.status"]">
                                     <span class="d-inline-block rounded-circle me-1 @GetStatusDotClass(job.Status)"
                                           style="width:10px;height:10px;"
-                                          title="@job.Status.ToString()"></span>
-                                    <span class="small">@job.Status.ToString()</span>
+                                          title="@StatusText(job.Status)"></span>
+                                    <span class="small">@StatusText(job.Status)</span>
                                 </td>
                                 <td class="small hf-cell-meta hf-nowrap" data-label="@L["column.lastRun"]">
                                     @if (job.LastRunTime.HasValue)
                                     {
-                                        @FormatRelativeTime(job.LastRunTime.Value)
+                                        @RelativeTimeText.Past(L, DateTimeOffset.UtcNow - job.LastRunTime.Value)
                                     }
                                     else
                                     {
-                                        <span class="text-muted">Never</span>
+                                        <span class="text-muted">@L["analytics.never"]</span>
                                     }
                                 </td>
                                 <td class="small hf-cell-meta hf-nowrap" data-label="@L["column.avgDuration"]">
@@ -99,11 +99,11 @@ else
                                         {
                                             if (result)
                                             {
-                                                <span class="text-success me-1" title="Succeeded">✓</span>
+                                                <span class="text-success me-1" title="@L["nav.succeeded"]">✓</span>
                                             }
                                             else
                                             {
-                                                <span class="text-danger me-1" title="Failed">✗</span>
+                                                <span class="text-danger me-1" title="@L["nav.failed"]">✗</span>
                                             }
                                         }
                                     }
@@ -123,10 +123,10 @@ else
     @* Execution History Sparklines *@
     <div class="card">
         <div class="card-body">
-            <h6 class="card-title mb-3">Execution History</h6>
+            <h6 class="card-title mb-3">@L["analytics.executionHistory"]</h6>
             @if (_executionHistories.Count == 0)
             {
-                <EmptyState Message="No execution history available" />
+                <EmptyState Message="@L["analytics.noExecutionHistory"]" />
             }
             else
             {
@@ -163,7 +163,7 @@ else
                                             }
                                             else
                                             {
-                                                <span class="text-muted small">No executions</span>
+                                                <span class="text-muted small">@L["analytics.noExecutions"]</span>
                                             }
                                         </div>
                                     </td>
@@ -258,17 +258,13 @@ else
         _ => "bg-secondary"
     };
 
-    private static string FormatRelativeTime(DateTimeOffset time)
+    private string StatusText(RecurringJobHealthStatus status) => status switch
     {
-        var diff = DateTimeOffset.UtcNow - time;
-        return diff.TotalSeconds switch
-        {
-            < 60 => $"{(int)diff.TotalSeconds}s ago",
-            < 3600 => $"{(int)diff.TotalMinutes}m ago",
-            < 86400 => $"{(int)diff.TotalHours}h ago",
-            _ => $"{(int)diff.TotalDays}d ago"
-        };
-    }
+        RecurringJobHealthStatus.Healthy => L["analytics.status.healthy"],
+        RecurringJobHealthStatus.Warning => L["analytics.status.warning"],
+        RecurringJobHealthStatus.Error => L["analytics.status.error"],
+        _ => status.ToString()
+    };
 
     private static string FormatDuration(double ms) => ms switch
     {

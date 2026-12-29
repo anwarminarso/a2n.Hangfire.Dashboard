@@ -22,10 +22,17 @@ Built in are the languages of Hangfire's dashboard, and Indonesian:
 The files are based on the translations of Hangfire's dashboard. Text that dashboard doesn't have was newly translated and
 has not been reviewed by native speakers yet, so corrections are welcome.
 
-> **Work in progress ([#126](https://github.com/anwarminarso/a2n.Hangfire.Dashboard/issues/126)).** Translated so far:
-> the menu, page and browser tab titles, table column headers, the shared components (pager, confirm dialog, relative
-> times, time range), and the Dashboard, Jobs, job details, Recurring, Retries, Queues and Servers pages. The text on the
-> Analytics, Heatmap, Job Builder, Search, Tags, Throttling and Audit pages, and the chart labels, are still English.
+## The language menu
+
+The language button in the header lets every user choose a language. The choice is kept for a year in that browser, in the
+cookie `hf-dashboard-culture` (limited to the dashboard's path), and wins over the settings below. "Default language"
+removes it. Choosing a language reloads the page.
+
+To hide the menu, and ignore choices made earlier:
+
+```csharp
+Localization = new DashboardLocalizationOptions { AllowUserSelection = false },
+```
 
 ## One language for everyone
 
@@ -38,7 +45,8 @@ app.UseHangfireDashboardUI("/hangfire", new DashboardUIOptions
 });
 ```
 
-Use `"en"` to keep the dashboard in English whatever the culture of the request is. A `DefaultCulture` that isn't available throws
+Use `"en"` to keep the dashboard in English whatever the culture of the request is. Users can still choose another
+language in the menu, unless you also set `AllowUserSelection = false`. A `DefaultCulture` that isn't available throws
 an `ArgumentException` at startup.
 
 ## A language per user
@@ -52,6 +60,7 @@ CultureSelector = context => context.User.FindFirst("locale")?.Value,
 ```
 
 - Call `app.UseRequestLocalization(...)` before `app.UseHangfireDashboardUI(...)` when you use it.
+- The selector doesn't run when the user chose a language in the menu.
 - The selector runs once per page load. An open tab keeps its language until it is reloaded.
 - A region falls back to its language (`id-ID` to `id`), and a language that isn't available to `DefaultCulture`, so it is
   safe to return what the browser sent.
@@ -100,6 +109,7 @@ dashboard; a translation can put them in any order.
 - **Your data:** job names, queues, tags, `DashboardTitle`, and the titles and groups of `NavigationLinks`.
 - **Stored and exported data:** Hangfire's state names and reasons, health check descriptions, audit log entries and CSV exports stay the same in every language.
 - **Log and exception messages.**
+- **Time zone names** in the Schedule Heatmap and the Job Builder. .NET has them in one language per process; the dashboard uses the server's.
 - **Number and date formats** outside translated sentences. They follow the host's culture, as before.
 
 ## Contribute a language

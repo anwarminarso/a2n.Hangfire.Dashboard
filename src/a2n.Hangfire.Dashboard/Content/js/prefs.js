@@ -56,6 +56,19 @@
         }
     };
 
+    // The language menu. A cookie, because the server chooses the language while it renders the page.
+    // It is limited to the dashboard's path, without the last slash: a cookie for /hangfire/ isn't sent
+    // with a request for /hangfire. Without a culture the choice is removed.
+    window.dashboardLanguage = {
+        set: function (cookie, culture) {
+            document.cookie = cookie + '=' + encodeURIComponent(culture || '')
+                + '; path=' + (new URL(document.baseURI).pathname.replace(/\/$/, '') || '/')
+                + '; max-age=' + (culture ? 31536000 : 0)
+                + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+            location.reload();
+        }
+    };
+
     // Generic, eval-free client-side file download helper. Used by dashboard pages (e.g. the
     // Schedule Heatmap CSV export) to save a server-generated text payload as a file without a
     // round-trip download endpoint. Creates a Blob, points a transient <a download> at an object

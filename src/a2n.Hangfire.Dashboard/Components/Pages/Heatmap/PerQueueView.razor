@@ -11,15 +11,16 @@
     same IJSRuntime interop pattern as the existing analytics charts.
 *@
 @namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 
 @if (!HasVisibleData)
 {
     <EmptyState Icon="grid-3x3-gap"
-                Message="No per-queue schedule to display."
-                Subtitle="No populated cells were found for the visible queues in the selected window." />
+                Message="@L["heatmap.noPerQueue"]"
+                Subtitle="@L["heatmap.noPerQueueHint"]" />
 }
 else
 {
-    <div class="heatmap-perqueue" id="@_containerId" aria-label="Per-queue schedule small multiples"></div>
+    <div class="heatmap-perqueue" id="@_containerId" aria-label="@L["heatmap.perQueueLabel"]"></div>
 }

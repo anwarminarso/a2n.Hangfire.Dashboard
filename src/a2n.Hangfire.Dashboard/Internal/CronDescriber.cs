@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
+using a2n.Hangfire.Dashboard.Localization;
 using a2n.Hangfire.Dashboard.Models;
 
 namespace a2n.Hangfire.Dashboard.Internal;
@@ -56,7 +56,10 @@ internal static class CronDescriber
     /// field shapes (every minute, every N minutes, hourly, daily, weekly, monthly) and degrades to
     /// echoing the raw fields when the pattern is not recognized or the expression is not 5 fields.
     /// </summary>
-    public static string Describe(string cron)
+    public static string Describe(string cron) => Describe(cron, DashboardLocalizer.English);
+
+    /// <summary><see cref="Describe(string)"/> in the language of <paramref name="l"/>.</summary>
+    public static string Describe(string cron, DashboardLocalizer l)
     {
         if (string.IsNullOrWhiteSpace(cron)) return string.Empty;
 
@@ -64,7 +67,7 @@ internal static class CronDescriber
         var parts = raw.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 
         // Only the canonical 5-field shape is described in words; anything else echoes the raw fields.
-        if (parts.Length != 5) return EchoRaw(parts, raw);
+        if (parts.Length != 5) return l["cron.expression", raw];
 
         var minute = parts[0];
         var hour = parts[1];
@@ -78,21 +81,21 @@ internal static class CronDescriber
 
         // Every minute: * * * * *
         if (IsWildcard(minute) && IsWildcard(hour) && domAny && monthAny && dowAny)
-            return "Every minute";
+            return l["cron.everyMinute"];
 
         // Every N minutes: */N * * * *
         if (IsStep(minute, out var minuteStep) && IsWildcard(hour) && domAny && monthAny && dowAny)
-            return minuteStep == 1 ? "Every minute" : $"Every {minuteStep} minutes";
+            return minuteStep == 1 ? l["cron.everyMinute"] : l["cron.everyMinutes", minuteStep];
 
         // Every N hours at a given minute: M */N * * *
         if (IsSingleInt(minute, out var hsMinute) && IsStep(hour, out var hourStep) && domAny && monthAny && dowAny)
             return hourStep == 1
-                ? $"Every hour at minute {hsMinute}"
-                : $"Every {hourStep} hours at minute {hsMinute}";
+                ? l["cron.everyHourAt", hsMinute]
+                : l["cron.everyHoursAt", hourStep, hsMinute];
 
         // Hourly at a given minute: M * * * *
         if (IsSingleInt(minute, out var hourlyMinute) && IsWildcard(hour) && domAny && monthAny && dowAny)
-            return $"At minute {hourlyMinute} of every hour";
+            return l["cron.atMinute", hourlyMinute];
 
         if (IsSingleInt(minute, out var tMinute) && IsSingleInt(hour, out var tHour))
         {
@@ -100,23 +103,23 @@ internal static class CronDescriber
 
             // Daily: M H * * *
             if (domAny && monthAny && dowAny)
-                return $"Every day at {time}";
+                return l["cron.daily", time];
 
             // Weekly: M H * * D
-            if (domAny && monthAny && IsSingleInt(dow, out var weekday))
-                return $"Every {DayOfWeekName(weekday)} at {time}";
+            if (domAny && monthAny && IsSingleInt(dow, out var weekday) && weekday is >= 0 and <= 7)
+                return l["cron.weekly", DayOfWeekName(weekday, l), time];
 
             // Monthly on a day: M H D * *
             if (IsSingleInt(dom, out var monthDay) && monthAny && dowAny)
-                return $"On day {monthDay} of every month at {time}";
+                return l["cron.monthly", monthDay, time];
 
             // Specific month and day: M H D Mon *
-            if (IsSingleInt(dom, out var ymDay) && IsSingleInt(month, out var ymMonth) && dowAny)
-                return $"On {MonthName(ymMonth)} {ymDay} at {time}";
+            if (IsSingleInt(dom, out var ymDay) && IsSingleInt(month, out var ymMonth) && ymMonth is >= 1 and <= 12 && dowAny)
+                return l["cron.yearly", MonthName(ymMonth, l), ymDay, time];
         }
 
         // Unrecognized combination: echo the raw fields.
-        return EchoRaw(parts, raw);
+        return l["cron.fields", minute, hour, dom, month, dow];
     }
 
     private static string RenderField(CronFieldSpec spec, (int Min, int Max) domain)
@@ -174,41 +177,18 @@ internal static class CronDescriber
 
     private static string FormatTime(int hour, int minute) => $"{hour:00}:{minute:00}";
 
-    private static string DayOfWeekName(int dow)
-    {
-        // Cron day-of-week: 0 and 7 are both Sunday.
-        var normalized = dow == 7 ? 0 : dow;
-        return normalized switch
-        {
-            0 => "Sunday",
-            1 => "Monday",
-            2 => "Tuesday",
-            3 => "Wednesday",
-            4 => "Thursday",
-            5 => "Friday",
-            6 => "Saturday",
-            _ => $"day {dow}"
-        };
-    }
+    // Cron day-of-week: 0 and 7 are both Sunday.
+    private static string DayOfWeekName(int dow, DashboardLocalizer l) =>
+        l.Culture.DateTimeFormat.GetDayName((DayOfWeek)(dow % 7));
 
-    private static string MonthName(int month)
+    // Cron months are Gregorian, but a language can default to another calendar (Persian does), whose
+    // month names would be wrong here.
+    private static string MonthName(int month, DashboardLocalizer l)
     {
-        if (month >= 1 && month <= 12)
-            return CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month);
-        return $"month {month}";
-    }
-
-    private static string EchoRaw(IReadOnlyList<string> parts, string raw)
-    {
-        if (parts is null || parts.Count != 5)
-            return $"Cron expression: {raw}";
-
-        var sb = new StringBuilder();
-        sb.Append("Minute ").Append(parts[0]);
-        sb.Append(", hour ").Append(parts[1]);
-        sb.Append(", day-of-month ").Append(parts[2]);
-        sb.Append(", month ").Append(parts[3]);
-        sb.Append(", day-of-week ").Append(parts[4]);
-        return sb.ToString();
+        var format = (DateTimeFormatInfo)l.Culture.DateTimeFormat.Clone();
+        if (format.Calendar is not GregorianCalendar)
+            format.Calendar = new GregorianCalendar();
+        // Persian puts a "of" sign on the name for a year that follows; no year follows here.
+        return format.MonthGenitiveNames[month - 1].TrimEnd('\u0654');
     }
 }

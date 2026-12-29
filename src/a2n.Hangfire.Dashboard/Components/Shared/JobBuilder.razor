@@ -23,6 +23,7 @@
     Sub-component callbacks are wired so the picker drives the parameter builder and the schedule
     builder feeds back its cron + validity (Req 6.4/6.8 plumbing, 10.8).
 *@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Internal
 @inject HangfireMonitorService Monitor
 @inject NavigationManager Nav
@@ -37,7 +38,7 @@
         @* Persistent read-only indication (Req 4.2). *@
         <div class="alert alert-secondary d-flex align-items-center gap-2" role="status">
             <i class="bi bi-eye"></i>
-            <span>The dashboard is <strong>read-only</strong>. Job creation is disabled.</span>
+            <span>@L["job.readOnly"]</span>
         </div>
     }
 
@@ -46,7 +47,7 @@
         @* Persistent job-management-disabled indication (Req 4.3). *@
         <div class="alert alert-warning d-flex align-items-center gap-2" role="status">
             <i class="bi bi-lock"></i>
-            <span>Job management is <strong>disabled</strong>.</span>
+            <span>@L["job.managementDisabled"]</span>
         </div>
     }
 
@@ -67,7 +68,7 @@
         @* Enqueue confirmation carrying the new background job id (Req 12.6). *@
         <div class="alert alert-success d-flex align-items-center gap-2" role="status">
             <i class="bi bi-check2-circle"></i>
-            <span>Job enqueued successfully. Job id: <strong class="font-monospace">@_enqueuedJobId</strong></span>
+            <span>@L["job.enqueued"] <strong class="font-monospace">@_enqueuedJobId</strong></span>
         </div>
     }
 
@@ -78,11 +79,11 @@
         <div class="card mb-3">
             <div class="card-header d-flex align-items-center gap-2 py-2">
                 <i class="bi bi-fingerprint"></i>
-                <span class="fw-semibold">Job identifier</span>
+                <span class="fw-semibold">@L["job.identifier"]</span>
             </div>
             <div class="card-body">
                 <label class="form-label fw-semibold" for="job-builder-id">
-                    Job ID <span class="text-danger" aria-hidden="true">*</span>
+                    @L["column.jobId"] <span class="text-danger" aria-hidden="true">*</span>
                 </label>
                 <input type="text" class="form-control@(JobIdError is null ? "" : " is-invalid")" id="job-builder-id" aria-required="true"
                        maxlength="@MaxIdentifierLength"
@@ -96,8 +97,8 @@
                 }
                 <div class="form-text">
                     @(_isEdit
-                        ? "The identifier cannot be changed when editing an existing job."
-                        : "A unique, stable id for this recurring job (e.g. nightly-cleanup or IShopifyJob.ShopifyStockSyncFromSapAsync). Letters, digits, dot, underscore, and dash only.")
+                        ? L["job.identifierFixed"]
+                        : L["job.identifierHint", "nightly-cleanup", "IShopifyJob.ShopifyStockSyncFromSapAsync"])
                 </div>
             </div>
         </div>
@@ -107,7 +108,7 @@
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2 py-2">
             <i class="bi bi-box-seam"></i>
-            <span class="fw-semibold">Method</span>
+            <span class="fw-semibold">@L["job.method"]</span>
         </div>
         <div class="card-body">
             <MethodPicker CustomMethodEnabled="@Options.AllowArbitraryMethodInvocation"
@@ -120,7 +121,7 @@
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2 py-2">
             <i class="bi bi-input-cursor-text"></i>
-            <span class="fw-semibold">Parameters</span>
+            <span class="fw-semibold">@L["details.parameters"]</span>
         </div>
         <div class="card-body">
             <ParameterBuilder SelectedMethod="@_selectedMethod"
@@ -138,7 +139,7 @@
                          TimeZoneId="@_timeZoneId"
                          OnScheduleChanged="HandleScheduleChanged">
             <TimeZoneSlot>
-                <label class="form-label fw-semibold" for="job-builder-tz">Time Zone</label>
+                <label class="form-label fw-semibold" for="job-builder-tz">@L["column.timeZone"]</label>
                 @* Searchable combobox: type to filter by id or display name; blank selects UTC (Req 7b). *@
                 <input type="text" class="form-control@(TimeZoneError is null ? "" : " is-invalid")"
                        id="job-builder-tz" list="job-builder-tz-list" disabled="@MutationsDisabled"
@@ -159,7 +160,7 @@
                 }
                 else
                 {
-                    <div class="form-text">Leave blank for UTC. Start typing to search time zones.</div>
+                    <div class="form-text">@L["job.timeZoneHint"]</div>
                 }
             </TimeZoneSlot>
         </ScheduleBuilder>
@@ -169,10 +170,10 @@
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2 py-2">
             <i class="bi bi-hdd-stack"></i>
-            <span class="fw-semibold">Queue</span>
+            <span class="fw-semibold">@L["column.queue"]</span>
         </div>
         <div class="card-body">
-            <label class="form-label visually-hidden" for="job-builder-queue">Queue</label>
+            <label class="form-label visually-hidden" for="job-builder-queue">@L["column.queue"]</label>
 
             @if (_queueAttributePresent)
         {
@@ -182,16 +183,14 @@
                    value="@(_selectedMethod?.Queue?.QueueName)" readonly />
             <div class="form-text">
                 <i class="bi bi-info-circle"></i>
-                This method declares a <code>QueueAttribute</code>, which takes precedence and runs
-                last, so it overrides any queue configured here (Req 13.3).
+                <TextWithCode Text="@L["job.queueAttribute", TextWithCode.Marker]" Code="QueueAttribute" />
                 @if (_selectedMethod?.Queue?.IsFormatTemplate == true)
                 {
                     <span>
-                        The value <code class="font-monospace">@_selectedMethod?.Queue?.QueueName</code>
-                        is a format template and is shown verbatim (Req 13.4).
+                        <TextWithCode Text="@L["job.queueTemplate", TextWithCode.Marker]" Code="@_selectedMethod?.Queue?.QueueName" />
                     </span>
                 }
-                <span>Effective queue: <code class="font-monospace">@_effectiveQueue</code>.</span>
+                <span><TextWithCode Text="@L["job.effectiveQueue", TextWithCode.Marker]" Code="@_effectiveQueue" /></span>
             </div>
         }
         else if (Mode == JobBuilderMode.Enqueue)
@@ -233,8 +232,7 @@
             else
             {
                 <div class="form-text">
-                    Defaults to <code>@EffectiveQueue.DefaultQueue</code> when left blank.
-                    Lowercase letters, digits, underscore, and dash only.
+                    <TextWithCode Text="@L["job.queueHint", TextWithCode.Marker]" Code="@EffectiveQueue.DefaultQueue" />
                 </div>
             }
         }
@@ -249,17 +247,17 @@
             @if (_submitting)
             {
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                <span>Submitting…</span>
+                <span>@L["job.submitting"]</span>
             }
             else
             {
                 <i class="bi bi-check2"></i>
-                <span>@(Mode == JobBuilderMode.Recurring ? (_isEdit ? "Update recurring job" : "Create recurring job") : "Enqueue job")</span>
+                <span>@(Mode == JobBuilderMode.Recurring ? (_isEdit ? L["job.update"] : L["job.create"]) : L["job.enqueue"])</span>
             }
         </button>
         @if (Mode == JobBuilderMode.Recurring)
         {
-            <a class="btn btn-outline-secondary" href="recurring">Cancel</a>
+            <a class="btn btn-outline-secondary" href="recurring">@L["common.cancel"]</a>
 
             @* Delete the recurring job being edited (Issue #10): a destructive action, styled red,
                gated behind a confirmation and the same mutation gates as submit. *@
@@ -267,20 +265,20 @@
             {
                 <button type="button" class="btn btn-danger ms-auto"
                         disabled="@(MutationsDisabled || _submitting)" @onclick="ShowDeleteConfirm">
-                    <i class="bi bi-trash"></i> Delete recurring job
+                    <i class="bi bi-trash"></i> @L["job.delete"]
                 </button>
             }
         }
         else
         {
             @* Enqueue mode: Cancel returns to the Enqueued jobs list (Req 5). *@
-            <a class="btn btn-outline-secondary" href="jobs/enqueued">Cancel</a>
+            <a class="btn btn-outline-secondary" href="jobs/enqueued">@L["common.cancel"]</a>
 
             @if (!string.IsNullOrEmpty(_enqueuedJobId))
             {
                 @* After a successful enqueue, offer a clean slate without leaving the page. *@
                 <button type="button" class="btn btn-outline-secondary" @onclick="ResetForm">
-                    <i class="bi bi-plus-lg"></i> Enqueue another
+                    <i class="bi bi-plus-lg"></i> @L["job.enqueueAnother"]
                 </button>
             }
         }
@@ -291,9 +289,9 @@
 @if (Mode == JobBuilderMode.Recurring && _isEdit)
 {
     <ConfirmModal Visible="@_showDeleteConfirm"
-                  Title="Confirm Delete"
-                  Message="@($"Are you sure you want to delete the recurring job '{JobId}'?")"
-                  ConfirmText="Delete recurring job"
+                  Title="@L["confirm.deleteTitle"]"
+                  Message="@L["job.confirmDelete", JobId]"
+                  ConfirmText="@L["job.delete"]"
                   OnConfirm="ConfirmDelete"
                   OnCancel="CancelDelete" />
 }
@@ -364,7 +362,7 @@
 
     private IReadOnlyList<JobMethodDescriptor> _registeredMethods = Array.Empty<JobMethodDescriptor>();
     private IReadOnlyList<string> _availableQueues = Array.Empty<string>();
-    private readonly IReadOnlyCollection<TimeZoneInfo> _timeZones = TimeZoneInfo.GetSystemTimeZones();
+    private readonly IReadOnlyCollection<TimeZoneInfo> _timeZones = SystemTimeZones.All;
 
     private bool _isEdit => !string.IsNullOrWhiteSpace(JobId);
 
@@ -414,11 +412,11 @@
             // Editing an existing recurring job does NOT re-validate the (possibly legacy) id so the
             // edit route keeps working for ids created before this rule existed (Req 7d).
             if (_isEdit || string.IsNullOrWhiteSpace(_jobId)) return null;
-            if (_jobId.Length > MaxIdentifierLength) return $"Job ID must be {MaxIdentifierLength} characters or fewer.";
-            if (!_jobIdPattern.IsMatch(_jobId)) return "Job ID must consist of letters, digits, dot, underscore, and dash characters only.";
+            if (_jobId.Length > MaxIdentifierLength) return L["job.idTooLong", MaxIdentifierLength];
+            if (!_jobIdPattern.IsMatch(_jobId)) return L["job.idInvalid"];
             // Creating must not overwrite an existing recurring job (active or stopped).
             if (_existingRecurringIds is not null && _existingRecurringIds.Contains(_jobId))
-                return $"A recurring job with id '{_jobId}' already exists. Choose a different id.";
+                return L["job.idExists", _jobId];
             return null;
         }
     }
@@ -429,8 +427,8 @@
         {
             // A QueueAttribute makes the queue read-only and its value wins, so there is nothing to validate.
             if (_queueAttributePresent || string.IsNullOrWhiteSpace(_queue)) return null;
-            if (_queue.Length > MaxQueueLength) return $"Queue name must be {MaxQueueLength} characters or fewer.";
-            if (!_queueNamePattern.IsMatch(_queue)) return "Queue name must consist of lowercase letters, digits, underscore, and dash characters only.";
+            if (_queue.Length > MaxQueueLength) return L["job.queueTooLong", MaxQueueLength];
+            if (!_queueNamePattern.IsMatch(_queue)) return L["job.queueInvalid"];
             return null;
         }
     }
@@ -442,7 +440,7 @@
             if (string.IsNullOrWhiteSpace(_timeZoneId)) return null;
             return _timeZones.Any(tz => string.Equals(tz.Id, _timeZoneId, StringComparison.Ordinal))
                 ? null
-                : "Unknown time zone. Pick one from the list or leave blank for UTC.";
+                : L["job.timeZoneUnknown"];
         }
     }
 
@@ -550,13 +548,13 @@
 
         if (_selectedMethod is null)
         {
-            _error = "Select a method before submitting.";
+            _error = L["job.selectMethod"];
             return;
         }
 
         if (_parameterState is null || !_parameterState.IsValid)
         {
-            _error = "Enter valid parameter values before submitting.";
+            _error = L["job.invalidParameters"];
             return;
         }
 
@@ -610,13 +608,13 @@
         // Block submission while the cron is absent or invalid (Req 10.8, 10.9).
         if (_scheduleState is null || string.IsNullOrWhiteSpace(_scheduleState.Cron) || !_scheduleState.IsValid)
         {
-            _error = "A valid cron expression is required.";
+            _error = L["job.cronRequired"];
             return;
         }
 
         if (string.IsNullOrWhiteSpace(_jobId))
         {
-            _error = "A job identifier is required.";
+            _error = L["job.idRequired"];
             return;
         }
 
@@ -645,7 +643,7 @@
             });
             if (duplicate)
             {
-                _error = $"A recurring job with id '{jobId}' already exists. Choose a different id.";
+                _error = L["job.idExists", jobId];
                 return;
             }
         }
@@ -738,7 +736,7 @@
         }
         catch (Exception ex)
         {
-            _error = $"The recurring job could not be deleted: {ex.Message}";
+            _error = L["job.notDeleted", ex.Message];
             _focusErrorPending = true;
         }
         finally

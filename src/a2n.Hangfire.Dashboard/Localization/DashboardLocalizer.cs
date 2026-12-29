@@ -19,6 +19,12 @@ public sealed class DashboardLocalizer
 {
     internal const string EnglishCulture = "en";
     internal const string LoggerCategory = "a2n.Hangfire.Dashboard.Localization";
+
+    /// <summary>The cookie of the language menu; <c>dashboardLanguage.set</c> in prefs.js writes it.</summary>
+    internal const string CookieName = "hf-dashboard-culture";
+
+    private const int MaxCookieLength = 35; // longer than any real culture name
+
     private const string ResourcePrefix = "a2n.Hangfire.Dashboard.Localization.";
 
     // Names of the same language that dropping the region doesn't lead to.
@@ -28,6 +34,28 @@ public sealed class DashboardLocalizer
         ["zh-HK"] = "zh-TW",
         ["zh-MO"] = "zh-TW",
         ["no"] = "nb",
+    };
+
+    // What the language menu calls them. Not CultureInfo.NativeName, which has no names under
+    // InvariantGlobalization and starts many of them with a small letter.
+    private static readonly Dictionary<string, string> NativeNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["ca"] = "Català",
+        ["de"] = "Deutsch",
+        ["en"] = "English",
+        ["es"] = "Español",
+        ["fa"] = "فارسی",
+        ["fr"] = "Français",
+        ["id"] = "Bahasa Indonesia",
+        ["nb"] = "Norsk bokmål",
+        ["nl"] = "Nederlands",
+        ["pt"] = "Português",
+        ["pt-BR"] = "Português (Brasil)",
+        ["ru"] = "Русский",
+        ["sv"] = "Svenska",
+        ["tr"] = "Türkçe",
+        ["zh"] = "简体中文",
+        ["zh-TW"] = "繁體中文",
     };
 
     private static readonly Lazy<FrozenDictionary<string, FrozenDictionary<string, string>>> BuiltIn = new(LoadBuiltIn);
@@ -129,12 +157,18 @@ public sealed class DashboardLocalizer
     }
 
     /// <summary>
-    /// The language for the request: what <see cref="DashboardLocalizationOptions.CultureSelector"/>
-    /// returns, or the default, or the UI culture of the request. Never throws, and only ever returns an available language, so a
-    /// selector may pass on what the browser sent.
+    /// The language for the request: the user's choice in the language menu, or what
+    /// <see cref="DashboardLocalizationOptions.CultureSelector"/> returns, or the default, or the UI
+    /// culture of the request. Never throws, and only ever returns an available language, so a selector
+    /// may pass on what the browser sent.
     /// </summary>
     internal static string SelectCulture(HttpContext? httpContext, DashboardLocalizationOptions? options, ILogger logger)
     {
+        if (UserSelectionAllowed(options)
+            && httpContext?.Request.Cookies[CookieName] is { Length: <= MaxCookieLength } chosen
+            && Match(options, chosen) is { } choice)
+            return choice;
+
         string? selected = null;
         if (options?.CultureSelector is { } selector && httpContext is not null)
         {
@@ -153,6 +187,26 @@ public sealed class DashboardLocalizer
             ?? Match(options, options?.DefaultCulture)
             ?? Match(options, CultureInfo.CurrentUICulture.Name)
             ?? EnglishCulture;
+    }
+
+    internal static bool UserSelectionAllowed(DashboardLocalizationOptions? options) => options?.AllowUserSelection ?? true;
+
+    /// <summary>The languages of the language menu with their own names, the host's included.</summary>
+    internal static IReadOnlyList<(string Culture, string NativeName)> Available(DashboardLocalizationOptions? options) =>
+        BuiltIn.Value.Keys.Concat(options?.Translations?.Keys ?? [])
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(culture => (culture, NativeName(culture)))
+            .OrderBy(l => l.Item2, StringComparer.Ordinal)
+            .ToArray();
+
+    private static string NativeName(string culture)
+    {
+        if (NativeNames.TryGetValue(culture, out var name))
+            return name;
+
+        // A language of the host. The invariant culture means that the runtime doesn't know it.
+        var info = GetCulture(culture);
+        return info.Name.Length == 0 ? culture : info.TextInfo.ToUpper(info.NativeName[0]) + info.NativeName[1..];
     }
 
     /// <summary>Fails at startup, with the option named, when the default language isn't available.</summary>

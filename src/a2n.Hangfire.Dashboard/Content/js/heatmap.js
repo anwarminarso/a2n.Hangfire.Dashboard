@@ -49,6 +49,17 @@
         '#8ce99a', '#da77f2', '#f06595', '#5c7cfa', '#3bc9db'
     ];
 
+    // Texts drawn by this file; the page replaces them with its language (setTexts).
+    var texts = {
+        value: 'value', queue: 'queue', failure: 'failure', failureRate: 'failure rate',
+        adhoc: 'ad-hoc', cron: 'cron', adhocBaseline: 'Ad-hoc baseline', cronLayer: 'Cron',
+        capacity: 'capacity', overCapacity: 'over capacity', total: 'total', concurrentJobs: 'concurrent jobs',
+        punchcard: 'Punchcard: scheduling density by day and hour',
+        calendar: 'Calendar heatmap: load by day and hour',
+        queueHour: 'Queue by hour heatmap',
+        perQueue: 'Heatmap for queue'
+    };
+
     // -----------------------------------------------------------------------
     // Theme — read the effective theme resolved by theme.js (Req 15.2/15.7).
     // -----------------------------------------------------------------------
@@ -277,12 +288,12 @@
         var queue = cell.queue || cell.dominantQueue || '';
         var hourLabel = String(cell.hour).padStart(2, '0') + ':00';
         var dayLabel = cell.dayLabel != null ? cell.dayLabel : '';
-        var metric = model.metricLabel || 'value';
+        var metric = model.metricLabel || texts.value;
         var valueText = formatValue(cell.value);
         var head = (dayLabel ? dayLabel + ' ' : '') + hourLabel + (queue ? ' · ' + escapeHtml(queue) : '');
         var body = escapeHtml(metric) + ': <b>' + valueText + '</b>';
         if (model.colorMode === 'failure' && cell.fireCount > 0) {
-            body += ' · failure ' + Math.round((cell.failureRate || 0) * 100) + '%';
+            body += ' · ' + escapeHtml(texts.failure) + ' ' + Math.round((cell.failureRate || 0) * 100) + '%';
         }
         return '<div style="font-weight:600;margin-bottom:2px">' + head + '</div><div>' + body + '</div>';
     }
@@ -291,16 +302,16 @@
         var queue = cell.queue || cell.dominantQueue || '';
         var hourLabel = String(cell.hour).padStart(2, '0') + ':00';
         var dayLabel = cell.dayLabel != null ? cell.dayLabel : '';
-        var metric = model.metricLabel || 'value';
+        var metric = model.metricLabel || texts.value;
         var parts = [];
-        if (queue) parts.push('queue ' + queue);
+        if (queue) parts.push(texts.queue + ' ' + queue);
         if (dayLabel) parts.push(dayLabel);
         parts.push(hourLabel);
         parts.push(metric + ' ' + formatValue(cell.value));
         // Under the failure color mode the cell is shaded by its failure rate, so announce that rate
         // explicitly for assistive technologies (the displayed value above is the fire count).
         if (model.colorMode === 'failure' && cell.fireCount > 0) {
-            parts.push('failure rate ' + Math.round((cell.failureRate || 0) * 100) + '%');
+            parts.push(texts.failureRate + ' ' + Math.round((cell.failureRate || 0) * 100) + '%');
         }
         return parts.join(', ');
     }
@@ -442,7 +453,7 @@
 
         var grid = document.createElement('div');
         grid.setAttribute('role', 'grid');
-        grid.setAttribute('aria-label', 'Punchcard: scheduling density by day and hour');
+        grid.setAttribute('aria-label', texts.punchcard);
 
         grid.appendChild(makeHourHeader(hours, labelW));
 
@@ -508,7 +519,7 @@
     // -----------------------------------------------------------------------
     function renderCalendar(container, model) {
         return renderShadedGrid(container, model, {
-            ariaLabel: 'Calendar heatmap: load by day and hour',
+            ariaLabel: texts.calendar,
             showLabels: true,
             marker: true
         });
@@ -527,7 +538,7 @@
 
         var grid = document.createElement('div');
         grid.setAttribute('role', 'grid');
-        grid.setAttribute('aria-label', 'Queue by hour heatmap');
+        grid.setAttribute('aria-label', texts.queueHour);
         grid.appendChild(makeHourHeader(hours, labelW));
 
         (model.rows || []).forEach(function (rowModel) {
@@ -553,7 +564,7 @@
             if (rowModel.isAdHoc != null) {
                 var tag = document.createElement('span');
                 tag.style.cssText = 'flex:0 0 auto;font-size:9px;opacity:.6';
-                tag.textContent = rowModel.isAdHoc ? 'ad-hoc' : 'cron';
+                tag.textContent = rowModel.isAdHoc ? texts.adhoc : texts.cron;
                 lbl.appendChild(tag);
             }
             row.appendChild(lbl);
@@ -612,7 +623,7 @@
             if (q.isAdHoc != null) {
                 var tag = document.createElement('span');
                 tag.style.cssText = 'font-size:9px;opacity:.6';
-                tag.textContent = q.isAdHoc ? 'ad-hoc' : 'cron';
+                tag.textContent = q.isAdHoc ? texts.adhoc : texts.cron;
                 title.appendChild(tag);
             }
             card.appendChild(title);
@@ -634,7 +645,7 @@
             var inner = document.createElement('div');
             card.appendChild(inner);
             renderShadedGrid(inner, subModel, {
-                ariaLabel: 'Heatmap for queue ' + q.queue,
+                ariaLabel: texts.perQueue + ' ' + q.queue,
                 showLabels: true,
                 marker: false,
                 compact: true,
@@ -680,7 +691,7 @@
             lbl.setAttribute('role', 'rowheader');
             lbl.style.cssText = 'font-size:' + (opts.compact ? 9 : 11) + 'px;text-align:right;padding-right:' +
                 (opts.compact ? 3 : 6) + 'px;display:flex;align-items:center;justify-content:flex-end;color:var(--bs-body-color)';
-            lbl.textContent = opts.compact ? String(dayLabel).charAt(0) : dayLabel;
+            lbl.textContent = opts.compact ? compactDay(dayLabel) : dayLabel;
             row.appendChild(lbl);
 
             hours.forEach(function (h) {
@@ -761,7 +772,7 @@
         var datasets = [];
         if (adhoc.length) {
             datasets.push({
-                label: 'Ad-hoc baseline',
+                label: texts.adhocBaseline,
                 data: adhoc,
                 backgroundColor: hexToRgba(adhocColor, 0.55),
                 borderWidth: 0,
@@ -787,7 +798,7 @@
         } else {
             // Fallback single cron layer (no per-queue breakdown available).
             datasets.push({
-                label: 'Cron',
+                label: texts.cronLayer,
                 data: cron,
                 backgroundColor: hexToRgba(cronColor, 0.9),
                 borderColor: overBorder,
@@ -817,7 +828,7 @@
                 ctx.fillStyle = capColor;
                 ctx.font = '10px sans-serif';
                 ctx.textAlign = 'right';
-                ctx.fillText('capacity ' + capacity, area.right - 4, y - 4);
+                ctx.fillText(texts.capacity + ' ' + capacity, area.right - 4, y - 4);
                 ctx.restore();
             }
         };
@@ -837,8 +848,8 @@
                         callbacks: {
                             footer: function (items) {
                                 var total = items.reduce(function (a, it) { return a + (it.parsed.y || 0); }, 0);
-                                var note = capacity && total > capacity ? '  ⚠ over capacity' : '';
-                                return 'total: ' + total.toFixed(1) + note;
+                                var note = capacity && total > capacity ? '  ⚠ ' + texts.overCapacity : '';
+                                return texts.total + ': ' + total.toFixed(1) + note;
                             }
                         }
                     }
@@ -857,7 +868,7 @@
                         suggestedMax: Math.max(capacity || 0, model.peak || 0) * 1.1,
                         grid: { color: gridColor },
                         ticks: { color: textColor },
-                        title: { display: true, text: 'concurrent jobs', color: textColor }
+                        title: { display: true, text: texts.concurrentJobs, color: textColor }
                     }
                 },
                 interaction: { mode: 'index', intersect: false }
@@ -878,6 +889,11 @@
     // -----------------------------------------------------------------------
     // Shared helpers
     // -----------------------------------------------------------------------
+    // One letter for a weekday. Chinese names all start with the character for "week", so the next one tells.
+    function compactDay(label) {
+        return String(label).replace(/^[周週]/, '').charAt(0);
+    }
+
     function range24() {
         var a = [];
         for (var h = 0; h < 24; h++) a.push(h);
@@ -1013,6 +1029,12 @@
         // become clickable and open the drill-down drawer (OpenCellDrawerAsync).
         registerDrillDown: function (dotNetRef) {
             drillRef = dotNetRef || null;
+            return true;
+        },
+
+        // Set the texts drawn here, in the language of the page; a missing one stays English.
+        setTexts: function (map) {
+            Object.assign(texts, map);
             return true;
         },
 

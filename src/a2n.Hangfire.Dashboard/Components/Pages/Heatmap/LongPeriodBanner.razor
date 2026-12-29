@@ -16,6 +16,7 @@
     across windows by construction.
 *@
 @namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap
+@inherits DashboardComponentBase
 
 @if (HasLongPeriodJobs)
 {
@@ -24,12 +25,10 @@
         <i class="bi bi-calendar-week mt-1" aria-hidden="true"></i>
         <div>
             <div class="fw-semibold">
-                @JobIds!.Count long-period job@(JobIds.Count == 1 ? string.Empty : "s") not faithfully represented in this window
+                @L.Count("heatmap.longPeriodJobs", JobIds!.Count)
             </div>
             <p class="small mb-2">
-                These recurring jobs repeat less often than once a week, so a seven-day projection
-                window cannot show their true cadence. They are listed here regardless of the selected
-                projection window and are kept in the recurring-job table below.
+                @L["heatmap.longPeriodText"]
             </p>
             <div class="d-flex flex-wrap gap-1">
                 @foreach (var jobId in JobIds)

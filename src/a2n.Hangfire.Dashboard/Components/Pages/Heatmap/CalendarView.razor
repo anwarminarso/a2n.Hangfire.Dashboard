@@ -23,6 +23,7 @@
     Rendering is delegated to window.heatmapCharts.renderCalendar in Content/js/heatmap.js, following
     the existing analytics chart interop pattern (Components/Shared/AnalyticsChart.razor).
 *@
+@inherits DashboardComponentBase
 
 @using a2n.Hangfire.Dashboard.Heatmap
 @using a2n.Hangfire.Dashboard.Models
@@ -31,22 +32,22 @@
 
 @if (Matrix is null)
 {
-    <EmptyState Icon="calendar3" Message="No schedule to display." />
+    <EmptyState Icon="calendar3" Message="@L["heatmap.nothingScheduled"]" />
 }
 else
 {
     <div class="card">
         <div class="card-body">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                <h5 class="card-title mb-0">Calendar — day × hour</h5>
+                <h5 class="card-title mb-0">@L["heatmap.calendar.title"]</h5>
                 <div class="d-flex align-items-center gap-3 small text-body-secondary">
                     <span class="d-inline-flex align-items-center gap-1">
                         <span class="hf-cal-swatch" style="background: var(--bs-tertiary-bg, #eef1f5);"></span>
-                        empty
+                        @L["heatmap.calendar.empty"]
                     </span>
                     <span class="d-inline-flex align-items-center gap-1">
                         <span class="hf-cal-marker"></span>
-                        current hour
+                        @L["heatmap.currentHour"]
                     </span>
                 </div>
             </div>
@@ -77,8 +78,6 @@ else
 </style>
 
 @code {
-    private static readonly string[] WeekdayLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
-
     private readonly string _containerId = $"hf-cal-{Guid.NewGuid():N}";
     private object? _model;
     private bool _rendered;
@@ -119,23 +118,23 @@ else
     {
         get
         {
-            var metric = Matrix?.Metric == LoadMetric.WorkerMinutes ? "Worker-minutes" : "Fire count";
+            var metric = Matrix?.Metric == LoadMetric.WorkerMinutes ? L["heatmap.workerMinutes"] : L["heatmap.fireCount"];
             if (!IsVolumeMode && !HistoricalActive)
             {
-                return $"Color-by-{ColorBy} needs the Historical source; cells are shown empty. Neutral ramp · {metric}.";
+                return L["heatmap.calendar.needsHistorical", metric];
             }
 
             if (IsFailureMode && HistoricalActive)
             {
-                return "Shaded by failure rate (0–100%) · cells with no historical executions shown empty.";
+                return L["heatmap.calendar.byFailure"];
             }
 
             if (IsDurationMode && HistoricalActive)
             {
-                return "Shaded by p95 execution duration · cells with no historical executions shown empty.";
+                return L["heatmap.calendar.byDuration"];
             }
 
-            return $"Neutral ramp shaded by load · {metric}.";
+            return L["heatmap.calendar.byLoad", metric];
         }
     }
 
@@ -205,7 +204,7 @@ else
             }
         }
 
-        var metricLabel = Matrix.Metric == LoadMetric.WorkerMinutes ? "Worker-minutes" : "Fire count";
+        var metricLabel = Matrix.Metric == LoadMetric.WorkerMinutes ? L["heatmap.workerMinutes"] : L["heatmap.fireCount"];
 
         // Volume mode shades by the aggregated day-hour load. The failure / duration modes light up
         // only under the Historical source (Req 6.3, 6.4 — task 13.5); while it is inactive every
@@ -259,7 +258,7 @@ else
                 max = 1d,
                 logScale = LogScale,
                 colorMode = "failure",
-                metricLabel = "Fires",
+                metricLabel = L["heatmap.fireCount"],
                 nowDay,
                 nowHour
             };
@@ -299,7 +298,7 @@ else
                 max = durMax,
                 logScale = LogScale,
                 colorMode = "duration",
-                metricLabel = "p95 duration (ms)",
+                metricLabel = L["heatmap.p95DurationMs"],
                 nowDay,
                 nowHour
             };
@@ -382,11 +381,11 @@ else
     /// Builds the seven day-row labels: weekday names for the idealized week, calendar dates for the
     /// next-seven-days window (matching the CSV day-labeling convention).
     /// </summary>
-    private static string[] BuildDayLabels(ProjectionWindow window, TimeZoneInfo viewerTz)
+    private string[] BuildDayLabels(ProjectionWindow window, TimeZoneInfo viewerTz)
     {
         if (window.Kind == ProjectionWindowKind.IdealizedWeek)
         {
-            return (string[])WeekdayLabels.Clone();
+            return WeekdayText.MondayFirst(L);
         }
 
         var startLocal = TimeZoneInfo.ConvertTime(window.StartInclusive, viewerTz).Date;
@@ -394,7 +393,7 @@ else
         for (var i = 0; i < HeatmapTime.WindowDays; i++)
         {
             var date = startLocal.AddDays(i);
-            labels[i] = date.ToString("ddd d", System.Globalization.CultureInfo.InvariantCulture);
+            labels[i] = WeekdayText.WithDay(L, date);
         }
 
         return labels;

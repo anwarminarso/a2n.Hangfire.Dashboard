@@ -307,6 +307,7 @@ public class ThrottlingDataReader
                     if (activeServerIds != null && !activeServerIds.Contains(serverId))
                     {
                         holder.IsOrphaned = true;
+                        holder.HeartbeatTolerance = _serverHeartbeatTolerance;
                         holder.OrphanReason =
                             $"Server '{serverId}' has not sent a heartbeat for over {Describe(_serverHeartbeatTolerance)}, so the job aborted without releasing its slot.";
                     }

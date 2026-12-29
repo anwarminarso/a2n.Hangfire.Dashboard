@@ -23,6 +23,7 @@
     and passes them in — this component does not call any service directly.
 *@
 @namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap
+@inherits DashboardComponentBase
 @using System.Globalization
 @using a2n.Hangfire.Dashboard.Internal
 @using a2n.Hangfire.Dashboard.Models
@@ -31,29 +32,27 @@
 <div class="card" data-hm-recommendations>
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
         <h6 class="mb-0">
-            <i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Overlap recommendations
+            <i class="bi bi-lightbulb me-1" aria-hidden="true"></i>@L["heatmap.rec.title"]
             @if (Recommendations is { Count: > 0 })
             {
                 <span class="badge text-bg-primary ms-1">@Recommendations.Count</span>
             }
         </h6>
         <span class="small text-body-secondary">
-            Times shown in @TimeZoneLabel
+            @L["heatmap.rec.timeZone", TimeZoneLabel]
         </span>
     </div>
     <div class="card-body">
         <p class="small text-body-secondary mb-3">
-            Cron clusters flagged with a stagger simulation; a warning appears when a slot collides with
-            high ad-hoc demand and a lower-demand window is suggested. These are read-only suggestions —
-            ad-hoc jobs are never rescheduled and no cron expression is changed.
+            @L["heatmap.rec.intro"]
         </p>
 
         @if (Recommendations is null || Recommendations.Count == 0)
         {
             @* Req 11.x — nothing to suggest: show an empty state rather than an empty list. *@
             <EmptyState Icon="emoji-smile" Color="success"
-                        Message="No cron overlap clusters in the current selection."
-                        Subtitle="Staggering would not reduce any peak, so there is nothing to suggest." />
+                        Message="@L["heatmap.rec.none"]"
+                        Subtitle="@L["heatmap.rec.noneHint"]" />
         }
         else
         {
@@ -65,14 +64,14 @@
                     <div class="hf-rec-card rounded p-3 @(isHigh ? "hf-rec-card--high" : "hf-rec-card--med")"
                          data-hm-recommendation data-severity="@SeverityLabel(rec.Severity)"
                          role="button" tabindex="0"
-                         title="Inspect the jobs in this cluster"
+                         title="@L["heatmap.rec.inspect"]"
                          @onclick="() => InspectAsync(rec)"
                          @onkeydown="@(e => OnCardKeyDown(e, rec))">
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="badge @(isHigh ? "text-bg-danger" : "text-bg-warning") text-uppercase"
                                       style="font-size:.65rem;letter-spacing:.03em;">
-                                    @(isHigh ? "High" : "Med")
+                                    @(isHigh ? L["heatmap.rec.high"] : L["heatmap.rec.medium"])
                                 </span>
                                 <span class="fw-semibold d-inline-flex align-items-center gap-2">
                                     <span class="hf-q-dot" style="background-color:@queueColor;"></span>
@@ -84,7 +83,7 @@
                                 @if (rec.CollidesWithHighDemand)
                                 {
                                     <span class="badge text-bg-warning">
-                                        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>demand collision
+                                        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>@L["heatmap.rec.collision"]
                                     </span>
                                 }
                                 <i class="bi bi-chevron-right text-body-secondary" aria-hidden="true"></i>
@@ -92,9 +91,7 @@
                         </div>
 
                         <div class="mb-2">
-                            <b>@rec.CurrentPeak</b> cron job@(rec.CurrentPeak == 1 ? string.Empty : "s") run together;
-                            staggering cuts the peak to
-                            <span class="badge text-bg-success">~@rec.StaggeredPeak</span>.
+                            <TextWithCode Text="@L.Count("heatmap.rec.peak", rec.CurrentPeak, rec.CurrentPeak, TextWithCode.Marker)"><span class="badge text-bg-success">~@rec.StaggeredPeak</span></TextWithCode>
                         </div>
 
                         <div class="d-flex flex-wrap gap-3 small text-body-secondary">
@@ -102,9 +99,9 @@
                                 <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>@WeekdaysLabel(rec.Weekdays)
                             </span>
                             <span>
-                                Current peak: <span class="text-body">@rec.CurrentPeak</span>
+                                @L["heatmap.rec.currentPeak"] <span class="text-body">@rec.CurrentPeak</span>
                                 <i class="bi bi-arrow-right mx-1" aria-hidden="true"></i>
-                                After stagger: <span class="text-body">@rec.StaggeredPeak</span>
+                                @L["heatmap.rec.afterStagger"] <span class="text-body">@rec.StaggeredPeak</span>
                             </span>
                         </div>
 
@@ -113,8 +110,7 @@
                             <div class="hf-rec-note d-flex align-items-start gap-2 small mt-2" role="note">
                                 <i class="bi bi-info-circle mt-1" aria-hidden="true"></i>
                                 <span>
-                                    This slot also carries high on-demand load. Consider
-                                    <b>@FormatMinuteOfDay(suggested)</b> — the lowest combined (ad-hoc + cron) load window.
+                                    <TextWithCode Text="@L["heatmap.rec.suggestion", TextWithCode.Marker]"><b>@FormatMinuteOfDay(suggested)</b></TextWithCode>
                                 </span>
                             </div>
                         }
@@ -124,9 +120,7 @@
             @if (Recommendations.Count > MaxVisible)
             {
                 <p class="small text-body-secondary mt-3 mb-0">
-                    <i class="bi bi-funnel me-1" aria-hidden="true"></i>Showing the top @MaxVisible of @Recommendations.Count
-                    recommendations, ordered by peak concurrency. Enable <em>Hide sub-hourly</em> to focus on the
-                    significant clusters.
+                    <i class="bi bi-funnel me-1" aria-hidden="true"></i><TextWithCode Text="@L["heatmap.rec.top", MaxVisible, Recommendations.Count, TextWithCode.Marker]"><em>@L["heatmap.hideSubHourly"]</em></TextWithCode>
                 </p>
             }
         }
@@ -134,9 +128,6 @@
 </div>
 
 @code {
-    private static readonly string[] WeekdayAbbreviations =
-        { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-
     /// <summary>
     /// The ordered, read-only recommendations to render, as produced by
     /// <c>RecommendationEngine.Analyze</c> (the hosting page/service computes them — Req 11.4). May be
@@ -216,7 +207,7 @@
     /// Renders the set of weekdays the cluster repeats on as a compact, ordered abbreviation list
     /// (e.g. "Mon, Wed, Fri"); returns an em dash when no weekdays are present.
     /// </summary>
-    private static string WeekdaysLabel(IReadOnlyList<DayOfWeek> weekdays)
+    private string WeekdaysLabel(IReadOnlyList<DayOfWeek> weekdays)
     {
         if (weekdays is null || weekdays.Count == 0)
         {
@@ -226,7 +217,7 @@
         var labels = weekdays
             .Distinct()
             .OrderBy(d => (int)d)
-            .Select(d => WeekdayAbbreviations[(int)d]);
+            .Select(d => WeekdayText.Short(L, d));
 
         return string.Join(", ", labels);
     }

@@ -15,7 +15,7 @@
     {
         <div class="d-flex justify-content-center py-5">
             <div class="spinner-border text-secondary" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">@L["common.loading"]</span>
             </div>
         </div>
     }
@@ -23,8 +23,8 @@
     {
         <div class="text-center py-5">
             <i class="bi bi-graph-up display-1 text-muted opacity-25"></i>
-            <h5 class="mt-3">Analytics requires a storage adapter</h5>
-            <p class="text-muted">Install a storage adapter package to enable analytics.</p>
+            <h5 class="mt-3">@L["analytics.requiresAdapter"]</h5>
+            <p class="text-muted">@L["analytics.installAdapter"]</p>
         </div>
     }
     else
@@ -32,12 +32,12 @@
         @* Queue Throughput Multi-Line Chart *@
         <div class="row g-3 mb-4">
             <div class="col-12">
-                <AnalyticsChart Title="Queue Throughput"
+                <AnalyticsChart Title="@L["analytics.queueThroughput"]"
                                 ChartType="line"
                                 ChartData="@_queueThroughputChartData"
                                 ChartOptions="@_queueThroughputChartOptions"
                                 IsEmpty="@(_queueThroughputData == null || _queueThroughputData.Count == 0)"
-                                EmptyMessage="No queue activity was recorded in the selected period"
+                                EmptyMessage="@L["analytics.noQueueActivity"]"
                                 Height="350px" />
             </div>
         </div>
@@ -48,7 +48,7 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="card-title mb-0">Current Queue Status</h6>
+                            <h6 class="card-title mb-0">@L["analytics.queueStatus"]</h6>
                             @if (_queueDepthSnapshot != null)
                             {
                                 <SnapshotLabel Timestamp="@_queueDepthSnapshot.CapturedAt" />
@@ -57,7 +57,7 @@
 
                         @if (_queueStatusRows == null || _queueStatusRows.Count == 0)
                         {
-                            <EmptyState Message="No queue data available" />
+                            <EmptyState Message="@L["analytics.noQueueData"]" />
                         }
                         else
                         {
@@ -112,7 +112,7 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h6 class="card-title mb-0">Server Utilization</h6>
+                            <h6 class="card-title mb-0">@L["analytics.serverUtilization"]</h6>
                             @if (_serverUtilizationSnapshot != null)
                             {
                                 <SnapshotLabel Timestamp="@_serverUtilizationSnapshot.CapturedAt" />
@@ -121,7 +121,7 @@
 
                         @if (_serverUtilizationSnapshot?.Data == null || _serverUtilizationSnapshot.Data.Count == 0)
                         {
-                            <EmptyState Message="No server utilization data available" />
+                            <EmptyState Message="@L["analytics.noServerData"]" />
                         }
                         else
                         {
@@ -384,8 +384,8 @@
             },
             scales = new
             {
-                x = new { display = true, title = new { display = true, text = "Time" } },
-                y = new { display = true, title = new { display = true, text = "Succeeded Jobs" }, beginAtZero = true }
+                x = new { display = true, title = new { display = true, text = L["analytics.time"] } },
+                y = new { display = true, title = new { display = true, text = L["title.succeeded"] }, beginAtZero = true }
             }
         };
     }

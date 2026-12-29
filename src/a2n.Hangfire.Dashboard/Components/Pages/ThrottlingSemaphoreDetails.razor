@@ -11,19 +11,19 @@
 
 <div class="d-flex gap-2 mb-3 align-items-center">
     <a class="btn btn-sm btn-outline-secondary" href="throttling">
-        <i class="bi bi-arrow-left"></i> All Throttling
+        <i class="bi bi-arrow-left"></i> @L["throttling.all"]
     </a>
 </div>
 
 @if (_loading)
 {
-    <p class="text-body-secondary">Loading...</p>
+    <p class="text-body-secondary">@L["common.loading"]</p>
 }
 else if (_notFound)
 {
     <EmptyState Icon="question-circle" Color="warning"
-                Message="@($"Semaphore \"{SemaphoreId}\" was not found.")"
-                Subtitle="It may have been removed, or the id may be misspelled." />
+                Message="@L["throttling.semaphoreNotFound", SemaphoreId]"
+                Subtitle="@L["throttling.semaphoreNotFoundHint"]" />
 }
 else
 {
@@ -33,11 +33,11 @@ else
                 <div>
                     <h4 class="font-monospace mb-1">@_semaphore!.Id</h4>
                     <p class="text-body-secondary mb-0">
-                        @(_semaphore.Description ?? "No description.")
+                        @(_semaphore.Description ?? L["throttling.noDescription"])
                     </p>
                 </div>
                 <button class="btn btn-sm btn-outline-secondary" @onclick="RefreshNowAsync">
-                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    <i class="bi bi-arrow-clockwise me-1"></i>@L["common.refresh"]
                 </button>
             </div>
             <div class="d-flex align-items-center gap-2 mt-3" style="max-width: 420px;">
@@ -45,17 +45,17 @@ else
                     <div class="progress-bar @GetUsageBarClass()" style="width: @GetUsagePercent()%"></div>
                 </div>
                 <span class="text-body-secondary text-nowrap">
-                    @_holders.Count / @_semaphore.MaxCount slots in use
+                    @L["throttling.slotsInUse", _holders.Count, _semaphore.MaxCount]
                 </span>
             </div>
         </div>
     </div>
 
-    <h6 class="text-body-secondary mb-2">Holders</h6>
+    <h6 class="text-body-secondary mb-2">@L["column.holders"]</h6>
 
     @if (_holders.Count == 0)
     {
-        <p class="text-body-secondary"><small>No jobs currently hold this semaphore.</small></p>
+        <p class="text-body-secondary"><small>@L["throttling.noHolders"]</small></p>
     }
     else
     {
@@ -63,10 +63,7 @@ else
         {
             <div class="alert alert-warning py-2">
                 <i class="bi bi-exclamation-triangle me-2"></i>
-                Some holders can no longer release their slot on their own: their job has expired out
-                of storage, finished without releasing, or is recorded as Processing on a server that
-                has stopped sending heartbeats. Detaching them is the intended recovery — hover the
-                <span class="badge bg-danger">orphaned</span> badge for the reason in each case.
+                <TextWithCode Text="@L["throttling.orphanedHint", TextWithCode.Marker]"><span class="badge bg-danger">@L["throttling.orphaned"]</span></TextWithCode>
             </div>
         }
 
@@ -97,7 +94,7 @@ else
                                     <td class="hf-cell-meta" data-label="@L["column.state"]">
                                         @if (holder.StateName is null)
                                         {
-                                            <span class="text-body-secondary" title="The job no longer exists in storage.">unknown</span>
+                                            <span class="text-body-secondary" title="@L["throttling.jobGone"]">@L["throttling.unknownState"]</span>
                                         }
                                         else
                                         {
@@ -108,7 +105,7 @@ else
                                            than in the server column. *@
                                         @if (holder.IsOrphaned)
                                         {
-                                            <span class="badge bg-danger ms-2" title="@holder.OrphanReason">orphaned</span>
+                                            <span class="badge bg-danger ms-2" title="@ThrottlingText.OrphanReason(L, holder)">@L["throttling.orphaned"]</span>
                                         }
                                     </td>
                                     <td class="hf-cell-meta" data-label="@L["column.server"]">

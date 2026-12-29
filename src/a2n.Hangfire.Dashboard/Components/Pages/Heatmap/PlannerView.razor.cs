@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using a2n.Hangfire.Dashboard.Heatmap;
+using a2n.Hangfire.Dashboard.Helpers;
 using a2n.Hangfire.Dashboard.Internal;
 using a2n.Hangfire.Dashboard.Models;
 using Microsoft.AspNetCore.Components;
@@ -50,7 +51,7 @@ namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap;
 /// queue selection and projects the result onto the DOM grid — mirroring how the other views take
 /// their computed inputs as parameters rather than calling <c>HeatmapService</c> directly.</para>
 /// </remarks>
-public partial class PlannerView : ComponentBase
+public partial class PlannerView
 {
     /// <summary>The low-load threshold fraction of peak ad-hoc demand below which a slot is a candidate Safe_Window (mirrors the v4 mockup's <c>safeT = maxA * 0.12</c>).</summary>
     private const double SafeWindowFraction = 0.12;
@@ -60,8 +61,6 @@ public partial class PlannerView : ComponentBase
     private const double MaxDotPx = 22d;
     private const double MinShadeAlpha = 0.10;
     private const double MaxShadeAlpha = 0.85;
-
-    private static readonly string[] WeekdayLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
 
     /// <summary>
     /// The projected cron <c>queue × day × hour</c> matrix supplying the overlay dots' size, dominant
@@ -132,7 +131,7 @@ public partial class PlannerView : ComponentBase
     private bool _showShading;
     private bool _showDots;
     private bool _hasData;
-    private string[] _dayLabels = WeekdayLabels;
+    private string[] _dayLabels = Array.Empty<string>();
     private PlannerCellView[][] _grid = Array.Empty<PlannerCellView[]>();
     private PlannerCellKey? _bestWindow;
 
@@ -150,7 +149,7 @@ public partial class PlannerView : ComponentBase
     private bool IsAdHocOnly => string.Equals(JobClass, "Ad-hoc", StringComparison.OrdinalIgnoreCase);
     private bool IsCronOnly => string.Equals(JobClass, "Cron", StringComparison.OrdinalIgnoreCase);
 
-    private string MetricLabel => CronMatrix?.Metric == LoadMetric.WorkerMinutes ? "worker-minutes" : "fires";
+    private string MetricLabel => CronMatrix?.Metric == LoadMetric.WorkerMinutes ? L["heatmap.unit.workerMinutes"] : L["heatmap.unit.fires"];
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -476,16 +475,16 @@ public partial class PlannerView : ComponentBase
     /// Builds one row label per window day: weekday names for the idealized week, calendar dates (in
     /// the viewer time zone) for the next-seven-days window — matching the sibling views.
     /// </summary>
-    private static string[] BuildDayLabels(ProjectionWindow window, TimeZoneInfo tz)
+    private string[] BuildDayLabels(ProjectionWindow window, TimeZoneInfo tz)
     {
         if (window.Kind == ProjectionWindowKind.IdealizedWeek)
         {
-            return (string[])WeekdayLabels.Clone();
+            return WeekdayText.MondayFirst(L);
         }
 
         var startLocal = HeatmapTime.ToViewerLocal(window.StartInclusive, tz);
         return Enumerable.Range(0, HeatmapTime.WindowDays)
-            .Select(i => startLocal.AddDays(i).ToString("ddd d", CultureInfo.InvariantCulture))
+            .Select(i => WeekdayText.WithDay(L, startLocal.AddDays(i)))
             .ToArray();
     }
 
@@ -520,21 +519,21 @@ public partial class PlannerView : ComponentBase
     private string BuildCaption()
     {
         var metric = MetricLabel;
-        var colorNote = Source == HeatmapSource.Historical ? "color by failure rate" : "color by dominant queue";
+        var colorNote = Source == HeatmapSource.Historical ? L["heatmap.planner.byFailure"] : L["heatmap.planner.byQueue"];
 
         if (_showShading && _showDots)
         {
-            return $"Background shade = ad-hoc demand per hour; dots = projected cron (size scales with {metric}, {colorNote}).";
+            return L["heatmap.planner.captionBoth", metric, colorNote];
         }
 
         if (_showShading)
         {
-            return "Background shade = ad-hoc demand per hour. No cron overlay for the Ad-hoc class.";
+            return L["heatmap.planner.captionDemand"];
         }
 
         if (_showDots)
         {
-            return $"Dots = projected cron (size scales with {metric}, {colorNote}). No ad-hoc shading for the Cron class.";
+            return L["heatmap.planner.captionCron", metric, colorNote];
         }
 
         return string.Empty;
@@ -624,7 +623,7 @@ public partial class PlannerView : ComponentBase
     private string BuildCellTitle(
         int day, int hour, double demand, double cron, bool isSafe, bool isBest, bool isNow)
     {
-        var dayLabel = day >= 0 && day < _dayLabels.Length ? _dayLabels[day] : $"Day {day + 1}";
+        var dayLabel = day >= 0 && day < _dayLabels.Length ? _dayLabels[day] : L["heatmap.dayNumber", day + 1];
         var lines = new List<string> { $"{dayLabel} {hour:00}:00" };
 
         if (_showShading)
@@ -637,7 +636,7 @@ public partial class PlannerView : ComponentBase
                 split = " — " + string.Join(", ", shown) + (queues.Count > 4 ? "…" : string.Empty);
             }
 
-            lines.Add(string.Create(CultureInfo.InvariantCulture, $"on-demand {demand:0.#}{split}"));
+            lines.Add(OnDemandText(demand) + split);
         }
 
         if (_showDots)
@@ -648,54 +647,60 @@ public partial class PlannerView : ComponentBase
                 names = " — " + string.Join(", ", jobs.Take(4)) + (jobs.Count > 4 ? "…" : string.Empty);
             }
 
-            lines.Add(string.Create(CultureInfo.InvariantCulture, $"cron {cron:0.#} {MetricLabel}{names}"));
+            lines.Add(CronText(cron) + names);
         }
 
         if (isBest)
         {
-            lines.Add("best window to schedule");
+            lines.Add(L["heatmap.planner.bestWindow"]);
         }
         else if (isSafe)
         {
-            lines.Add("safe window");
+            lines.Add(L["heatmap.planner.safeWindow"]);
         }
 
         if (isNow)
         {
-            lines.Add("current hour");
+            lines.Add(L["heatmap.currentHour"]);
         }
 
         return string.Join("\n", lines);
     }
 
+    private string OnDemandText(double demand) =>
+        $"{L["heatmap.planner.onDemand"]} {demand.ToString("0.#", CultureInfo.InvariantCulture)}";
+
+    private string CronText(double cron) =>
+        $"{L["heatmap.queueClass.cron"]} {cron.ToString("0.#", CultureInfo.InvariantCulture)} {MetricLabel}";
+
     private string BuildCellAria(
         int day, int hour, double demand, double cron, bool isSafe, bool isBest, bool isNow)
     {
-        var dayLabel = day >= 0 && day < _dayLabels.Length ? _dayLabels[day] : $"Day {day + 1}";
+        var dayLabel = day >= 0 && day < _dayLabels.Length ? _dayLabels[day] : L["heatmap.dayNumber", day + 1];
         var parts = new List<string> { $"{dayLabel} {hour:00}:00" };
 
         if (_showShading)
         {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"on-demand {demand:0.#}"));
+            parts.Add(OnDemandText(demand));
         }
 
         if (_showDots)
         {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"cron {cron:0.#} {MetricLabel}"));
+            parts.Add(CronText(cron));
         }
 
         if (isBest)
         {
-            parts.Add("best window to schedule");
+            parts.Add(L["heatmap.planner.bestWindow"]);
         }
         else if (isSafe)
         {
-            parts.Add("safe window");
+            parts.Add(L["heatmap.planner.safeWindow"]);
         }
 
         if (isNow)
         {
-            parts.Add("current hour");
+            parts.Add(L["heatmap.currentHour"]);
         }
 
         return string.Join(", ", parts);

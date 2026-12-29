@@ -14,6 +14,7 @@
     window.heatmapCharts.renderQueueHour, matching the IJSRuntime interop used by the analytics chart
     components.
 *@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Models
 @inject IJSRuntime JS
 @implements IAsyncDisposable
@@ -21,15 +22,15 @@
 @if (Matrix is null || VisibleQueues.Count == 0)
 {
     <EmptyState Icon="grid-3x3"
-                Message="No queues to display."
-                Subtitle="No recurring schedule contributes to the selected window." />
+                Message="@L["heatmap.noQueues"]"
+                Subtitle="@L["heatmap.noQueuesHint"]" />
 }
 else
 {
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
         <div class="small text-body-secondary">
             <i class="bi bi-clock me-1"></i>
-            @VisibleQueues.Count queue(s) × 24 hours
+            @L["heatmap.queuesByHours", VisibleQueues.Count]
             <span class="ms-1">· @DayModeLabel</span>
         </div>
         <div class="small text-body-secondary">

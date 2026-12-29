@@ -28,6 +28,7 @@
     parent via OnParametersChanged, which emits a ParameterState carrying the current Argument_Values,
     the canonical Parameter_JSON, and the overall validity.
 *@
+@inherits DashboardComponentBase
 @using System.Globalization
 @using System.Linq
 @using System.Reflection
@@ -38,18 +39,18 @@
 {
     <div class="alert alert-secondary d-flex align-items-center gap-2 mb-0" role="status">
         <i class="bi bi-info-circle"></i>
-        <span>Select a method to enter its parameters.</span>
+        <span>@L["parameter.selectMethod"]</span>
     </div>
 }
 else
 {
     @* Mode toggle — two mutually exclusive modes, Form active by default (Req 9.1). *@
-    <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Parameter input mode">
+    <div class="btn-group btn-group-sm mb-3" role="group" aria-label="@L["parameter.mode"]">
         <button type="button"
                 class="btn @(_jsonMode ? "btn-outline-primary" : "btn-primary")"
                 aria-pressed="@(!_jsonMode)"
                 @onclick="SwitchToFormMode">
-            <i class="bi bi-ui-checks-grid"></i> Form
+            <i class="bi bi-ui-checks-grid"></i> @L["parameter.form"]
         </button>
         <button type="button"
                 class="btn @(_jsonMode ? "btn-primary" : "btn-outline-primary")"
@@ -66,7 +67,7 @@ else
         {
             <div class="alert alert-secondary d-flex align-items-center gap-2 mb-0" role="status">
                 <i class="bi bi-check2-circle"></i>
-                <span>This method takes no parameters.</span>
+                <span>@L["parameter.none"]</span>
             </div>
         }
         else
@@ -84,7 +85,7 @@ else
         @* Read-only Parameter_JSON mirror, updated whenever an Argument_Value changes (Req 9.2). *@
         <div class="mt-2">
             <label class="form-label small fw-semibold text-body-secondary mb-1">
-                <i class="bi bi-braces"></i> Parameter JSON
+                <i class="bi bi-braces"></i> @L["parameter.json"]
             </label>
             <pre class="bg-body-tertiary border rounded p-2 mb-0 small font-monospace" style="white-space: pre-wrap;">@_prettyJson</pre>
         </div>
@@ -96,7 +97,7 @@ else
            valid for the selected method, otherwise this stays in JSON with a constraint-specific
            error (Req 9.5, 9.6). *@
         <label class="form-label small fw-semibold text-body-secondary mb-1">
-            <i class="bi bi-braces"></i> Parameter JSON
+            <i class="bi bi-braces"></i> @L["parameter.json"]
         </label>
         <textarea class="form-control font-monospace@(_jsonError!.Length == 0 ? "" : " is-invalid")"
                   rows="8" spellcheck="false"
@@ -112,8 +113,7 @@ else
         else
         {
             <div class="form-text">
-                Edit the JSON array directly. Switch to <strong>Form</strong> to apply it; it must be a
-                valid JSON array for this method.
+                <TextWithCode Text="@L["parameter.jsonHint", TextWithCode.Marker]"><strong>@L["parameter.form"]</strong></TextWithCode>
             </div>
         }
     }
@@ -129,7 +129,7 @@ else
             <span class="text-body-secondary fw-normal small">(@FriendlyType(field.DeclaredType))</span>
             @if (field.IsRequired)
             {
-                <span class="text-danger" title="Required">*</span>
+                <span class="text-danger" title="@L["parameter.required"]">*</span>
             }
         </label>
 
@@ -144,7 +144,7 @@ else
         else if (ShowRequired(field))
         {
             <div class="text-warning small mt-1">
-                <i class="bi bi-exclamation-triangle"></i> This value is required.
+                <i class="bi bi-exclamation-triangle"></i> @L["parameter.valueRequired"]
             </div>
         }
     };
@@ -202,7 +202,7 @@ else
             case ParameterInputKind.NullableBool:
                 <select class="form-select@(invalidClass)" value="@field.TriState"
                         @onchange="e => OnTriStateChanged(field, e.Value?.ToString())">
-                    <option value="">(unset)</option>
+                    <option value="">@L["parameter.unset"]</option>
                     <option value="true">True</option>
                     <option value="false">False</option>
                 </select>
@@ -211,7 +211,7 @@ else
             case ParameterInputKind.EnumSingle:
                 <select class="form-select@(invalidClass)" value="@field.EnumValue"
                         @onchange="e => OnEnumSingleChanged(field, e.Value?.ToString())">
-                    <option value="">(none)</option>
+                    <option value="">@L["parameter.noValue"]</option>
                     @foreach (var member in EnumMembers(field))
                     {
                         <option value="@member">@member</option>
@@ -239,14 +239,14 @@ else
                 <div class="border rounded p-2">
                     @if (field.ArrayItems.Count == 0)
                     {
-                        <div class="text-body-secondary small mb-2">No elements.</div>
+                        <div class="text-body-secondary small mb-2">@L["parameter.noElements"]</div>
                     }
                     @foreach (var item in field.ArrayItems)
                     {
                         <div class="d-flex align-items-start gap-2 mb-2" @key="item">
                             <div class="flex-grow-1">@RenderControl(item)</div>
                             <button type="button" class="btn btn-outline-danger btn-sm"
-                                    title="Remove" @onclick="() => RemoveArrayItem(field, item)">
+                                    title="@L["parameter.remove"]" @onclick="() => RemoveArrayItem(field, item)">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
@@ -260,7 +260,7 @@ else
                     <button type="button" class="btn btn-outline-primary btn-sm"
                             disabled="@(field.ArrayItems.Count >= 1000)"
                             @onclick="() => AddArrayItem(field)">
-                        <i class="bi bi-plus-lg"></i> Add element
+                        <i class="bi bi-plus-lg"></i> @L["parameter.addElement"]
                     </button>
                 </div>
                 break;
@@ -271,10 +271,10 @@ else
                     {
                         @* Collapsed placeholder until the operator explicitly instantiates it (Req 8.10). *@
                         <div class="d-flex align-items-center justify-content-between">
-                            <span class="text-body-secondary small">Not set (null).</span>
+                            <span class="text-body-secondary small">@L["parameter.notSet"]</span>
                             <button type="button" class="btn btn-outline-primary btn-sm"
                                     @onclick="() => InstantiateNested(field)">
-                                <i class="bi bi-plus-lg"></i> Create
+                                <i class="bi bi-plus-lg"></i> @L["parameter.create"]
                             </button>
                         </div>
                     }
@@ -283,7 +283,7 @@ else
                         <div class="d-flex justify-content-end mb-2">
                             <button type="button" class="btn btn-outline-secondary btn-sm"
                                     @onclick="() => ClearNested(field)">
-                                <i class="bi bi-x-lg"></i> Clear
+                                <i class="bi bi-x-lg"></i> @L["parameter.clear"]
                             </button>
                         </div>
                         @foreach (var child in field.Children)
@@ -298,7 +298,7 @@ else
 
             default: // Json
                 <textarea class="form-control font-monospace@(invalidClass)" rows="3"
-                          placeholder="Enter JSON"
+                          placeholder="@L["parameter.enterJson"]"
                           @onchange="e => OnScalarChanged(field, e.Value?.ToString())">@field.Text</textarea>
                 break;
         }

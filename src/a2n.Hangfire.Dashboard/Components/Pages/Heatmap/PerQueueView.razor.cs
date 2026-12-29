@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using a2n.Hangfire.Dashboard.Helpers;
 using a2n.Hangfire.Dashboard.Models;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -27,9 +28,8 @@ namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap;
 /// manages the JS lifecycle (mirroring the existing analytics chart interop pattern).
 /// </para>
 /// </remarks>
-public partial class PerQueueView : ComponentBase, IAsyncDisposable
+public partial class PerQueueView : IAsyncDisposable
 {
-    private static readonly string[] WeekdayLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
     private const int DayCount = 7;
 
     private readonly string _containerId = $"hf-heatmap-perqueue-{Guid.NewGuid():N}";
@@ -181,20 +181,21 @@ public partial class PerQueueView : ComponentBase, IAsyncDisposable
         var indices = new int[DayCount];
         var isCalendar = Matrix.Window?.Kind == ProjectionWindowKind.Next7Days;
         var start = Matrix.Window?.StartInclusive ?? default;
+var weekdays = WeekdayText.MondayFirst(L);
 
         for (var d = 0; d < DayCount; d++)
         {
             indices[d] = d;
             labels[d] = isCalendar
-                ? start.AddDays(d).ToString("ddd d")
-                : WeekdayLabels[d];
+                ? WeekdayText.WithDay(L, start.AddDays(d))
+                : weekdays[d];
         }
 
         return (labels, indices);
     }
 
-    private static string MetricLabel(LoadMetric metric) =>
-        metric == LoadMetric.WorkerMinutes ? "Worker-minutes" : "Fire count";
+    private string MetricLabel(LoadMetric metric) =>
+        metric == LoadMetric.WorkerMinutes ? L["heatmap.workerMinutes"] : L["heatmap.fireCount"];
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

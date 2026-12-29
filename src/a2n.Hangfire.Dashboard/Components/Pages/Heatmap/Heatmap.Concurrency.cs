@@ -1,4 +1,5 @@
 using a2n.Hangfire.Dashboard.Heatmap;
+using a2n.Hangfire.Dashboard.Helpers;
 using a2n.Hangfire.Dashboard.Models;
 
 namespace a2n.Hangfire.Dashboard.Components.Pages.Heatmap;
@@ -153,7 +154,7 @@ public partial class Heatmap
         {
             var tz = HeatmapTime.ResolveTimeZone(_viewerTzId);
             var startLocal = HeatmapTime.ToViewerLocal(_result.Matrix.Window.StartInclusive, tz);
-            return startLocal.AddDays(day).ToString("ddd d", System.Globalization.CultureInfo.InvariantCulture);
+            return WeekdayText.WithDay(L, startLocal.AddDays(day));
         }
 
         return DayLabels[day];

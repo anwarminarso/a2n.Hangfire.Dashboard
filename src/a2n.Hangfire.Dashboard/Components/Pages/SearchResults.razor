@@ -19,12 +19,12 @@
     <div class="card-body py-2">
         <input type="text"
                class="form-control"
-               placeholder="Search by ID, name, queue (queue:name), tag (tag:name), exception (exception:text), arguments (args:text)..."
+               placeholder="@L["search.longPlaceholder"]"
                maxlength="200"
                @bind="_searchQuery"
                @bind:event="oninput"
                @onkeydown="HandleSearchKeyDown"
-               aria-label="Search jobs" />
+               aria-label="@L["search.label"]" />
     </div>
 </div>
 
@@ -56,7 +56,7 @@
             <span class="badge bg-primary d-inline-flex align-items-center gap-1">
                 <i class="bi bi-search"></i> @_searchQuery.Trim()
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearSearchQuery" aria-label="Clear search query"></button>
+                        @onclick="ClearSearchQuery" aria-label="@L["search.clearQuery"]"></button>
             </span>
         }
         @if (_currentFilterRequest.States is not null && _currentFilterRequest.States.Count > 0)
@@ -64,7 +64,7 @@
             <span class="badge bg-info text-dark d-inline-flex align-items-center gap-1">
                 <i class="bi bi-funnel"></i> @string.Join(", ", _currentFilterRequest.States)
                 <button type="button" class="btn-close ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearStateParam" aria-label="Clear state filter"></button>
+                        @onclick="ClearStateParam" aria-label="@L["search.clearState"]"></button>
             </span>
         }
         @if (!string.IsNullOrEmpty(_currentFilterRequest.Queue))
@@ -72,7 +72,7 @@
             <span class="badge bg-secondary d-inline-flex align-items-center gap-1">
                 <i class="bi bi-collection"></i> @_currentFilterRequest.Queue
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearQueueParam" aria-label="Clear queue filter"></button>
+                        @onclick="ClearQueueParam" aria-label="@L["search.clearQueue"]"></button>
             </span>
         }
         @if (!string.IsNullOrEmpty(_currentFilterRequest.Server))
@@ -80,7 +80,7 @@
             <span class="badge bg-dark d-inline-flex align-items-center gap-1">
                 <i class="bi bi-hdd-rack"></i> @_currentFilterRequest.Server
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearServerParam" aria-label="Clear server filter"></button>
+                        @onclick="ClearServerParam" aria-label="@L["search.clearServer"]"></button>
             </span>
         }
         @if (_currentFilterRequest.DateFrom.HasValue || _currentFilterRequest.DateTo.HasValue)
@@ -88,7 +88,7 @@
             <span class="badge bg-success d-inline-flex align-items-center gap-1">
                 <i class="bi bi-calendar-range"></i> @GetDateRangeLabel()
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearDateRangeParam" aria-label="Clear date range"></button>
+                        @onclick="ClearDateRangeParam" aria-label="@L["search.clearDates"]"></button>
             </span>
         }
         @if (_currentFilterRequest.MinDurationSeconds.HasValue || _currentFilterRequest.MaxDurationSeconds.HasValue)
@@ -96,7 +96,7 @@
             <span class="badge bg-danger d-inline-flex align-items-center gap-1">
                 <i class="bi bi-stopwatch"></i> @GetDurationLabel()
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearDurationParam" aria-label="Clear duration filter"></button>
+                        @onclick="ClearDurationParam" aria-label="@L["search.clearDuration"]"></button>
             </span>
         }
         @if (_currentFilterRequest.Tags is not null && _currentFilterRequest.Tags.Count > 0)
@@ -104,7 +104,7 @@
             <span class="badge text-bg-purple d-inline-flex align-items-center gap-1" style="background-color: #6f42c1 !important;">
                 <i class="bi bi-tags"></i> @string.Join(", ", _currentFilterRequest.Tags)
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearTagsParam" aria-label="Clear tags filter"></button>
+                        @onclick="ClearTagsParam" aria-label="@L["search.clearTags"]"></button>
             </span>
         }
         @if (!string.IsNullOrEmpty(_currentFilterRequest.RecurringJobId))
@@ -112,41 +112,41 @@
             <span class="badge text-bg-teal d-inline-flex align-items-center gap-1" style="background-color: #20c997 !important; color: #000 !important;">
                 <i class="bi bi-arrow-repeat"></i> @_currentFilterRequest.RecurringJobId
                 <button type="button" class="btn-close ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearRecurringJobParam" aria-label="Clear recurring job filter"></button>
+                        @onclick="ClearRecurringJobParam" aria-label="@L["search.clearRecurring"]"></button>
             </span>
         }
         @if (!string.IsNullOrEmpty(_currentFilterRequest.ArgumentsQuery))
         {
             <span class="badge text-bg-light border d-inline-flex align-items-center gap-1">
-                <i class="bi bi-braces"></i> args: @_currentFilterRequest.ArgumentsQuery
+                <i class="bi bi-braces"></i> @L["search.arguments"] @_currentFilterRequest.ArgumentsQuery
                 <button type="button" class="btn-close ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearArgumentsQueryParam" aria-label="Clear arguments search"></button>
+                        @onclick="ClearArgumentsQueryParam" aria-label="@L["search.clearArguments"]"></button>
             </span>
         }
         @if (!string.IsNullOrEmpty(_currentFilterRequest.ExceptionFingerprint))
         {
             <span class="badge text-bg-light border border-danger d-inline-flex align-items-center gap-1"
-                  title="Jobs whose stored failure fingerprint is @_currentFilterRequest.ExceptionFingerprint">
-                <i class="bi bi-bug text-danger"></i> exception: <span class="font-monospace">@_currentFilterRequest.ExceptionFingerprint</span>
+                  title="@L["search.fingerprintHint", _currentFilterRequest.ExceptionFingerprint]">
+                <i class="bi bi-bug text-danger"></i> @L["search.exception"] <span class="font-monospace">@_currentFilterRequest.ExceptionFingerprint</span>
                 <button type="button" class="btn-close ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearExceptionParam" aria-label="Clear exception filter"></button>
+                        @onclick="ClearExceptionParam" aria-label="@L["search.clearException"]"></button>
             </span>
         }
         @if (!string.IsNullOrEmpty(_currentFilterRequest.ContentQuery))
         {
             <span class="badge bg-warning text-dark d-inline-flex align-items-center gap-1">
-                <i class="bi bi-file-text"></i> content: @_currentFilterRequest.ContentQuery
+                <i class="bi bi-file-text"></i> @L["search.content"] @_currentFilterRequest.ContentQuery
                 <button type="button" class="btn-close ms-1" style="font-size: 0.5em;"
-                        @onclick="ClearContentQueryParam" aria-label="Clear content search"></button>
+                        @onclick="ClearContentQueryParam" aria-label="@L["search.clearContent"]"></button>
             </span>
         }
         @if (string.IsNullOrWhiteSpace(_searchQuery) && !HasActiveFilters())
         {
-            <span class="text-body-secondary small fst-italic">No search parameters set</span>
+            <span class="text-body-secondary small fst-italic">@L["search.noParameters"]</span>
         }
     </div>
     <button class="btn btn-primary" type="button" @onclick="ExecuteSearchFromButton">
-        <i class="bi bi-search"></i> Search Jobs
+        <i class="bi bi-search"></i> @L["search.button"]
     </button>
 </div>
 
@@ -161,9 +161,9 @@
     <div class="card text-center py-5">
         <div class="card-body">
             <i class="bi bi-search fs-1 text-muted"></i>
-            <p class="mt-3 mb-0 text-muted">Enter a search term or apply filters, then click <strong>Search Jobs</strong>.</p>
+            <p class="mt-3 mb-0 text-muted"><TextWithCode Text="@L["search.start", TextWithCode.Marker]"><strong>@L["search.button"]</strong></TextWithCode></p>
             <p class="small text-muted mt-1">
-                Supports: job ID, name, <code>queue:name</code>, <code>tag:name</code>,
+                @L["search.supports"] <code>queue:name</code>, <code>tag:name</code>,
                 <code>exception:text</code>, <code>args:text</code>
             </p>
         </div>
@@ -173,11 +173,11 @@ else if (_isLoading)
 {
     <div class="d-flex align-items-center gap-2 py-4">
         <div class="spinner-border spinner-border-sm text-primary" role="status">
-            <span class="visually-hidden">Searching...</span>
+            <span class="visually-hidden">@L["search.searching"]</span>
         </div>
-        <span class="text-muted">Searching...</span>
+        <span class="text-muted">@L["search.searching"]</span>
         <button type="button" class="btn btn-sm btn-outline-secondary ms-2" @onclick="CancelSearch">
-            <i class="bi bi-x-lg"></i> Cancel
+            <i class="bi bi-x-lg"></i> @L["common.cancel"]
         </button>
     </div>
 }
@@ -186,8 +186,8 @@ else if (_searchCancelled)
     <div class="card">
         <div class="card-body text-center py-4">
             <i class="bi bi-slash-circle fs-2 text-muted"></i>
-            <h5 class="mt-2">Search Cancelled</h5>
-            <p class="text-muted mb-0">Adjust your criteria and click <strong>Search Jobs</strong> to try again.</p>
+            <h5 class="mt-2">@L["search.cancelled"]</h5>
+            <p class="text-muted mb-0"><TextWithCode Text="@L["search.cancelledHint", TextWithCode.Marker]"><strong>@L["search.button"]</strong></TextWithCode></p>
         </div>
     </div>
 }
@@ -196,16 +196,14 @@ else if (_result is not null && _result.TimedOut)
     <div class="card border-warning">
         <div class="card-body text-center py-4">
             <i class="bi bi-clock-history fs-2 text-warning"></i>
-            <h5 class="mt-2">Search Timed Out</h5>
+            <h5 class="mt-2">@L["search.timedOut"]</h5>
             <p class="text-muted mb-0">
-                The search took too long to complete. Try narrowing your search criteria, for example
-                with a state or date range.
+                @L["search.timedOutHint"]
             </p>
             @if (Options.SearchTimeoutSeconds > 0)
             {
                 <p class="small text-muted mt-2 mb-0">
-                    Searches are limited to @Options.SearchTimeoutSeconds seconds. An administrator can
-                    change this with <code>DashboardUIOptions.SearchTimeoutSeconds</code>.
+                    <TextWithCode Text="@L["search.limit", Options.SearchTimeoutSeconds, TextWithCode.Marker]" Code="DashboardUIOptions.SearchTimeoutSeconds" />
                 </p>
             }
         </div>
@@ -216,8 +214,8 @@ else if (_result is not null && _result.HasError)
     <div class="card border-danger">
         <div class="card-body text-center py-4">
             <i class="bi bi-exclamation-triangle fs-2 text-danger"></i>
-            <h5 class="mt-2">Search Error</h5>
-            <p class="text-muted mb-0">@(_result.ErrorMessage ?? "The search could not be completed.")</p>
+            <h5 class="mt-2">@L["search.error"]</h5>
+            <p class="text-muted mb-0">@L["search.failed"]</p>
         </div>
     </div>
 }
@@ -226,7 +224,7 @@ else if (_result is not null)
     @* Summary line — read-only badges (no × buttons) *@
     <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
         <span class="text-body-secondary">
-            <strong>@TotalLabel</strong> result@(_result.TotalCount != 1 ? "s" : "") found
+            <TextWithCode Text="@L.Count("search.results", _result.TotalCount, TextWithCode.Marker)"><strong>@TotalLabel</strong></TextWithCode>
         </span>
         @if (!string.IsNullOrWhiteSpace(_lastSearchedQuery))
         {
@@ -279,19 +277,19 @@ else if (_result is not null)
         @if (!string.IsNullOrEmpty(_lastSearchedRequest.ArgumentsQuery))
         {
             <span class="badge text-bg-light border">
-                <i class="bi bi-braces"></i> args: @_lastSearchedRequest.ArgumentsQuery
+                <i class="bi bi-braces"></i> @L["search.arguments"] @_lastSearchedRequest.ArgumentsQuery
             </span>
         }
         @if (!string.IsNullOrEmpty(_lastSearchedRequest.ExceptionFingerprint))
         {
             <span class="badge text-bg-light border border-danger">
-                <i class="bi bi-bug text-danger"></i> exception: <span class="font-monospace">@_lastSearchedRequest.ExceptionFingerprint</span>
+                <i class="bi bi-bug text-danger"></i> @L["search.exception"] <span class="font-monospace">@_lastSearchedRequest.ExceptionFingerprint</span>
             </span>
         }
         @if (!string.IsNullOrEmpty(_lastSearchedRequest.ContentQuery))
         {
             <span class="badge bg-warning text-dark">
-                <i class="bi bi-file-text"></i> content: @_lastSearchedRequest.ContentQuery
+                <i class="bi bi-file-text"></i> @L["search.content"] @_lastSearchedRequest.ContentQuery
             </span>
         }
     </div>
@@ -299,7 +297,7 @@ else if (_result is not null)
     @if (_result.TotalCount == 0)
     {
         <EmptyState Icon="search" Color="secondary"
-                    Message="No results found."
+                    Message="@L["search.none"]"
                     Subtitle="@GetEmptyStateMessage()" />
     }
     else
@@ -307,10 +305,10 @@ else if (_result is not null)
         @* Top toolbar: page size selector *@
         <div id="search-results" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <small class="text-body-secondary">
-                Showing @(_from + 1)–@Math.Min(_from + _pageSize, _result.TotalCount) of @TotalLabel
+                @L["pager.showing", _from + 1, Math.Min(_from + _pageSize, _result.TotalCount), TotalLabel]
                 @if (_result.TotalCountIsLowerBound)
                 {
-                    <span class="ms-1">· only the first @_result.TotalCount.ToString("N0") matches can be paged through; narrow the search to reach the rest</span>
+                    <span class="ms-1">· @L["search.firstOnly", _result.TotalCount.ToString("N0", L.Culture)]</span>
                 }
             </small>
             <PageSizeSelector PageSize="@_pageSize" OnPageSizeChanged="HandlePageSizeChanged" />
@@ -338,7 +336,7 @@ else if (_result is not null)
                                         <a href="@GetJobDetailsUrl(item.JobId)">@ShortenJobId(item.JobId)</a>
                                     </td>
                                     <td class="hf-job-cell hf-cell-primary">
-                                        <span class="hf-job-name" title="@(item.JobName ?? "Unknown")">@(item.JobName ?? "Unknown")</span>
+                                        <span class="hf-job-name" title="@(item.JobName ?? L["common.unknown"])">@(item.JobName ?? L["common.unknown"])</span>
                                         @if (item.Tags is not null && item.Tags.Length > 0)
                                         {
                                             <div class="d-flex flex-wrap gap-1 mt-1">
@@ -357,7 +355,7 @@ else if (_result is not null)
                                         }
                                     </td>
                                     <td class="hf-cell-meta" data-label="@L["column.state"]">
-                                        <span class="badge @GetStateBadgeClass(item.State)">@(item.State ?? "Unknown")</span>
+                                        <span class="badge @GetStateBadgeClass(item.State)">@(item.State ?? L["common.unknown"])</span>
                                     </td>
                                     <td class="hf-cell-meta hf-col-p1" data-label="@L["column.queue"]">
                                         @if (string.IsNullOrEmpty(item.Queue))
@@ -490,7 +488,7 @@ else if (_result is not null)
 
         if (string.IsNullOrWhiteSpace(_searchQuery) && !HasActiveFilters())
         {
-            _validationErrors.Add("Enter a search term or apply at least one filter.");
+            _validationErrors.Add(L["search.enterTerm"]);
         }
 
         if (!string.IsNullOrWhiteSpace(_searchQuery))
@@ -503,32 +501,32 @@ else if (_result is not null)
                 && !q.All(char.IsDigit)
                 && q.Length < 2)
             {
-                _validationErrors.Add("Search query must be at least 2 characters for name search.");
+                _validationErrors.Add(L["search.tooShort"]);
             }
         }
 
         if (_currentFilterRequest.DateFrom.HasValue && _currentFilterRequest.DateTo.HasValue
             && _currentFilterRequest.DateFrom.Value > _currentFilterRequest.DateTo.Value)
         {
-            _validationErrors.Add("Date range: 'From' must be before 'To'.");
+            _validationErrors.Add(L["search.dateOrder"]);
         }
 
         if (_currentFilterRequest.MinDurationSeconds.HasValue && _currentFilterRequest.MaxDurationSeconds.HasValue
             && _currentFilterRequest.MinDurationSeconds.Value > _currentFilterRequest.MaxDurationSeconds.Value)
         {
-            _validationErrors.Add("Duration: minimum must be ≤ maximum.");
+            _validationErrors.Add(L["search.durationOrder"]);
         }
 
         if (_currentFilterRequest.MinDurationSeconds.HasValue
             && (_currentFilterRequest.MinDurationSeconds.Value < 0 || _currentFilterRequest.MinDurationSeconds.Value > 86400))
         {
-            _validationErrors.Add("Duration: value must be between 0 and 86400 seconds.");
+            _validationErrors.Add(L["search.durationRange"]);
         }
 
         if (_currentFilterRequest.MaxDurationSeconds.HasValue
             && (_currentFilterRequest.MaxDurationSeconds.Value < 0 || _currentFilterRequest.MaxDurationSeconds.Value > 86400))
         {
-            _validationErrors.Add("Duration: value must be between 0 and 86400 seconds.");
+            _validationErrors.Add(L["search.durationRange"]);
         }
 
         return _validationErrors.Count == 0;
@@ -671,7 +669,7 @@ else if (_result is not null)
     }
 
     private string TotalLabel =>
-        _result is null ? "" : _result.TotalCount.ToString("N0") + (_result.TotalCountIsLowerBound ? "+" : "");
+        _result is null ? "" : _result.TotalCount.ToString("N0", L.Culture) + (_result.TotalCountIsLowerBound ? "+" : "");
 
     private void CancelSearch()
     {
@@ -808,8 +806,8 @@ else if (_result is not null)
         if (_currentFilterRequest.DateFrom.HasValue && _currentFilterRequest.DateTo.HasValue)
             return $"{_currentFilterRequest.DateFrom.Value:g} – {_currentFilterRequest.DateTo.Value:g}";
         if (_currentFilterRequest.DateFrom.HasValue)
-            return $"From {_currentFilterRequest.DateFrom.Value:g}";
-        return $"To {_currentFilterRequest.DateTo!.Value:g}";
+            return L["search.from", _currentFilterRequest.DateFrom.Value.ToString("g")];
+        return L["search.to", _currentFilterRequest.DateTo!.Value.ToString("g")];
     }
 
     private string GetDurationLabel()
@@ -826,8 +824,8 @@ else if (_result is not null)
         if (_lastSearchedRequest.DateFrom.HasValue && _lastSearchedRequest.DateTo.HasValue)
             return $"{_lastSearchedRequest.DateFrom.Value:g} – {_lastSearchedRequest.DateTo.Value:g}";
         if (_lastSearchedRequest.DateFrom.HasValue)
-            return $"From {_lastSearchedRequest.DateFrom.Value:g}";
-        return $"To {_lastSearchedRequest.DateTo!.Value:g}";
+            return L["search.from", _lastSearchedRequest.DateFrom.Value.ToString("g")];
+        return L["search.to", _lastSearchedRequest.DateTo!.Value.ToString("g")];
     }
 
     private string GetLastSearchedDurationLabel()
@@ -907,25 +905,25 @@ else if (_result is not null)
     private string GetEmptyStateMessage()
     {
         if (string.IsNullOrWhiteSpace(_lastSearchedQuery))
-            return "No jobs matched the current filters. Try broadening your search.";
+            return L["search.noneForFilters"];
 
         var q = _lastSearchedQuery.Trim();
 
         if (q.StartsWith("queue:", StringComparison.OrdinalIgnoreCase))
-            return $"No jobs found in queue \"{q[6..].Trim()}\".";
+            return L["search.noneInQueue", q[6..].Trim()];
 
         if (q.StartsWith("tag:", StringComparison.OrdinalIgnoreCase))
-            return $"No jobs found with tag \"{q[4..].Trim()}\".";
+            return L["search.noneWithTag", q[4..].Trim()];
 
         if (q.StartsWith("exception:", StringComparison.OrdinalIgnoreCase))
-            return $"No failed jobs found matching \"{q[10..].Trim()}\".";
+            return L["search.noneWithException", q[10..].Trim()];
 
         if (q.StartsWith("args:", StringComparison.OrdinalIgnoreCase))
-            return $"No jobs found with \"{q[5..].Trim()}\" in their arguments.";
+            return L["search.noneWithArguments", q[5..].Trim()];
 
         if (q.All(char.IsDigit) && q.Length <= 20)
-            return $"No job found with ID \"{q}\".";
+            return L["search.noneWithId", q];
 
-        return $"No jobs found matching \"{q}\". Try broadening your search or removing filters.";
+        return L["search.noneMatching", q];
     }
 }

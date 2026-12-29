@@ -1,9 +1,10 @@
 @* The Schedule Heatmap view selector, with the controls that belong to the active view: Day for
    Queue × Hour, Color by for the historical Calendar, and the Concurrency day. *@
+@inherits DashboardComponentBase
 @using a2n.Hangfire.Dashboard.Heatmap
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="View">
+    <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="@L["heatmap.view"]">
         @foreach (var view in Views)
         {
             <button type="button"
@@ -23,9 +24,9 @@
     @if (ShowDaySelector)
     {
         <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-            Day
+            @L["heatmap.day"]
             <select class="form-select form-select-sm w-auto" value="@SelectedDay" @onchange="OnSelectedDayChanged">
-                <option value="-1">All week</option>
+                <option value="-1">@L["heatmap.allWeek"]</option>
                 @for (var d = 0; d < DayLabels.Length; d++)
                 {
                     var di = d;
@@ -38,11 +39,11 @@
     @if (ShowColorBy)
     {
         <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-            Color by
+            @L["heatmap.colorBy"]
             <select class="form-select form-select-sm w-auto" value="@ColorBy" @onchange="OnColorByChanged">
-                <option value="volume">Volume</option>
-                <option value="failure">Failure rate</option>
-                <option value="duration">Duration (p95)</option>
+                <option value="volume">@L["heatmap.volume"]</option>
+                <option value="failure">@L["analytics.failureRate"]</option>
+                <option value="duration">@L["heatmap.durationP95"]</option>
             </select>
         </label>
     }
@@ -50,9 +51,9 @@
     @if (View == "conc")
     {
         <label class="d-flex align-items-center gap-1 small text-body-secondary mb-0">
-            Day
+            @L["heatmap.day"]
             <select class="form-select form-select-sm w-auto" value="@ConcurrencyDay" @onchange="OnConcurrencyDayChanged">
-                <option value="-1">Worst day (auto)</option>
+                <option value="-1">@L["heatmap.worstDay"]</option>
                 @for (var d = 0; d < HeatmapTime.WindowDays; d++)
                 {
                     var di = d;

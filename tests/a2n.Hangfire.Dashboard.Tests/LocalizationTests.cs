@@ -8,7 +8,10 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using a2n.Hangfire.Dashboard.Components.Layout;
 using a2n.Hangfire.Dashboard.Components.Shared;
+using a2n.Hangfire.Dashboard.Helpers;
+using a2n.Hangfire.Dashboard.Internal;
 using a2n.Hangfire.Dashboard.Localization;
+using a2n.Hangfire.Dashboard.Models;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Bunit;
@@ -87,7 +90,7 @@ public class LocalizationTests
             root = Path.GetDirectoryName(root);
         Assert.NotNull(root);
 
-        var sources = new[] { "Components", "Helpers" }
+        var sources = new[] { "Components", "Helpers", "Internal" }
             .SelectMany(d => Directory.EnumerateFiles(
                 Path.Combine(root, "src", "a2n.Hangfire.Dashboard", d), "*.*", SearchOption.AllDirectories))
             .Where(f => f.EndsWith(".razor") || f.EndsWith(".cs"))
@@ -248,6 +251,54 @@ public class LocalizationTests
         Assert.Equal("en", Select(_ => "en-US"));
     }
 
+    [Theory]
+    [InlineData("fr", true, "fr")]
+    [InlineData("pt-br", true, "pt-BR")]
+    [InlineData("xx", true, "de")]
+    [InlineData("", true, "de")]
+    [InlineData("fr-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", true, "de")]
+    [InlineData("fr", false, "de")]
+    public void SelectCulture_PrefersTheUsersChoice_WhenAllowedAndAvailable(string cookie, bool allowed, string expected)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Headers.Cookie = $"{DashboardLocalizer.CookieName}={cookie}";
+
+        Assert.Equal(expected, DashboardLocalizer.SelectCulture(context, new DashboardLocalizationOptions
+        {
+            DefaultCulture = "id",
+            CultureSelector = _ => "de",
+            AllowUserSelection = allowed,
+        }, NullLogger.Instance));
+    }
+
+    [Fact]
+    public void LanguageMenu_ListsEveryLanguageByItsOwnName_AndMarksTheCurrentOne()
+    {
+        using var ctx = new BunitContext();
+        var set = ctx.JSInterop.SetupVoid("dashboardLanguage.set", _ => true).SetVoidResult();
+        ctx.Services.AddSingleton(new DashboardUIOptions { Localization = With("it", ("nav.jobs", "Lavori")) });
+
+        var cut = ctx.Render<LanguageMenu>(p => p.AddCascadingValue(DashboardLocalizer.Create(null, "id")));
+
+        var items = cut.FindAll("button.dropdown-item[lang]");
+        Assert.Equal(DashboardLocalizer.BuiltInCultures.Append("it").Order(), items.Select(i => i.GetAttribute("lang")).Order());
+        Assert.DoesNotContain(items, i => i.TextContent == i.GetAttribute("lang") && i.TextContent != "it");
+        Assert.Equal("Bahasa Indonesia", cut.Find("button.dropdown-item.active").TextContent);
+
+        cut.Find("button.dropdown-item[lang='fr']").Click();
+        cut.Find("button.dropdown-item:not([lang])").Click();
+        Assert.Equal(["fr", null], set.Invocations.Select(i => (string)i.Arguments[1]));
+    }
+
+    [Fact]
+    public void LanguageMenu_IsHidden_WhenTheHostDoesNotAllowIt()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(new DashboardUIOptions { Localization = new() { AllowUserSelection = false } });
+
+        Assert.Empty(ctx.Render<LanguageMenu>().Markup.Trim());
+    }
+
     [Fact]
     public void ApplyTo_ReplacesNulledOptions()
     {
@@ -323,6 +374,68 @@ public class LocalizationTests
         Assert.Equal(expected, cut.Markup.Trim());
     }
 
+    [Theory]
+    [InlineData("en", "0 8 * * 1", "Every Monday at 08:00")]
+    [InlineData("id", "0 2 * * *", null)]
+    [InlineData("ru", "0 8 5 1 *", "Ежегодно 5 января в 08:00")]
+    [InlineData("ca", "0 8 5 1 *", "El 5 de gener a les 08:00")]
+    [InlineData("zh", "0 8 * * 1", "每星期一 08:00")]
+    [InlineData("tr", "*/5 * * * *", "5 dakikada bir")]
+    public void CronDescription_IsInTheLanguageOfThePage(string culture, string cron, string expected)
+    {
+        var l = DashboardLocalizer.Create(null, culture);
+
+        Assert.Equal(expected ?? l["cron.daily", "02:00"], CronDescriber.Describe(cron, l));
+    }
+
+    [Fact]
+    public void CronDescription_UsesGregorianMonths_InPersian()
+    {
+        // cron months are Gregorian: January must not be shown as the first month of the Persian calendar.
+        var text = CronDescriber.Describe("0 8 5 1 *", DashboardLocalizer.Create(null, "fa"));
+
+        Assert.Equal("هر سال 5 ژانویه ساعت 08:00", text);
+    }
+
+    [Fact]
+    public void TimeZoneNames_DoNotFollowWhoeverReadsThemFirst()
+    {
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            // .NET keeps the name of the first read, so start with zones whose names nothing has read yet.
+            TimeZoneInfo.ClearCachedData();
+            CultureInfo.CurrentUICulture = new CultureInfo("fr");
+            var zone = SystemTimeZones.WithServerName(TimeZoneInfo.FindSystemTimeZoneById("Asia/Jakarta"));
+
+            Assert.DoesNotContain("heure", zone.DisplayName);
+            Assert.Equal("fr", CultureInfo.CurrentUICulture.Name);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Fact]
+    public void OrphanReason_IsTranslated_ButTheStateNameIsNot()
+    {
+        var l = DashboardLocalizer.Create(null, "fr");
+
+        Assert.Null(ThrottlingText.OrphanReason(l, new ThrottleHolderDto { JobId = "1" }));
+        Assert.Contains("n'existe plus", ThrottlingText.OrphanReason(l, new ThrottleHolderDto { JobId = "1", IsOrphaned = true }));
+        Assert.Contains("l'état Succeeded", ThrottlingText.OrphanReason(l,
+            new ThrottleHolderDto { JobId = "1", IsOrphaned = true, StateName = "Succeeded" }));
+
+        var gone = ThrottlingText.OrphanReason(l, new ThrottleHolderDto
+        {
+            JobId = "1", IsOrphaned = true, StateName = "Processing", ServerId = "srv-1",
+            HeartbeatTolerance = TimeSpan.FromMinutes(1.5),
+        });
+        Assert.Contains("'srv-1'", gone);
+        Assert.Contains("1,5 min", gone);
+    }
+
     [Fact]
     public void HostMenu_TranslatesOnlyTheDefaultGroupTitle()
     {
@@ -370,6 +483,13 @@ public class LocalizationTests
     [Theory]
     [InlineData("id", "servers", "Tidak ada server aktif.")]
     [InlineData("en", "servers", "No active servers found.")]
+    [InlineData("id", "search", "Cari job")]
+    [InlineData("fr", "tags", "Aucune étiquette pour le moment.")]
+    [InlineData("de", "throttling", "Hangfire.Throttling")]
+    [InlineData("nl", "audit", "Hangfire")]
+    [InlineData("es", "analytics/other", "El análisis requiere un adaptador de almacenamiento")]
+    [InlineData("ru", "heatmap", "Нет регламентных заданий для прогноза.")]
+    [InlineData("zh", "jobs/enqueue", "将作业入队")]
     public async Task PageBody_IsTranslated(string culture, string path, string text)
     {
         var page = await GetAsync($"/hangfire/{path}",

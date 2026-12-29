@@ -334,7 +334,7 @@ else if (_statsExpanded)
             _chartsInitialized = true;
             try
             {
-                await JS.InvokeVoidAsync("dashboardCharts.initRealtimeChart", "realtimeChart");
+                await JS.InvokeVoidAsync("dashboardCharts.initRealtimeChart", "realtimeChart", ChartLabels);
             }
             catch (JSDisconnectedException)
             {
@@ -347,7 +347,7 @@ else if (_statsExpanded)
             try
             {
                 var (succeededValues, failedValues) = await ReadHistoryAsync("day");
-                await JS.InvokeVoidAsync("dashboardCharts.initHistoryChart", "historyChart", succeededValues, failedValues);
+                await JS.InvokeVoidAsync("dashboardCharts.initHistoryChart", "historyChart", succeededValues, failedValues, "day", ChartLabels);
             }
             catch
             {
@@ -356,6 +356,14 @@ else if (_statsExpanded)
             }
         }
     }
+
+    // Legend of the realtime and history charts, for charts.js.
+    private object ChartLabels => new
+    {
+        succeeded = L["nav.succeeded"],
+        deleted = L["nav.deleted"],
+        failed = L["nav.failed"]
+    };
 
     // Through the storage gate, off the circuit's thread: called synchronously here, a slow storage
     // blocked one thread-pool thread and the circuit per open Home tab (issue #64).
@@ -392,7 +400,7 @@ else if (_statsExpanded)
         {
             var (succeededValues, failedValues) = await ReadHistoryAsync(period);
             await JS.InvokeVoidAsync("dashboardCharts.initHistoryChart", "historyChart", succeededValues, failedValues,
-                period == "week" ? "week" : "day");
+                period == "week" ? "week" : "day", ChartLabels);
         }
         catch
         {
